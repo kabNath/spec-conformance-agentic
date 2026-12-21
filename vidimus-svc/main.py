@@ -25,7 +25,7 @@ import threading
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 
 from vidimus.audit.canonical import canonicalize
@@ -33,6 +33,7 @@ from vidimus.audit.signing import sign_hex
 from vidimus.audit.keys import KeyPair, generate_keypair, load_keypair, save_keypair
 
 import calibration
+from auth import Authenticator, require_auth
 from trust import (  # noqa: F401  (signed_payload re-exported)
     TrustedKeysError, load_trusted, signed_payload, tool_call_payload, verify_attestation,
 )
@@ -114,11 +115,19 @@ def get_signing_key() -> KeyPair:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    get_signing_key()  # fail fast, at startup, with a clear message
+    # Both fail fast, at startup, with a clear message: an unusable signing
+    # key makes attestations unverifiable later, and a missing caller token
+    # makes this service a signing oracle.
+    get_signing_key()
+    require_auth.authenticator = Authenticator.from_env()
     yield
 
 
 app = FastAPI(title="vidimus-eval", lifespan=lifespan)
+
+# /health and /pubkey stay open: an orchestrator must be able to probe health
+# without a credential, and the public key is public by definition.
+PROTECTED = [Depends(require_auth)]
 
 
 class AttestIn(BaseModel):
@@ -172,7 +181,7 @@ def _calibrate(raw: float) -> dict:
     }
 
 
-@app.post("/attest", response_model=AttestOut)
+@app.post("/attest", response_model=AttestOut, dependencies=PROTECTED)
 def attest(x: AttestIn) -> AttestOut:
     raw = calibration.raw_confidence(x.assessor_confidence, x.verifier_confidence, x.verifier_agrees)
     d = _calibrate(raw)
@@ -206,7 +215,7 @@ class VerifyOut(BaseModel):
     warnings: list[str]
 
 
-@app.post("/verify", response_model=VerifyOut)
+@app.post("/verify", response_model=VerifyOut, dependencies=PROTECTED)
 def verify(x: VerifyIn) -> VerifyOut:
     """Check a stored verdict attestation. Integrity and trust are reported separately: an unlisted key
     (today's state: trusted-keys.json is empty) gives integrity_valid=True, signer_trusted=False."""
@@ -248,7 +257,7 @@ class SignCallOut(SignCallIn):
     public_key: str
 
 
-@app.post("/sign-call", response_model=SignCallOut)
+@app.post("/sign-call", response_model=SignCallOut, dependencies=PROTECTED)
 def sign_call(x: SignCallIn) -> SignCallOut:
     """Sign one MCP tool-call record (hashes only, never the content). Own `type`, so a record can never be
     mistaken for a verdict attestation. Like /attest this endpoint has no caller authentication: keep the

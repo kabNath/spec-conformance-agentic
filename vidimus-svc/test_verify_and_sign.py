@@ -2,6 +2,13 @@
 
 Run: python vidimus-svc/test_verify_and_sign.py   (needs the `vidimus` package + fastapi + httpx, no network)
 """
+
+# Authentication is covered by test_auth.py. This suite exercises the
+# signing and calibration paths, so it runs in the documented insecure
+# mode rather than carrying a token through every request.
+import os as _os
+_os.environ.setdefault("VIDIMUS_ALLOW_INSECURE", "1")
+
 import json
 import os
 import sys

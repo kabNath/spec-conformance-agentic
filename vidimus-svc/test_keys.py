@@ -2,6 +2,13 @@
 
 Plain asserts; run with `python vidimus-svc/test_keys.py` (CI, inside the image) or pytest.
 """
+
+# Authentication is covered by test_auth.py. This suite exercises the
+# signing and calibration paths, so it runs in the documented insecure
+# mode rather than carrying a token through every request.
+import os as _os
+_os.environ.setdefault("VIDIMUS_ALLOW_INSECURE", "1")
+
 import hashlib
 import json
 import os
@@ -34,7 +41,11 @@ def run_service(env_extra: dict, keys_dir: Path):
     """Start uvicorn on a free port; returns (proc, port)."""
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     env = {k: v for k, v in os.environ.items() if not k.startswith("VIDIMUS_")}
-    env.update({"VIDIMUS_KEYS_DIR": str(keys_dir), "PYTHONPATH": str(HERE), **env_extra})
+    # The subprocess starts from a VIDIMUS_-free environment by design, so
+    # caller authentication has to be disabled explicitly here: this suite
+    # tests the SIGNING KEY policy. Auth policy is test_auth.py's job.
+    env.update({"VIDIMUS_KEYS_DIR": str(keys_dir), "VIDIMUS_ALLOW_INSECURE": "1",
+                "PYTHONPATH": str(HERE), **env_extra})
     p = subprocess.Popen([sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(port)],
                          cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     return p, port

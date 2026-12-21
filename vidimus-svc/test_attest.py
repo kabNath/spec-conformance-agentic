@@ -5,6 +5,13 @@ via the real vidimus primitives. Exits non-zero on any failure so CI shows red.
 
 Run: pip install -r vidimus-svc/requirements.txt httpx && python vidimus-svc/test_attest.py
 """
+
+# Authentication is covered by test_auth.py. This suite exercises the
+# signing and calibration paths, so it runs in the documented insecure
+# mode rather than carrying a token through every request.
+import os as _os
+_os.environ.setdefault("VIDIMUS_ALLOW_INSECURE", "1")
+
 import os
 import sys
 import tempfile
