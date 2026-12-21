@@ -5,6 +5,6 @@ uvicorn[standard]>=0.29
 # real calibrated-uncertainty and Ed25519 attestation primitives this service
 # composes (bootstrap_ci, canonicalize, sign_hex, KeyPair). Brings pydantic +
 # cryptography + numpy.
-# Pinned to a public commit (vidimus at 576cbee, 0.1.0a3, the distribution
+# Pinned to a public commit (vidimus at 0669555, 0.1.0a3, the distribution
 # rename); bump deliberately.
-vidimus-audit @ git+https://github.com/kabNath/vidimus.git@576cbee8896380bd16f65f19870d898897efa6b9
+vidimus-audit @ git+https://github.com/kabNath/vidimus.git@0669555fd88458c71fe71b1d5ca85eb560c72283
