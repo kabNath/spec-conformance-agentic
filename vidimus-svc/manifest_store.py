@@ -76,7 +76,24 @@ class ManifestStore:
 
     # -- writing -----------------------------------------------------------
     @staticmethod
-    def _write_atomic(path: Path, payload: dict) -> None:
+    def _write_exclusive(path: Path, payload: dict) -> bool:
+        """Create `path` atomically, failing if it already exists.
+
+        Returns True if this call created the file, False if another writer
+        got there first.
+
+        `os.replace` is atomic but it OVERWRITES. An earlier version of this
+        store checked `path.exists()` and then replaced, which is a
+        time-of-check-to-time-of-use race: two concurrent commits for the same
+        run could both observe "absent" and the second would silently
+        overwrite the first. For a record whose whole purpose is to be an
+        unrevisable commitment, that is the one failure that must not happen.
+
+        `os.link` is atomic and fails with FileExistsError if the destination
+        exists, so the winner is decided by the filesystem, not by a check in
+        this process. The data is written and fsynced to a temporary file
+        first, so the link can never expose a partial record.
+        """
         data = json.dumps(payload, indent=2, sort_keys=True)
         fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".tmp")
         try:
@@ -84,10 +101,24 @@ class ManifestStore:
                 fh.write(data)
                 fh.flush()
                 os.fsync(fh.fileno())
-            os.replace(tmp, path)
-        except BaseException:
+            try:
+                os.link(tmp, path)
+            except FileExistsError:
+                return False
+            except (OSError, NotImplementedError):
+                # Filesystems without hard links (some Windows and network
+                # mounts): fall back to O_CREAT|O_EXCL, which is also atomic.
+                try:
+                    exc_fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+                except FileExistsError:
+                    return False
+                with os.fdopen(exc_fd, "w", encoding="utf-8") as fh:
+                    fh.write(data)
+                    fh.flush()
+                    os.fsync(fh.fileno())
+            return True
+        finally:
             Path(tmp).unlink(missing_ok=True)
-            raise
 
     def commit_expected(self, run_id: str, manifest: dict) -> tuple[dict, bool]:
         """Write the expected manifest. Returns (stored, created).
@@ -96,19 +127,20 @@ class ManifestStore:
         Anything else for an existing run raises ManifestConflict.
         """
         path = self._expected_path(run_id)
-        if path.exists():
-            existing = json.loads(path.read_text())
-            if existing == manifest:
-                return existing, False
-            raise ManifestConflict(
-                f"an expected manifest is already committed for run {run_id!r} "
-                f"and differs (stored content_hash "
-                f"{existing.get('content_hash', '?')[:16]}..., presented "
-                f"{manifest.get('content_hash', '?')[:16]}...). The expectation "
-                "is fixed before assessment and cannot be revised."
-            )
-        self._write_atomic(path, manifest)
-        return manifest, True
+        # No exists() check first: the create itself decides the winner, so two
+        # concurrent commits cannot both succeed.
+        if self._write_exclusive(path, manifest):
+            return manifest, True
+        existing = json.loads(path.read_text())
+        if existing == manifest:
+            return existing, False          # idempotent re-commit, or a retry
+        raise ManifestConflict(
+            f"an expected manifest is already committed for run {run_id!r} "
+            f"and differs (stored content_hash "
+            f"{existing.get('content_hash', '?')[:16]}..., presented "
+            f"{manifest.get('content_hash', '?')[:16]}...). The expectation "
+            "is fixed before assessment and cannot be revised."
+        )
 
     def commit_completion(self, run_id: str, manifest: dict) -> tuple[dict, bool]:
         """Write the completion manifest. Requires an expected manifest."""
@@ -119,16 +151,15 @@ class ManifestStore:
                 "completion manifest alone establishes nothing."
             )
         path = self._completion_path(run_id)
-        if path.exists():
-            existing = json.loads(path.read_text())
-            if existing == manifest:
-                return existing, False
-            raise ManifestConflict(
-                f"a completion manifest is already stored for run {run_id!r} "
-                "and differs"
-            )
-        self._write_atomic(path, manifest)
-        return manifest, True
+        if self._write_exclusive(path, manifest):
+            return manifest, True
+        existing = json.loads(path.read_text())
+        if existing == manifest:
+            return existing, False
+        raise ManifestConflict(
+            f"a completion manifest is already stored for run {run_id!r} "
+            "and differs"
+        )
 
     # -- reading -----------------------------------------------------------
     def get_expected(self, run_id: str) -> dict:
