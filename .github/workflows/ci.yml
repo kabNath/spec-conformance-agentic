@@ -55,7 +55,7 @@ jobs:
           grep -v '^vidimus' vidimus-svc/requirements.txt > /tmp/svc-requirements.txt
           grep -v "^-r" vidimus-svc/requirements-dev.txt > /tmp/svc-dev.txt
           pip install -r /tmp/svc-requirements.txt -r /tmp/svc-dev.txt
-          pip install "vidimus @ git+https://github.com/kabNath/vidimus.git@${{ steps.vref.outputs.ref }}"
+          pip install "vidimus-audit @ git+https://github.com/kabNath/vidimus.git@${{ steps.vref.outputs.ref }}"
       - name: Test /attest — HTTP 200 + valid Ed25519 signature
         run: python vidimus-svc/test_attest.py
       - name: Test calibration (Wilson, tranches, signed fields, reproducibility)
