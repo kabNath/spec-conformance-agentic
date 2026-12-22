@@ -25,6 +25,12 @@ export const ConformanceState = Annotation.Root({
   path: Annotation<string[]>({ reducer: (_, n) => n, default: () => [] }),
 
   // outputs
+  // The expected-manifest outcome, set by the commit node and read after the
+  // graph finishes. Last write wins: the node runs once.
+  expectedManifest: Annotation<import("./manifest").CommitOutcome | undefined>({
+    reducer: (_prev, next) => next,
+    default: () => undefined,
+  }),
   rows: Annotation<EvaluatedRequirement[]>({
     reducer: (prev, next) => [...prev, ...next], default: () => [],
   }),
