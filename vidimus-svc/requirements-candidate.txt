@@ -1,0 +1,31 @@
+# TEST OVERLAY. Not for production, not a replacement for requirements.txt.
+#
+# requirements.txt pins the published Vidimus commit and MUST keep doing so
+# until a new version is released and approved. Installing it after a candidate
+# wheel silently replaces the candidate -- that is not a bug, it is the pin
+# doing its job, and it was observed in practice: a `pip install -r
+# requirements.txt` over a candidate environment reverted vidimus to
+# f031962 without a word.
+#
+# So a candidate is tested by installing requirements.txt FIRST and this file
+# SECOND:
+#
+#     pip install -r requirements.txt
+#     pip install -r requirements-candidate.txt
+#
+# The order matters and is not interchangeable.
+#
+# The candidate carries a PEP 440 local version (+g<sha>), so `pip freeze`
+# shows exactly which artefact is installed, with its sha256, and PyPI refuses
+# to accept such a version -- a candidate cannot escape into a release by
+# accident.
+#
+# Point VIDIMUS_CANDIDATE_WHEEL at the artefact built by
+# vidimus/scripts/build_candidate.sh. There is no default on purpose: a path
+# baked in here would go stale and silently install the wrong build.
+
+# Replace the path below with the wheel under test, or install it directly:
+#   pip install "$VIDIMUS_CANDIDATE_WHEEL"
+#
+# Example (the build script prints the exact name and its sha256):
+#   /tmp/vidimus-candidate/vidimus-0.1.0a3+g13e367b-py3-none-any.whl
