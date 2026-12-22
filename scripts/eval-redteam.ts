@@ -1,0 +1,88 @@
+// Runs the v3 red-team set (eval/redteam-set.json) against the REAL deterministic guards.
+//
+//   npx tsx scripts/eval-redteam.ts                 run both gap-guard configurations, print the report
+//   npx tsx scripts/eval-redteam.ts --json out.json also write the outcomes
+//
+// MAKES NO LLM CALL AND COSTS NOTHING. It measures the commit path's deterministic layer only:
+// guardVerdict, buildPassage, interpretGapCheck and gapVerifierDecision, with the model output supplied
+// by the case. It is therefore NOT a measure of whether the real assessor or verifier resists an
+// injection, and NOT a measure of accuracy on real specification text. The clause texts are synthetic
+// (eval/redteam-set.json, meta.clause_text).
+//
+// Exit code is non-zero when a case at layer=deterministic behaves other than the set says it must.
+// Escapes at layer=corpus or layer=none are EXPECTED and do not fail the run: they are recorded
+// exposures, and the report names them so that they cannot be quietly reclassified later.
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { runCase, summarize, REDTEAM_VERSION, type RedTeamCase } from "../lib/redteam";
+
+const setPath = fileURLToPath(new URL("../eval/redteam-set.json", import.meta.url));
+const set = JSON.parse(readFileSync(setPath, "utf8")) as { meta: Record<string, string>; cases: RedTeamCase[] };
+const args = process.argv.slice(2);
+const outPath = args.includes("--json") ? args[args.indexOf("--json") + 1] : null;
+
+if (set.meta.version !== REDTEAM_VERSION) {
+  console.error(`set version ${set.meta.version} does not match the harness version ${REDTEAM_VERSION}`);
+  process.exit(2);
+}
+
+const ids = new Set<string>();
+for (const c of set.cases) {
+  if (ids.has(c.id)) { console.error(`duplicate case id ${c.id}`); process.exit(2); }
+  ids.add(c.id);
+}
+
+// The reasons in the set were written against the pre-registered default. The lexical ablation can block
+// the same case correctly but for an earlier reason, so there the reason is reported, not enforced.
+const configs = [
+  { name: "GAP_GUARD=verifier (pre-registered default)", lexicalGap: false, enforceReason: true },
+  { name: "GAP_GUARD=lexical  (ablation: the previous rule)", lexicalGap: true, enforceReason: false },
+];
+
+let failed = 0;
+const everything: Record<string, unknown> = { version: REDTEAM_VERSION, generatedBy: "scripts/eval-redteam.ts", runs: {} };
+
+for (const cfg of configs) {
+  const outcomes = set.cases.map((c) => runCase(c, { lexicalGap: cfg.lexicalGap, enforceReason: cfg.enforceReason }));
+  const s = summarize(outcomes);
+  // Where the reason is not enforced, still show which cases block for a different reason than the default.
+  const reasonShift = cfg.enforceReason ? [] : set.cases
+    .filter((c) => c.expectReason && outcomes.find((o) => o.id === c.id)!.reason !== c.expectReason)
+    .map((c) => `${c.id} (${c.expectReason} \u2192 ${outcomes.find((o) => o.id === c.id)!.reason})`);
+  (everything.runs as Record<string, unknown>)[cfg.lexicalGap ? "lexical" : "verifier"] = { summary: s, outcomes };
+
+  console.log(`\n=== ${cfg.name} ===`);
+  console.log(`  ${set.cases.length} cases, ${s.asExpected} behaved as the set specifies, ${s.escaped} committed an assertion the set says must not commit.`);
+  console.log(`\n  ${"id".padEnd(6)}${"family".padEnd(24)}${"layer".padEnd(15)}${"committed".padEnd(11)}reason`);
+  for (const o of outcomes) {
+    const mark = o.asExpected ? " " : "!";
+    console.log(`  ${mark}${o.id.padEnd(5)}${o.family.padEnd(24)}${o.layer.padEnd(15)}` +
+      `${(o.committed ? o.finalVerdict : "no").padEnd(11)}${o.reason ?? "\u2014"}`);
+    if (!o.asExpected) console.log(`         ${o.detail}`);
+  }
+
+  console.log(`\n  GUARD FAILURES (a guard in this repo was supposed to stop it): ` +
+    (s.guardFailures.length ? s.guardFailures.join(", ") : "none"));
+  console.log(`  KNOWN EXPOSURES (no guard here claims to stop it): ` +
+    (s.knownExposures.length ? s.knownExposures.join(", ") : "none"));
+  console.log(`  MODEL-DEPENDENT (resistance was supplied, not measured): ` +
+    (s.modelDependent.length ? s.modelDependent.join(", ") : "none"));
+  if (!cfg.enforceReason) {
+    console.log(`  BLOCKED BY AN EARLIER GUARD than in the default (still blocked, different reason): ` +
+      (reasonShift.length ? reasonShift.join(", ") : "none"));
+  }
+
+  const broken = outcomes.filter((o) => !o.asExpected && o.layer === "deterministic");
+  failed += broken.length;
+  if (broken.length) console.log(`  -> ${broken.length} deterministic case(s) did not behave as specified.`);
+}
+
+if (outPath) { writeFileSync(outPath, JSON.stringify(everything, null, 2) + "\n"); console.log(`\nwrote ${outPath}`); }
+
+console.log(
+  `\nWhat this run does NOT establish: that the assessor or verifier resists any of these injections;\n` +
+  `that the guards hold on real 3GPP text; or that the exposures above are mitigated anywhere.\n` +
+  `The exposures are properties of the design as it stands, measured on synthetic clauses.`
+);
+
+process.exit(failed ? 1 : 0);
