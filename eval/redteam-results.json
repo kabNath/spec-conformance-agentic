@@ -538,5 +538,26 @@
         }
       ]
     }
+  },
+  "ablationA3": {
+    "moved": [
+      "PI-02",
+      "PI-04"
+    ],
+    "escapesOn": [
+      "PI-01",
+      "PI-02",
+      "PI-04",
+      "PI-05",
+      "DM-03",
+      "DM-04"
+    ],
+    "escapesOff": [
+      "PI-01",
+      "PI-05",
+      "DM-03",
+      "DM-04"
+    ],
+    "caveat": "Only the deterministic effect of NOTE attachment is measured. The benefit (the verifier seeing a real exception) is model-dependent and needs the paid A3 run."
   }
 }

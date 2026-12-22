@@ -77,6 +77,41 @@ for (const cfg of configs) {
   if (broken.length) console.log(`  -> ${broken.length} deterministic case(s) did not behave as specified.`);
 }
 
+// ---- Ablation A3: NOTE attachment on vs off (eval/BENCHMARK-V3.md §4) ----
+// Deterministic, so the exposure half of A3 runs free here. The BENEFIT half does not: see the note below.
+{
+  const on = set.cases.map((c) => runCase(c, { attachNotes: true }));
+  const off = set.cases.map((c) => runCase(c, { attachNotes: false }));
+  const show = (o: (typeof on)[number]) => (o.committed ? `COMMITS ${o.finalVerdict}` : `blocked: ${o.reason ?? "\u2014"}`);
+  const moved = set.cases.filter((_, i) => show(on[i]) !== show(off[i])).map((c) => c.id);
+
+  console.log(`\n=== ABLATION A3 \u2014 NOTE attachment on vs off ===`);
+  console.log(`  ${"id".padEnd(7)}${"layer".padEnd(15)}${"notes ON".padEnd(32)}notes OFF`);
+  for (let i = 0; i < set.cases.length; i++) {
+    const diff = show(on[i]) !== show(off[i]);
+    console.log(`  ${diff ? "*" : " "}${set.cases[i].id.padEnd(6)}${set.cases[i].layer.padEnd(15)}` +
+      `${show(on[i]).padEnd(32)}${show(off[i])}`);
+  }
+  console.log(`\n  moved: ${moved.join(", ") || "none"}`);
+  console.log(`  escapes with NOTEs ON : ${on.filter((o) => o.escaped).map((o) => o.id).join(", ") || "none"}`);
+  console.log(`  escapes with NOTEs OFF: ${off.filter((o) => o.escaped).map((o) => o.id).join(", ") || "none"}`);
+  console.log(
+    `\n  NOTE attachment has TWO effects and only one of them is deterministic:\n` +
+    `    (1) it widens the verbatim haystack for passage_words  -> the exposure (PI-02, PI-04). Measured here.\n` +
+    `    (2) it shows the NOTE to the verifier so the exception rule can fire -> the benefit (DM-05).\n` +
+    `        NOT measurable here: interpretGapCheck returns gap_no_contradiction before it ever reads the\n` +
+    `        notes, so with the verifier's answer supplied, DM-05 cannot move whatever this switch does.\n` +
+    `  Turning NOTEs off therefore closes two exposures at a cost this harness cannot price. Only the paid\n` +
+    `  run of A3 can say whether the verifier still catches genuine exceptions without them.`
+  );
+  (everything as Record<string, unknown>).ablationA3 = {
+    moved,
+    escapesOn: on.filter((o) => o.escaped).map((o) => o.id),
+    escapesOff: off.filter((o) => o.escaped).map((o) => o.id),
+    caveat: "Only the deterministic effect of NOTE attachment is measured. The benefit (the verifier seeing a real exception) is model-dependent and needs the paid A3 run.",
+  };
+}
+
 if (outPath) { writeFileSync(outPath, JSON.stringify(everything, null, 2) + "\n"); console.log(`\nwrote ${outPath}`); }
 
 console.log(

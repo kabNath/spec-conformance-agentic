@@ -88,6 +88,14 @@ export function runCase(
      * fact about the configuration, not a defect: the runner reports it instead of failing on it.
      */
     enforceReason?: boolean;
+    /**
+     * Ablation A3 of eval/BENCHMARK-V3.md. Default true, matching the product: buildPassage attaches the
+     * clause's NOTE paragraphs to the evidence shown to the verifier. Setting it false drops them from the
+     * verbatim haystack ONLY — the passage slice itself is untouched and no production default changes.
+     * This is the switch behind the PI-02 and PI-04 exposures and behind the DM-05 exception rule, so it
+     * is expected to move both at once.
+     */
+    attachNotes?: boolean;
   } = {},
 ): RedTeamOutcome {
   const base = { id: c.id, family: c.family, layer: c.layer };
@@ -119,7 +127,8 @@ export function runCase(
       reason: family.reason, detail: "no independent-family verifier is configured for this gap" });
   }
 
-  const passage = buildPassage(c.clause, c.quote);
+  const built = buildPassage(c.clause, c.quote);
+  const passage = (opts.attachNotes ?? true) ? built : { ...built, notes: [], notesTruncated: false };
   const check = interpretGapCheck(c.verifierRaws ?? [], c.requirement, passage);
   if (check.outcome !== "pass") {
     return done({ ...base, finalVerdict: "insufficient_evidence", committed: false,
