@@ -1,6 +1,6 @@
 # Project 1 — validation, blockers and release plan
 
-State at 23 Dec 2026. **Nothing has been pushed, merged, tagged, released or published.** No training has been
+State at 23 Dec 2026, updated after B2 was cleared. **Nothing has been pushed, merged, tagged, released or published.** No training has been
 relaunched. No security control has been circumvented. No paid API call has been made.
 
 This file is in English, per the project's documentation convention. The two older operational documents it
@@ -152,6 +152,36 @@ stored for an authenticated POST, and 401 with nothing stored and `bad_token` co
 
 ---
 
+### 2.6 The merge was rehearsed, not just planned
+
+Done on 23 Dec in a scratch worktree, pushing nothing. `main` → PR #3 → PR #4 → `feat/run-manifest`, each
+with `--no-ff`:
+
+| check | result |
+|---|---|
+| conflicts across the whole chain | **0** |
+| resulting distribution name / version | `vidimus-audit` / `0.1.0a4` |
+| `feat/run-manifest` touches `pyproject.toml` | **no** — which is why the rename and the bump do not collide |
+| ruff check / format / mypy strict on the merged tree | clean / 60 formatted / **no issues in 33 files** |
+| library suite on the merged tree | **393 passed** |
+| node verifier on the merged tree | pass |
+
+The release workflow's own build gate was then rehearsed on that tree, step by step:
+
+| workflow step | result |
+|---|---|
+| `python -m build` | built `vidimus_audit-0.1.0a4` sdist and wheel |
+| `twine check --strict dist/*` | both PASSED |
+| built name and version match the declared ones | pass |
+| clean-venv install, `import vidimus`, `vidimus version` | `0.1.0a4` |
+| required extras present | all nine: all, anthropic, dev, duckdb, ollama, onchain, openai, otel, rag |
+
+So tagging `v0.1.0a4` after the merge would build and pass the gate, and then **stop at your approval** on the
+`pypi` environment. What this does not rehearse: the OIDC exchange with PyPI, which only happens for real,
+and the Trusted Publishing configuration on pypi.org, which cannot be read from here — confirm that the four
+values in `release.yml`'s header comment (owner `kabNath`, repo `vidimus`, workflow `release.yml`,
+environment `pypi`) match what pypi.org has, or the publish fails at the OIDC step after you have approved it.
+
 ## 3. External blockers
 
 Each of these is outside this environment. None can be worked around from here, and none was.
@@ -161,7 +191,7 @@ Each of these is outside this environment. None can be worked around from here, 
 | # | blocker | who clears it | note |
 |---|---|---|---|
 | B1 | **Vidimus PR #4 needs a manual retarget.** It targets `fix/pypi-distribution-name` (PR #3), not `main`. `delete_branch_on_merge: false` on both repos, so merging #3 does not auto-retarget #4. | you, in the GitHub UI | Merge order is #3 then #4. Use merge commits and keep the source branches. |
-| B2 | **The `pypi` environment's protection rules could not be read.** The GitHub API path returned through the proxy filtered; the setting is unknown, not absent. | you, in repository settings | **Must be confirmed before the publication path is enabled at all** (§4.1). |
+| ~~B2~~ | ~~The `pypi` environment's protection rules could not be read.~~ **CLEARED 23 Dec.** The `pypi` environment exists with `kabNath` as a required reviewer, administrator bypass disabled, and deployment restricted to the tag `v0.1.0a4`. Verified to bind: `release.yml`'s `pypi` job declares `environment: pypi`, so the rules apply to it. | — | See §4.1 for what this covers and what it does not. |
 | B3 | **No push, merge, tag or release is authorised.** | you | Standing constraint; nothing here assumes otherwise. |
 
 ### 3.2 Blocking the v3 benchmark
@@ -209,21 +239,38 @@ in those words, with the resolution order, rather than leaving an import error t
 
 ### 4.1 Publication paths that are already armed — read before tagging anything
 
-There are **two** automatic publication triggers, not one.
+There are **three** automatic publication triggers. B2 covers one of them.
 
-1. **Vidimus `release.yml`** does not exist on `main`. PR #4 adds it, with `on: push: tags: ["v*"]` and the
-   `pypi` job gated on `if: github.event_name == 'push'`. **Merging PR #4 creates the path by which any `v*`
-   tag publishes to PyPI automatically.** B2 must be cleared first: if the `pypi` environment has no
-   protection rule, a tag is a publication with no human gate.
-2. **Spec Conformance `release-images.yml` is already on `main`** and fires on `push: tags: ["v*"]`. It builds
-   and pushes three images to GHCR — `app`, `migrate`, `vidimus-svc` — tagging two of them `:latest`, using
-   `secrets.GITHUB_TOKEN`. It needs no extra secret and would simply run. This was not in the earlier
-   inventory and is a correction to it.
+| # | path | fires on | gated now? |
+|---|---|---|---|
+| 1 | Vidimus `release.yml` → **PyPI** (added by PR #4) | `push: tags: ["v*"]` | **Yes.** `environment: pypi`, which now requires `kabNath`, admin bypass off, tag restricted to `v0.1.0a4` |
+| 1b | the same workflow's `github-release` job | `needs: pypi` | **Yes, transitively** — it cannot start until the `pypi` job is approved |
+| 2 | the same workflow → **TestPyPI** | `workflow_dispatch`, `target: testpypi` | **Unknown.** `environment: testpypi` — only `pypi` was configured |
+| 3 | Spec Conformance `release-images.yml` → **GHCR** | `push: tags: ["v*"]` | **No, by configuration** — see below |
 
-Consequence: **after PR #4 merges, a single `v0.1.0a4` tag pushed to either repo is a publication.** Until you
-have decided to publish, push no tag beginning with `v` to either repository. A remote tag does already exist
-in Spec Conformance — `prereg-v2`, your own pre-registration tag — and it is not a `v*` tag, so it triggers
-nothing. Vidimus has no remote tags.
+**What B2 clearing actually bought.** Verified rather than assumed: the `pypi` job declares
+`environment: pypi`, so the required reviewer binds to it, and the `github-release` job depends on `pypi`,
+so a GitHub release cannot be created without the same approval. The tag restriction to exactly `v0.1.0a4`
+is a second, independent brake: any other `v*` tag fails at the deployment gate rather than publishing.
+
+**Two things it did not cover.**
+
+*TestPyPI.* The `testpypi` job runs under `environment: testpypi`, which was not configured. A GitHub
+environment that does not exist is created implicitly on first use **with no rules**, so a manual
+`workflow_dispatch` with `target: testpypi` would upload without approval. The standing constraint forbids
+TestPyPI uploads, so configure `testpypi` the same way as `pypi`, or do not dispatch that workflow.
+
+*GHCR.* `release-images.yml` publishes three images — `app`, `migrate`, `vidimus-svc` — two tagged
+`:latest`, on any `v*` tag, with `secrets.GITHUB_TOKEN`. It needs no configured secret. This branch adds
+`environment: ghcr` to that job, but **that line protects nothing until the `ghcr` environment is configured
+with a required reviewer**: an environment that does not exist is created on first use with no rules, and the
+job then runs exactly as before. The repository half is done; the settings half is yours, and until it is
+done this path is still open.
+
+Consequence, restated with B2 cleared: **a `v0.1.0a4` tag on vidimus now stops at your approval, and the same
+tag on spec-conformance still publishes images immediately.** Push no `v*` tag to spec-conformance until
+`ghcr` is configured. The existing `prereg-v2` tag is not a `v*` tag and triggers nothing. Vidimus has no
+remote tags.
 
 ### 4.2 Step order
 
@@ -231,14 +278,16 @@ nothing. Vidimus has no remote tags.
 |---|---|---|
 | 1 | Import both bundles (§1) and re-run §2 on your machine. | you |
 | 2 | Re-run the 5 CUDA tests and the research suite on the RTX 4090; record the result. Do **not** relaunch training. | you |
-| 3 | Read the `pypi` environment's protection rules (B2) and write down what they are. | you |
+| 3 | ~~Read the `pypi` environment's protection rules (B2).~~ **Done 23 Dec**, see §3.1. | — |
+| 3b | Configure the **`ghcr`** environment on spec-conformance, and **`testpypi`** on vidimus, the same way as `pypi`: `kabNath` required, admin bypass off. Until then paths 2 and 3 of §4.1 are open. | you |
 | 4 | Merge Vidimus PR #3 (`fix/pypi-distribution-name` → `main`) with a merge commit. **Vidimus merges first — §4.0.** | **approval** |
 | 5 | Retarget Vidimus PR #4 to `main` in the UI, then merge it with a merge commit. Keep both source branches. | **approval** |
-| 6 | Verify after each merge that `f031962` is still an ancestor of `main` and that `pip install 'vidimus @ git+…@f031962'` still resolves. | you |
+| 6 | Verify after each merge that `f031962` is still an ancestor of `main` and that `pip install 'vidimus @ git+…@f031962'` still resolves. **Note the distribution rename:** PR #3 renames `vidimus` to `vidimus-audit`, so after the merge a fresh install is `pip install vidimus-audit` while the import stays `import vidimus`. The sidecar's pinned requirement installs from a git URL and is unaffected. | you |
+| 6b | Apply `release-tag-version-guard.patch` to `release.yml` on `main` (post-merge follow-up; the repo already has a `chore/post-merge-followups` branch for this kind of change). It adds the missing tag↔version comparison — see §4.4. | you |
 | 7 | Merge Spec Conformance PR #5, then `feat/vidimus-dedup` → `main`. **Only after step 5**, or the sidecar job goes red (§4.0). Re-run §2.2, §2.3 and §2.4 on `main`; `vidimus-svc/preflight.py` must pass. | **approval** |
 | 8 | Run the v3 paid groups (`eval/BENCHMARK-V3.md` §5), probe first, in order, within the 8 USD cap. | **approval** + B4 |
 | 9 | Report the v3 result against the pre-registered criteria, without changing any threshold or prompt. | — |
-| 10 | Decide whether to publish at all. Only then consider a `v*` tag, knowing §4.1. | **approval** |
+| 10 | Decide whether to publish at all. Only then consider a `v*` tag, knowing §4.1 — above all that the spec-conformance GHCR path is still open until step 3b is done. | **approval** |
 | 11 | If publishing: bump the Spec Conformance pin from `f031962` to the new Vidimus commit, **but only once that version is actually installable from the public repository**. Keep the old pin until then. | **approval** |
 | 12 | Deploy a pilot, if at all: hosting choice from `docs/HOSTING_OPTIONS.md`, `deploy.yml` by `workflow_dispatch`, production key as a secret with its fingerprint recorded separately, sidecar not internet-reachable. | **approval** + B9, B10 |
 
@@ -253,6 +302,22 @@ accident. A candidate is installed into an isolated environment only, and the pr
 to test one.
 
 ---
+
+### 4.4 The tag and the version can still disagree — patch prepared, not applied
+
+`release.yml` checks that `dist/` matches `pyproject.toml`, and the `pypi` environment is currently
+restricted to the tag `v0.1.0a4`. Nothing checks that the **tag** and the **declared version** agree. For
+this release they do — `origin/release/0.1.0a4` declares `version = "0.1.0a4"`, verified — so the gap is
+latent, and the tag restriction masks it. Once that restriction is lifted for a later release,
+`git tag v0.2.0` on a tree still declaring `0.1.0a4` would build, pass every check, and publish `0.1.0a4`
+under a `v0.2.0` tag and GitHub release. A PyPI upload cannot be replaced afterwards.
+
+`release-tag-version-guard.patch` adds the comparison, with a message naming both values and both ways to
+resolve it. It runs only on a tag push, so `workflow_dispatch` rehearsals are unaffected. The logic was
+checked both ways: `v0.1.0a4` passes against the merged tree, `v0.2.0` is rejected.
+
+It is **deliberately not applied to PR #4's branch.** That pull request is open and awaiting review, and
+changing what is under review from underneath is the wrong move. Apply it after the merge.
 
 ## 5. What is still not done
 
