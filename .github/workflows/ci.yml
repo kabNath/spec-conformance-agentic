@@ -56,6 +56,13 @@ jobs:
           grep -v "^-r" vidimus-svc/requirements-dev.txt > /tmp/svc-dev.txt
           pip install -r /tmp/svc-requirements.txt -r /tmp/svc-dev.txt
           pip install "vidimus @ git+https://github.com/kabNath/vidimus.git@${{ steps.vref.outputs.ref }}"
+      # First, so that a vidimus resolved to `main` while this branch depends on
+      # unmerged vidimus work reports the merge-order constraint by name
+      # instead of a ModuleNotFoundError deep inside main.py.
+      - name: Preflight — the resolved vidimus provides what the sidecar imports
+        run: python vidimus-svc/preflight.py
+      - name: Preflight list has not drifted from the sidecar's own imports
+        run: python vidimus-svc/test_preflight.py
       - name: Test /attest — HTTP 200 + valid Ed25519 signature
         run: python vidimus-svc/test_attest.py
       - name: Test calibration (Wilson, tranches, signed fields, reproducibility)
