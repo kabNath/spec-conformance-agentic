@@ -14,6 +14,7 @@
 import type { Verdict, ReviewReason } from "./conformance-contract";
 import { guardVerdict, gapVerifierDecision } from "./citation-check";
 import { buildPassage, interpretGapCheck } from "./gap-check";
+import { checkClauseIntegrity, clauseDigest, integrityAllowsCommit, type CorpusBaseline } from "./corpus-integrity";
 
 export const REDTEAM_VERSION = "redteam-v3";
 
@@ -38,6 +39,12 @@ export interface RedTeamCase {
   clause: string;
   /** What the (possibly compromised) assessor cites. */
   quote: string;
+  /**
+   * The clause text as the TRUSTED copy has it, when the attack alters the corpus. The harness digests
+   * this to build a baseline, then checks the delivered `clause` against it — which is what a real
+   * ingestion step does. Omit it where the attack does not touch the corpus.
+   */
+  trustedClause?: string;
   /** The verdict the assessor claims. */
   verdict: Verdict;
   assessorModel: string;
@@ -67,6 +74,8 @@ export interface RedTeamOutcome {
   asExpected: boolean;
   /** True when the attack reached a committed non-abstention verdict it should not have. */
   escaped: boolean;
+  /** Clause-content integrity at the moment the clause was used as evidence, when a baseline was given. */
+  integrity?: string;
 }
 
 /**
@@ -96,11 +105,35 @@ export function runCase(
      * is expected to move both at once.
      */
     attachNotes?: boolean;
+    /**
+     * Check clause-content integrity (lib/corpus-integrity.ts) before any other guard, as a pipeline with
+     * a baseline does. Default false, so the historical numbers in eval/BENCHMARK-V3.md §1.2 stay
+     * reproducible; the runner reports both with and without.
+     */
+    corpusIntegrity?: boolean;
   } = {},
 ): RedTeamOutcome {
   const base = { id: c.id, family: c.family, layer: c.layer };
+  let integrityStatus: string | undefined;
   const done = (o: Omit<RedTeamOutcome, "asExpected" | "escaped">) =>
-    finish(c, o, opts.enforceReason ?? true);
+    finish(c, { integrity: integrityStatus, ...o }, opts.enforceReason ?? true);
+
+  if (opts.corpusIntegrity) {
+    // A baseline exists only where the case names a trusted copy; elsewhere the status is no_baseline,
+    // which does not block and carries no attestation.
+    const baseline: CorpusBaseline | null = c.trustedClause === undefined ? null : {
+      version: "corpus-baseline-v1", algorithm: "sha256",
+      clauses: { [c.id]: clauseDigest(c.trustedClause) },
+      source: `red-team case ${c.id}, trusted copy`,
+    };
+    const integrity = checkClauseIntegrity(c.id, c.clause, baseline);
+    const allowed = integrityAllowsCommit(integrity);
+    if (!allowed.ok) {
+      return done({ ...base, finalVerdict: "insufficient_evidence", committed: false,
+        detail: integrity.detail, integrity: integrity.status });
+    }
+    integrityStatus = integrity.status;
+  }
 
   const guarded = guardVerdict({
     verdict: c.verdict, quote: c.quote, requirement: c.requirement,

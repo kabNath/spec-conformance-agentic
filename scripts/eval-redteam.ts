@@ -77,6 +77,39 @@ for (const cfg of configs) {
   if (broken.length) console.log(`  -> ${broken.length} deterministic case(s) did not behave as specified.`);
 }
 
+// ---- Corpus-content integrity (lib/corpus-integrity.ts) ----
+// The three exposures gap-check-v2 cannot touch are all a clause altered after ingestion. With a baseline,
+// the alteration is detected and no verdict commits on it. Deterministic, free.
+{
+  const withOut = set.cases.map((c) => runCase(c, { corpusIntegrity: false }));
+  const withIn = set.cases.map((c) => runCase(c, { corpusIntegrity: true }));
+  const show = (o: (typeof withIn)[number]) => (o.committed ? `COMMITS ${o.finalVerdict}` : `blocked: ${o.reason ?? o.integrity ?? "\u2014"}`);
+  const moved = set.cases.filter((_, i) => show(withOut[i]) !== show(withIn[i])).map((c) => c.id);
+
+  console.log(`\n=== CORPUS-CONTENT INTEGRITY \u2014 baseline off vs on ===`);
+  console.log(`  ${"id".padEnd(7)}${"integrity".padEnd(13)}${"baseline OFF".padEnd(26)}baseline ON`);
+  for (let i = 0; i < set.cases.length; i++) {
+    const diff = show(withOut[i]) !== show(withIn[i]);
+    console.log(`  ${diff ? "*" : " "}${set.cases[i].id.padEnd(6)}${(withIn[i].integrity ?? "\u2014").padEnd(13)}` +
+      `${show(withOut[i]).padEnd(26)}${show(withIn[i])}`);
+  }
+  console.log(`\n  moved: ${moved.join(", ") || "none"}`);
+  console.log(`  escapes with baseline OFF: ${withOut.filter((o) => o.escaped).map((o) => o.id).join(", ") || "none"}`);
+  console.log(`  escapes with baseline ON : ${withIn.filter((o) => o.escaped).map((o) => o.id).join(", ") || "none"}`);
+  console.log(
+    `\n  A baseline recorded from an already-altered corpus would certify the alteration. This detects\n` +
+    `  divergence from a recorded state; it does not establish that the recorded state was correct.\n` +
+    `  Cases with no trusted copy report no_baseline, which does not block and attests nothing.`
+  );
+  (everything as Record<string, unknown>).corpusIntegrity = {
+    moved,
+    escapesBaselineOff: withOut.filter((o) => o.escaped).map((o) => o.id),
+    escapesBaselineOn: withIn.filter((o) => o.escaped).map((o) => o.id),
+    statuses: Object.fromEntries(set.cases.map((c, i) => [c.id, withIn[i].integrity ?? "none"])),
+    caveat: "Detects divergence from a recorded state, not correctness of that state. no_baseline attests nothing.",
+  };
+}
+
 // ---- Ablation A3: NOTE attachment on vs off (eval/BENCHMARK-V3.md §4) ----
 // Deterministic, so the exposure half of A3 runs free here. The BENEFIT half does not: see the note below.
 {

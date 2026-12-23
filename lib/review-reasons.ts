@@ -14,6 +14,7 @@ export const REVIEW_REASON_TEXT: Record<ReviewReason, string> = {
   gap_off_subject: "The independent verifier judged that the cited passage is not about the same subject as the requirement, so the gap is not committed.",
   gap_no_contradiction: "The passage is on the right subject but the verifier found no contradiction (silence, a permission or an exception is not a gap).",
   gap_verifier_unusable: "The verifier's answer to the gap check was unusable, so the gap is not committed.",
+  clause_content_altered: "The clause text used as evidence does not match the version recorded when the specification was ingested, so no verdict is committed on it. The corpus changed after it was committed; re-ingest from a trusted copy, or confirm the change is legitimate.",
 };
 
 export function reviewReasonText(reason: ReviewReason | undefined): string {

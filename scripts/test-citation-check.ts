@@ -134,6 +134,8 @@ const stub = (verdict: "gap" | "conformant", quote: string, agrees: boolean): Ju
   verify: async () => ({ agrees, confidence: 0.92, note: "stub" }),
   clauseText: async () => CLAUSE_5353,
   gapCheckCall: async () => { throw new Error("gap check must not be called under GAP_GUARD=lexical"); },
+  // integrity is not under test here: no baseline, so the status is no_baseline, which blocks nothing
+  corpusBaseline: async () => null,
 });
 
 async function judgeTests() {

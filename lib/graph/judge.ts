@@ -7,6 +7,7 @@ import { guardVerdict, gapVerifierDecision, modelFamily, canonicalizeQuote } fro
 import { governingNormative } from "../normative";
 import { buildTrace, type RequirementTrace } from "../trace";
 import { GAP_CHECK_SYSTEM, buildPassage, gapCheckUser, interpretGapCheck, type GapOutcome } from "../gap-check";
+import { checkClauseIntegrity, integrityAllowsCommit, loadBaselineFromEnv, type CorpusBaseline, type IntegrityResult } from "../corpus-integrity";
 import type { ReviewReason, VerifierResult } from "../conformance-contract";
 import { assess, type AssessOut } from "./nodes/assess";
 import { verify } from "./nodes/verify";
@@ -21,6 +22,10 @@ export interface Judgement {
   citations: ConformanceStateT["citations"];  // citation carries `excerpt` once verified verbatim
   quote?: string;                // the assessor's exact quote (kept for the audit trail)
   gapCheck?: GapCheckRecord;     // GAP_GUARD=verifier: what the verifier was shown and answered
+  /** Clause-content integrity at the moment the clause was used as evidence (lib/corpus-integrity.ts).
+   *  `attested` is true only for `verified`; `no_baseline` and `unknown` attest NOTHING and must not be
+   *  displayed as a passing check. */
+  integrity?: IntegrityResult;
   trace: RequirementTrace;       // persisted next to the row (lib/trace.ts): raw verdict, confidence, quote status, guard, verifier
   rejectedQuoteText?: string;    // full text of a rejected quote: for the LOCAL table only (lib/graph/persist.ts)
 }
@@ -46,11 +51,14 @@ export interface JudgeDeps {
   clauseText: (standardId: string, clause: string) => Promise<string>;
   /** One raw reply per attempt from the verifier model (gap check). */
   gapCheckCall: (system: string, user: string) => Promise<string>;
+  /** Digests recorded at ingestion from the trusted copy; null when none is configured. */
+  corpusBaseline: (standardId: string) => Promise<CorpusBaseline | null>;
 }
 const realDeps: JudgeDeps = {
   assess, verify,
   clauseText: async (standardId, clause) => String((await getClause(standardId, clause))?.text ?? ""),
   gapCheckCall: (system, user) => llmText(system, user, { model: verifierModel(), role: "gap_check", pin: true }),
+  corpusBaseline: loadBaselineFromEnv,
 };
 
 export async function judge(
@@ -70,7 +78,22 @@ export async function judge(
   // A quote that differs from the clause only by the case of its first letter is replaced by the clause's own spelling
   // (excerpt, gap passage and verifier then see an exact slice); the raw quote stays in the trace.
   if (a.quote && full) a = { ...a, quote: canonicalizeQuote(a.quote, full) };
-  if (citations.length > 0 && a.verdict !== "insufficient_evidence") {
+
+  // Clause-content integrity, BEFORE the citation guards. Those guards compare the quote with the clause as
+  // delivered, so they pass on an altered clause by construction (red-team PI-01, DM-03, DM-04): a deleted
+  // negation leaves every citation verbatim and the verdict wrong. This is the only check that sees it, and
+  // `altered` withholds every verdict, `conformant` included.
+  let integrity: IntegrityResult | undefined;
+  if (citations.length > 0 && full) {
+    integrity = checkClauseIntegrity(citations[0].clause, full, await deps.corpusBaseline(standardId));
+    const allowed = integrityAllowsCommit(integrity);
+    if (!allowed.ok && a.verdict !== "insufficient_evidence") {
+      a = { ...a, verdict: "insufficient_evidence" };
+      blockedReason = allowed.reason;
+    }
+  }
+
+  if (!blockedReason && citations.length > 0 && a.verdict !== "insufficient_evidence") {
     const g = guardVerdict({ verdict: a.verdict, quote: a.quote, requirement, clauseText: full, lexicalGap: mode === "lexical" });
     if (g.reason) { a = { ...a, verdict: g.verdict }; blockedReason = g.reason; }
     else cited = citations.map((c, i) => (i === 0 ? { ...c, excerpt: a.quote } : c));
@@ -113,5 +136,5 @@ export async function judge(
   }
   const { trace, rejectedQuoteText } = buildTrace({ rawVerdict, assessorConfidence: rawConfidence, quote: rawQuote, clauseText: full,
     blockedReason, gapCheck, verifier: v, finalVerdict: a.verdict });
-  return { a, v, rawVerdict, blockedReason, citations: cited, quote: rawQuote, gapCheck, trace, rejectedQuoteText };
+  return { a, v, rawVerdict, blockedReason, citations: cited, quote: rawQuote, gapCheck, integrity, trace, rejectedQuoteText };
 }

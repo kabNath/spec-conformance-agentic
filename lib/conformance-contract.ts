@@ -33,7 +33,11 @@ export type ReviewReason =
   | "verifier_same_family"
   | "gap_off_subject"          // GAP_GUARD=verifier: the cited passage is not about the requirement's subject
   | "gap_no_contradiction"     // …or it does not contradict the requirement (silence / permitted / excepted by a NOTE)
-  | "gap_verifier_unusable";   // …or the verifier's answer was malformed or cited words that are not in the texts   // a gap may only commit after an independent model family agrees
+  | "gap_verifier_unusable"   // …or the verifier's answer was malformed or cited words that are not in the texts   // a gap may only commit after an independent model family agrees
+  // Added after the v3 red-team set: the clause text used as evidence does not match the digest recorded at
+  // ingestion, so every verdict citing it is withheld, `conformant` included (lib/corpus-integrity.ts).
+  // Additive: this value is new, no stored value changes meaning, and rows written before it keep theirs.
+  | "clause_content_altered";
 
 export type RunStatus = "queued" | "running" | "complete" | "failed";
 
