@@ -12,7 +12,7 @@ import { persistRows } from "./persist";
 import { prisma } from "../clients/prisma";
 import type { RunSummary } from "../conformance-contract";
 import {
-  EXTRACTOR_VERSION, commitExpected, completeAndReconcile,
+  EXTRACTOR_VERSION, commitExpected, completeAndReconcile, summarizeRunIntegrity,
   type RunAccounting,
 } from "./manifest";
 
@@ -103,6 +103,12 @@ export async function runConformance(input: RunInput): Promise<RunSummary> {
     },
     final.expectedManifest ?? { committed: false, itemIds: [],
       unavailable: "the commit node did not run" },
+  );
+
+  // The run-level integrity claim, aggregated from the per-row traces, goes into the same accounting
+  // object as the completeness claim so neither can be read without the other.
+  accounting.integrity = summarizeRunIntegrity(
+    rows as unknown as { trace?: { integrity?: { status: string } } }[],
   );
 
   const summary: RunSummary = {

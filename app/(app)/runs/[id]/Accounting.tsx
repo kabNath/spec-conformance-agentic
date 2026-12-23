@@ -28,6 +28,17 @@ export interface AccountingView {
     note: string;
   };
   scope: string[];
+  integrity?: IntegrityView;
+}
+
+export interface IntegrityView {
+  claim: "all_clauses_attested" | "partial" | "none";
+  rowsWithEvidence: number;
+  verified: number;
+  altered: number;
+  unknown: number;
+  noBaseline: number;
+  scope: string[];
 }
 
 function State({ tone, children }: { tone: "ok" | "warn" | "unknown"; children: React.ReactNode }) {
@@ -57,7 +68,7 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
     );
   }
 
-  const { expected, completion, reconciliation, scope } = accounting;
+  const { expected, completion, reconciliation, scope, integrity } = accounting;
 
   return (
     <section className="space-y-3">
@@ -119,6 +130,63 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
           Both manifests exist but reconciliation has not run. It can be run
           again without repeating the assessment.
         </State>
+      )}
+
+      {/* Clause-content integrity. Completeness asks whether every committed item was assessed;
+          this asks whether the text those assessments rest on is still the text that was ingested.
+          A deleted negation leaves every citation verbatim and every count intact, so the verdict
+          counts above say nothing about it. `none` and `partial` are shown as their own states:
+          an unconfigured baseline is the absence of a claim, never a passing check. */}
+      {integrity && (
+        <>
+          <h2 className="pt-2 text-sm font-medium text-zinc-200">Evidence integrity</h2>
+          <State
+            tone={
+              integrity.altered > 0
+                ? "warn"
+                : integrity.claim === "all_clauses_attested"
+                  ? "ok"
+                  : "unknown"
+            }
+          >
+            {integrity.altered > 0 ? (
+              <>
+                <strong className="font-medium">
+                  {integrity.altered} clause{integrity.altered === 1 ? "" : "s"} changed after ingestion.
+                </strong>{" "}
+                Every verdict citing one was withheld. Re-ingest from a trusted copy, or record a new
+                baseline deliberately once the change is confirmed legitimate.
+              </>
+            ) : integrity.claim === "all_clauses_attested" ? (
+              <>
+                Every clause used as evidence still matches the digest recorded at ingestion
+                ({integrity.verified} of {integrity.rowsWithEvidence}).
+              </>
+            ) : integrity.noBaseline > 0 ? (
+              <>
+                <strong className="font-medium">No baseline is configured</strong> for{" "}
+                {integrity.noBaseline} of {integrity.rowsWithEvidence} clauses, so their content is
+                unattested. This is the absence of a check, not a passing one. Set
+                CORPUS_BASELINE_FILE to enforce it.
+              </>
+            ) : (
+              <>
+                {integrity.unknown} of {integrity.rowsWithEvidence} clauses are not covered by the
+                baseline, so their content is unattested.
+              </>
+            )}
+          </State>
+          <div className="rounded-md border border-zinc-800 bg-zinc-950/60 px-3 py-2">
+            <p className="text-xs font-medium text-zinc-400">
+              What integrity does and does not establish
+            </p>
+            <ul className="mt-1 space-y-0.5 text-xs text-zinc-500">
+              {integrity.scope.map((s) => (
+                <li key={s}>— {s}</li>
+              ))}
+            </ul>
+          </div>
+        </>
       )}
 
       {/* The limits are not a footnote. A green reconciliation without them

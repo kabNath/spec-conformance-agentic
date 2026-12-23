@@ -135,6 +135,7 @@ export async function judge(
     if (!d.ok) blockedReason = d.reason === "verifier_disagreement" ? undefined : d.reason; // disagreement is flagged by the usual rule
   }
   const { trace, rejectedQuoteText } = buildTrace({ rawVerdict, assessorConfidence: rawConfidence, quote: rawQuote, clauseText: full,
-    blockedReason, gapCheck, verifier: v, finalVerdict: a.verdict });
+    blockedReason, gapCheck, verifier: v, finalVerdict: a.verdict,
+    integrity: integrity && { status: integrity.status, attested: integrity.attested, expected: integrity.expected, actual: integrity.actual } });
   return { a, v, rawVerdict, blockedReason, citations: cited, quote: rawQuote, gapCheck, integrity, trace, rejectedQuoteText };
 }

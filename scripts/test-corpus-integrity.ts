@@ -159,7 +159,35 @@ async function judgeTests() {
   delete process.env.CORPUS_BASELINE_FILE;
 }
 
-judgeTests().then(() => {
+// --- run-level aggregation, as the UI reads it ------------------------------------------------------
+async function runLevelTests() {
+  const { summarizeRunIntegrity } = await import("../lib/graph/manifest");
+  const row = (status?: string) => (status ? { trace: { integrity: { status } } } : { trace: {} });
+
+  check("run: every clause verified → all_clauses_attested",
+    summarizeRunIntegrity([row("verified"), row("verified")]).claim === "all_clauses_attested");
+  check("run: one altered → partial, and the altered count is carried",
+    (() => { const r = summarizeRunIntegrity([row("verified"), row("altered")]); return r.claim === "partial" && r.altered === 1; })());
+  check("run: one no_baseline beside verified → partial, never all_clauses_attested",
+    summarizeRunIntegrity([row("verified"), row("no_baseline")]).claim === "partial");
+  check("run: nothing attested at all → none",
+    summarizeRunIntegrity([row("no_baseline"), row("no_baseline")]).claim === "none");
+  check("run: a run with no integrity fields at all claims none, not attested",
+    summarizeRunIntegrity([row(), row()]).claim === "none");
+  check("run: rows citing no clause are excluded from rowsWithEvidence rather than counted as attested",
+    summarizeRunIntegrity([row("verified"), row()]).rowsWithEvidence === 1);
+  check("run: an empty run claims none", summarizeRunIntegrity([]).claim === "none");
+  check("run: the scope always states that integrity is not correctness",
+    summarizeRunIntegrity([row("verified")]).scope.some((s) => s.includes("NOT evidence that any verdict is factually correct")));
+  check("run: an altered clause adds an explicit warning line to the scope",
+    summarizeRunIntegrity([row("altered")]).scope.some((s) => s.includes("ALTERED after ingestion")));
+  check("run: a missing baseline says plainly that it is the absence of a claim",
+    summarizeRunIntegrity([row("no_baseline")]).scope.some((s) => s.includes("absence of a claim")));
+  check("run: a clean run carries no false warning lines",
+    !summarizeRunIntegrity([row("verified")]).scope.some((s) => s.includes("ALTERED") || s.includes("NO BASELINE")));
+}
+
+judgeTests().then(runLevelTests).then(() => {
   console.log(failed ? `\n${failed} check(s) failed` : `\nall corpus-integrity checks passed`);
   process.exit(failed ? 1 : 0);
 });

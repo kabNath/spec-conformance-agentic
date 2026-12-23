@@ -21,6 +21,14 @@ export interface RequirementTrace {
   };
   guard: { reason: ReviewReason | null };
   gapCheck?: { outcome: string; sameSubject: boolean | null; contradicts: boolean | null };
+  /**
+   * Clause-content integrity at the moment the clause was used as evidence (lib/corpus-integrity.ts).
+   * OPTIONAL and additive to trace-v1: rows written before it simply have no field, and the version is
+   * unchanged because nothing already stored changes meaning. `attested` is true only for `verified`;
+   * `no_baseline` and `unknown` attest nothing and must never be rendered as a passing check.
+   * The trace is not part of the attestation payload, so no signature is affected.
+   */
+  integrity?: { status: string; attested: boolean; expected?: string; actual: string };
   verifier: { agrees: boolean; confidence: number; note: string };
   finalVerdict: Verdict;
   /** Request that produced this verdict (X-Request-Id / MCP call); absent for web-pipeline runs. */
@@ -31,6 +39,7 @@ export interface TraceInput {
   rawVerdict: Verdict; assessorConfidence: number; quote?: string; clauseText: string;
   blockedReason?: ReviewReason;
   gapCheck?: { outcome: string; parsed?: unknown };
+  integrity?: { status: string; attested: boolean; expected?: string; actual: string };
   verifier: VerifierResult; finalVerdict: Verdict;
 }
 
@@ -53,6 +62,7 @@ export function buildTrace(i: TraceInput): { trace: RequirementTrace; rejectedQu
     ...(i.gapCheck ? { gapCheck: { outcome: i.gapCheck.outcome,
       sameSubject: typeof parsed.same_subject === "boolean" ? parsed.same_subject : null,
       contradicts: typeof parsed.contradicts === "boolean" ? parsed.contradicts : null } } : {}),
+    ...(i.integrity ? { integrity: i.integrity } : {}),
     verifier: { agrees: i.verifier.agrees, confidence: i.verifier.confidence, note: i.verifier.note },
     finalVerdict: i.finalVerdict,
   };

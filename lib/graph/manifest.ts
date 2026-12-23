@@ -193,6 +193,52 @@ export interface RunAccounting {
   /** What the reconciliation result may and may not be read as. Attached here
    *  so the UI cannot show `complete: true` without it. */
   scope: string[];
+  /**
+   * Clause-content integrity across the run (lib/corpus-integrity.ts), aggregated from the per-row traces.
+   * Travels with the accounting for the same reason the reconciliation does: a reader must not get the
+   * verdict counts without being told whether the evidence they rest on was attested at all.
+   */
+  integrity?: RunIntegrity;
+}
+
+export interface RunIntegrity {
+  /** The claim this run may make. `none` whenever anything is unattested — the weakest link decides. */
+  claim: "all_clauses_attested" | "partial" | "none";
+  rowsWithEvidence: number;
+  verified: number;
+  altered: number;
+  unknown: number;
+  noBaseline: number;
+  scope: string[];
+}
+
+/**
+ * Aggregate the per-row integrity statuses into the run-level claim.
+ *
+ * Rows with no integrity field at all are rows written before this check existed, or rows that cited no
+ * clause; they are counted out of `rowsWithEvidence` rather than silently treated as attested.
+ */
+export function summarizeRunIntegrity(
+  rows: { trace?: { integrity?: { status: string } } }[],
+): RunIntegrity {
+  const statuses = rows.map((r) => r.trace?.integrity?.status).filter((s): s is string => !!s);
+  const count = (want: string) => statuses.filter((s) => s === want).length;
+  const verified = count("verified"), altered = count("altered");
+  const unknown = count("unknown"), noBaseline = count("no_baseline");
+  const claim: RunIntegrity["claim"] =
+    statuses.length === 0 || altered || unknown || noBaseline
+      ? (verified ? "partial" : "none")
+      : "all_clauses_attested";
+  return {
+    claim, rowsWithEvidence: statuses.length, verified, altered, unknown, noBaseline,
+    scope: [
+      "integrity answers whether the clause text used as evidence still matches the digest recorded at ingestion",
+      "it is NOT evidence that the ingested text was ever correct: a baseline taken from an altered corpus certifies the alteration",
+      "it is NOT evidence that any verdict is factually correct",
+      ...(noBaseline ? ["NO BASELINE IS CONFIGURED for at least one clause: its content is unattested, which is the absence of a claim and not a passing check"] : []),
+      ...(altered ? ["AT LEAST ONE CLAUSE WAS ALTERED after ingestion; every verdict citing it was withheld"] : []),
+    ],
+  };
 }
 
 /**
