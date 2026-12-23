@@ -14,7 +14,7 @@ async function main() {
     const active = await prisma.apiKey.findFirst({ where: { orgId, revokedAt: null } });
     if (active && !rotate) { console.error(`Organisation ${orgId} already has an active key (${active.prefix}…). Use --rotate to replace it.`); process.exit(1); }
     const k = generateApiKey();
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: typeof prisma) => {
       if (active) await tx.apiKey.update({ where: { id: active.id }, data: { revokedAt: new Date() } });
       await tx.organization.upsert({ where: { id: orgId }, update: {}, create: { id: orgId, name: orgId } });
       await tx.apiKey.create({ data: { orgId, name, prefix: k.prefix, keyHash: k.keyHash } });

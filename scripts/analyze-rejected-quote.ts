@@ -12,7 +12,7 @@ const toks = (s: string) => normalizeWs(s).split(" ").filter(Boolean);
   const [runId, sub] = process.argv.slice(2);
   const rows = await prisma.evaluatedRequirement.findMany({ where: { runId }, include: { rejectedQuote: true } });
   const tree = parseSpec(readFileSync("examples/ts38331-extrait.txt", "utf8"), { spec: "LCP Demo", version: "1.0", release: "demo" });
-  for (const r of rows.filter((x) => x.rejectedQuote && (!sub || x.requirement.includes(sub)))) {
+  for (const r of rows.filter((x: { requirement: string; rejectedQuote: { text: string } | null; citations: unknown }) => x.rejectedQuote && (!sub || x.requirement.includes(sub)))) {
     const clauseId = (r.citations as { clause: string }[])[0].clause;
     const clause = String(tree.nodes[clauseId].text), q = r.rejectedQuote!.text;
     const t = r.trace as { assessor: { rawVerdict: string; confidence: number; quote: { status: string; length: number; sha256: string } }; guard: { reason: string } };

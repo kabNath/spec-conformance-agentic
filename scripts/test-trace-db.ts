@@ -25,7 +25,8 @@ const check = (name: string, ok: boolean, extra = "") => { console.log(`${ok ? "
     await persistRows(prisma, orgId, [mk(a, "The terminal shall apply the parameters in the order received"), mk(b, QUOTE, "citation_not_verbatim")]);
 
     const rows = await prisma.evaluatedRequirement.findMany({ where: { runId: run.id, orgId } });
-    const rowA = rows.find((r) => r.id === a)!, rowB = rows.find((r) => r.id === b)!;
+    const byId = (want: string) => rows.find((r: { id: string }) => r.id === want)!;
+    const rowA = byId(a), rowB = byId(b);
     check("the trace column is stored as JSON on both rows", !!rowA.trace && !!rowB.trace);
     check("accepted quote: text in the trace", (rowA.trace as any).assessor.quote.text?.startsWith("The terminal shall apply"));
     check("rejected quote: only hash + length in the trace, no text", (rowB.trace as any).assessor.quote.length === QUOTE.length && !JSON.stringify(rowB.trace).includes("until it has answered"));

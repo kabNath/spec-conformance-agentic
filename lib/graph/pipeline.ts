@@ -12,7 +12,7 @@ import { persistRows } from "./persist";
 import { prisma } from "../clients/prisma";
 import type { RunSummary } from "../conformance-contract";
 import {
-  EXTRACTOR_VERSION, commitExpected, completeAndReconcile, sha256,
+  EXTRACTOR_VERSION, commitExpected, completeAndReconcile,
   type RunAccounting,
 } from "./manifest";
 

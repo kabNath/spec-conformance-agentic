@@ -1,5 +1,4 @@
 // Production wiring of McpDeps: Prisma, Neo4j, Qdrant, OpenRouter and the vidimus sidecar.
-import type { Prisma } from "@prisma/client";
 import { prisma } from "../lib/clients/prisma";
 import { getClause } from "../lib/clients/neo4j";
 import { searchClauses } from "../lib/clients/qdrant";
@@ -11,6 +10,7 @@ import { persistRows } from "../lib/graph/persist";
 import type { EvaluatedRequirement } from "../lib/conformance-contract";
 import type { McpDeps, SpecInfo } from "./deps";
 import { McpToolError } from "./errors";
+import type { JsonInput } from "../lib/prisma-json";
 
 const slug = (spec: string) => spec.toLowerCase().replace(/[^a-z0-9]+/g, ""); // same rule as app/api/runs/route.ts
 
@@ -59,7 +59,7 @@ export function createRealDeps(): McpDeps {
           const row = await build(run.id);
           await persistRows(prisma, orgId, [row]);
           await prisma.conformanceRun.update({ where: { id: run.id }, data: { status: "complete", completedAt: new Date(),
-            summary: { total: 1, needsReview: row.review.required ? 1 : 0 } as Prisma.InputJsonValue } });
+            summary: { total: 1, needsReview: row.review.required ? 1 : 0 } as JsonInput } });
           return row;
         } catch (e) {
           await prisma.conformanceRun.update({ where: { id: run.id }, data: { status: "failed" } }).catch(() => undefined);
@@ -85,7 +85,7 @@ export function createRealDeps(): McpDeps {
       async record(r) {
         const row = await prisma.mcpToolCall.create({ data: {
           orgId: r.orgId, apiKeyId: r.apiKeyId, tool: r.tool, requestId: r.request_id, inputSha256: r.input_sha256, outputSha256: r.output_sha256,
-          outcome: r.outcome, errorCode: r.error_code, latencyMs: r.latency_ms, verdictId: r.verdict_id, signed: (r.signed ?? undefined) as Prisma.InputJsonValue | undefined,
+          outcome: r.outcome, errorCode: r.error_code, latencyMs: r.latency_ms, verdictId: r.verdict_id, signed: (r.signed ?? undefined) as JsonInput | undefined,
           channel: r.channel, llmCalls: r.llmCalls, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: r.costUsd } });
         return row.id;
       },
