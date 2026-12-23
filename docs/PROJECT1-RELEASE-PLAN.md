@@ -1,6 +1,6 @@
 # Project 1 — validation, blockers and release plan
 
-State at 22 Dec 2026. **Nothing has been pushed, merged, tagged, released or published.** No training has been
+State at 23 Dec 2026. **Nothing has been pushed, merged, tagged, released or published.** No training has been
 relaunched. No security control has been circumvented. No paid API call has been made.
 
 This file is in English, per the project's documentation convention. The two older operational documents it
@@ -12,8 +12,8 @@ Branch state this file describes:
 
 | repo | branch | HEAD | base | commits ahead |
 |---|---|---|---|---|
-| `kabNath/vidimus` | `feat/run-manifest` | `6e72e56` | `origin/main` `41e45d5` | 35 |
-| `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | `f243d80` | `main` `e828cb4` | 10 |
+| `kabNath/vidimus` | `feat/run-manifest` | `78e914e` | `origin/main` `41e45d5` | 36 |
+| `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | `3e0281c` | `main` `e828cb4` | 15 |
 
 Both working trees are clean. The production pin `f031962` **is an ancestor of `vidimus/origin/main`**, so it
 stays resolvable; this was re-verified, not assumed.
@@ -30,7 +30,7 @@ Both bundles are incremental: each requires its base commit to be present alread
 cd vidimus
 git bundle verify /path/to/vidimus-cumulative-20261222.bundle
 git fetch /path/to/vidimus-cumulative-20261222.bundle feat/run-manifest:feat/run-manifest
-git log --oneline 41e45d5..feat/run-manifest   # expect 35 commits
+git log --oneline 41e45d5..feat/run-manifest   # expect 36 commits
 ```
 
 ```bash
@@ -38,7 +38,7 @@ git log --oneline 41e45d5..feat/run-manifest   # expect 35 commits
 cd spec-conformance-agentic
 git bundle verify /path/to/spec-conformance-cumulative-20261222.bundle
 git fetch /path/to/spec-conformance-cumulative-20261222.bundle feat/vidimus-dedup:feat/vidimus-dedup
-git log --oneline e828cb4..feat/vidimus-dedup   # expect 10 commits
+git log --oneline e828cb4..feat/vidimus-dedup   # expect 15 commits
 ```
 
 If `git bundle verify` reports a missing prerequisite, the clone is behind: fetch `origin` first. Do not
@@ -56,7 +56,7 @@ in this session and the counts are measured, not expected.
 ```bash
 cd vidimus
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev,otel]"
-.venv/bin/python -m pytest -q tests -p no:cacheprovider            # 392 passed
+.venv/bin/python -m pytest -q tests -p no:cacheprovider            # 393 passed
 .venv/bin/python -m pytest -q research/tests -p no:cacheprovider   # 269 passed, 5 skipped
 ```
 
@@ -64,23 +64,45 @@ The 5 skips are CUDA-only and skip on a machine without a GPU. On the university
 have not been re-run there since the A5/A6/A8 work**, so treat GPU coverage as unverified for those commits.
 
 ```bash
-.venv/bin/ruff check --no-cache src tests
-.venv/bin/ruff format --no-cache --check src tests
-node verifier/test.mjs                                             # browser verifier, no browser needed
+.venv/bin/ruff check --no-cache src tests          # All checks passed!
+.venv/bin/ruff format --no-cache --check src tests # 60 files already formatted
+.venv/bin/python -m mypy src/vidimus               # Success: no issues found in 33 source files
+node verifier/test.mjs                             # browser verifier, no browser needed
 ```
+
+All three are CI gates (`.github/workflows/ci.yml`). They were **broken on this branch and are now green**:
+mypy reported 99 errors across 11 files and ruff 71, every one introduced by the A5/A6/A8, B6-promotion and
+trust work, against an `origin/main` that is clean under all three. Four of the mypy findings were
+substantive rather than annotation noise — see the commit message of `78e914e`. 19 files were reformatted
+and every suite was re-run afterwards.
 
 ### 2.2 Spec Conformance
 
 ```bash
 cd spec-conformance-agentic
 npm ci
-npx tsc --noEmit                 # 8 errors, IDENTICAL to main; 0 in lib/graph, lib/redteam, lib/telemetry
-npm run test:unit                # 202 lines marked ok, no failures
+npx prisma generate              # REQUIRED before build/vitest; see below
+npx tsc --noEmit                 # 0 errors
+npm run test:unit                # 219 checks, no failures
+npm run lint                     # clean
+npm test                         # vitest: 68 tests
+npm run build
 ```
 
-The 8 TypeScript errors pre-date this work (implicit `any` in four app/script files, and two Prisma
-`InputJsonValue` namespace errors from the installed client). They are unchanged from `main` and are not
-introduced here. They are **not** fixed in this branch: fixing them is a separate change.
+**`tsc --noEmit` is now clean, 0 errors, down from 8.** Those eight were one root cause, not eight defects:
+every one was a Prisma-typed call site, and the generated client does not exist until `prisma generate` has
+run, so the typecheck silently required it. Six were implicit-`any` callbacks whose delegate degraded to
+`any`; two referenced `Prisma.InputJsonValue`, which the empty namespace does not export. The callbacks are
+annotated structurally and the JSON casts use `lib/prisma-json.ts`, a strict subset of Prisma's own
+`InputJsonValue`, so the values stay assignable once the client exists. The repository now typechecks on a
+fresh checkout.
+
+**`npm run build` and `npm test` need a generated Prisma client.** `lib/clients/prisma.ts` instantiates
+`PrismaClient` at module load, so `tests/compile-regression.test.ts` and the build's page-data collection
+both fail without it — on `main` as well as here, verified by checking out `main` and reproducing both. CI
+runs `npx prisma generate` before either, so this does not affect CI. It could not be run in the authoring
+environment: `prisma generate` downloads its engine from `binaries.prisma.sh`, which that environment's
+network policy refuses (403). Everything up to and including compile, lint and typecheck passes there.
 
 ### 2.3 The v3 benchmark, free part
 
@@ -98,8 +120,13 @@ Both are in `npm run test:unit`. `eval-redteam.ts` exits non-zero only when a ca
 
 ```bash
 cd spec-conformance-agentic
-../vidimus/.venv/bin/python -m pytest -q vidimus-svc -p no:cacheprovider   # 39 passed
+../vidimus/.venv/bin/python vidimus-svc/preflight.py                       # must pass FIRST
+../vidimus/.venv/bin/python -m pytest -q vidimus-svc -p no:cacheprovider   # 42 passed
 ```
+
+`preflight.py` checks that the installed vidimus provides what the sidecar imports. Run it first: against a
+vidimus without the unmerged work it names the missing modules and the merge order, instead of failing as a
+`ModuleNotFoundError` five frames inside `main.py`. See §4.0.
 
 Do **not** install `vidimus-svc/requirements.txt` into the Vidimus development environment: it pins the public
 `f031962` and silently replaces the local build. This was observed in practice, not predicted.
@@ -113,6 +140,9 @@ default path on purpose.
 - That the assessor or verifier resists any injection. Every red-team case supplies the model's output.
 - That the manifest wiring works in the real application. `scripts/test-manifest-wiring.ts` uses an in-memory
   double at the client boundary — **fixtures, not the running pipeline**.
+- That the corpus baseline works against a real ingested corpus. `scripts/test-corpus-integrity.ts` exercises
+  the real `judge()` with injected dependencies and `scripts/build-corpus-baseline.ts` was run end to end
+  against a hand-written clause file, but never against Neo4j with an ingested specification.
 - That the GPU path still holds for the most recent Vidimus commits.
 - That the no-specification-text claim on `eval/redteam-set.json` is machine-checked. It is an authorship
   claim; `scripts/check-no-spec-text.ts` needs the licensed corpus, which is not in this environment.
@@ -163,6 +193,20 @@ Each of these is outside this environment. None can be worked around from here, 
 Ordered, with the gate on each step. **No step below has been taken.** Steps marked **approval** need your
 explicit word in the conversation; steps marked **you** are yours to perform because I cannot.
 
+### 4.0 Merge order is not a preference — CI enforces it
+
+`.github/scripts/resolve-vidimus-ref.sh` resolves the vidimus version from the branch name: the same branch
+name if it exists upstream, otherwise `main`. The vidimus work for this release is on `feat/run-manifest`
+and the spec-conformance work on `feat/vidimus-dedup`, so the sidecar job installs vidimus **`main`**, where
+`vidimus.service`, `vidimus.metrics` and `vidimus.audit.manifest` do not exist.
+
+Verified, not assumed: installing vidimus at `origin/main` into a clean virtual environment and running the
+sidecar suite fails at collection with `ModuleNotFoundError: No module named 'vidimus.audit.manifest'`.
+
+So **the vidimus pull requests must merge before the spec-conformance branch.** Merging them the other way
+round turns the sidecar job red. `vidimus-svc/preflight.py` now runs as that job's first step and says this
+in those words, with the resolution order, rather than leaving an import error to be deciphered.
+
 ### 4.1 Publication paths that are already armed — read before tagging anything
 
 There are **two** automatic publication triggers, not one.
@@ -188,10 +232,10 @@ nothing. Vidimus has no remote tags.
 | 1 | Import both bundles (§1) and re-run §2 on your machine. | you |
 | 2 | Re-run the 5 CUDA tests and the research suite on the RTX 4090; record the result. Do **not** relaunch training. | you |
 | 3 | Read the `pypi` environment's protection rules (B2) and write down what they are. | you |
-| 4 | Merge Vidimus PR #3 (`fix/pypi-distribution-name` → `main`) with a merge commit. | **approval** |
+| 4 | Merge Vidimus PR #3 (`fix/pypi-distribution-name` → `main`) with a merge commit. **Vidimus merges first — §4.0.** | **approval** |
 | 5 | Retarget Vidimus PR #4 to `main` in the UI, then merge it with a merge commit. Keep both source branches. | **approval** |
 | 6 | Verify after each merge that `f031962` is still an ancestor of `main` and that `pip install 'vidimus @ git+…@f031962'` still resolves. | you |
-| 7 | Merge Spec Conformance PR #5, then `feat/vidimus-dedup` → `main`. Re-run §2.2 and §2.3 on `main`. | **approval** |
+| 7 | Merge Spec Conformance PR #5, then `feat/vidimus-dedup` → `main`. **Only after step 5**, or the sidecar job goes red (§4.0). Re-run §2.2, §2.3 and §2.4 on `main`; `vidimus-svc/preflight.py` must pass. | **approval** |
 | 8 | Run the v3 paid groups (`eval/BENCHMARK-V3.md` §5), probe first, in order, within the 8 USD cap. | **approval** + B4 |
 | 9 | Report the v3 result against the pre-registered criteria, without changing any threshold or prompt. | — |
 | 10 | Decide whether to publish at all. Only then consider a `v*` tag, knowing §4.1. | **approval** |
@@ -223,5 +267,16 @@ Carried forward, so it is not mistaken for complete:
 - **Honest majority baseline on the real B4 run** — the oracle/honest gap measured 0.0 on that sample, so the
   defect had no effect there, but the receipt stage has not been re-run to confirm it on a fresh pass. No
   training is needed for that.
-- **PI-05** — no mitigation, and the candidate fix in `eval/BENCHMARK-V3.md` §1.3 is neither implemented nor
-  promised.
+- **DM-04** — the corpus baseline *detects* the deleted NOTE; it does not establish what the NOTE would have
+  excused. Detection is not prevention and is not claimed as such.
+- **A baseline is only as good as the corpus it was taken from.** One recorded from an already-altered
+  corpus certifies the alteration. Nothing here can tell the difference.
+- **`TimestampVerifier.verify` is still unimplemented, deliberately.** RFC 3161 needs a timestamp authority,
+  a transparency log needs a log service, and an anchor needs a chain client; each is a networked or paid
+  dependency, and no RFC 3161 test vectors were reachable in the authoring environment. Shipping a verifier
+  that cannot be tested against real tokens would be worse than shipping none, so the refusal stands as a
+  decision rather than an open defect. The design does not rest on it: `VerifiedTimeProof` is constructible
+  only through `_accept`.
+- **Frozenness is not tamper-proofing.** `object.__setattr__` bypasses a frozen dataclass and can force
+  `verified = True` in-process. A test now asserts that bypass explicitly, so it cannot be mistaken for a
+  guarantee; the guarantee is the constructor token, not immutability.
