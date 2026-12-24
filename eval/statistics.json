@@ -1,0 +1,220 @@
+{
+  "note": "Post-hoc, item-level. a → b; difference = b − a. Two passes over the same items are averaged, not pooled.",
+  "comparisons": [
+    {
+      "name": "v1 → v2",
+      "items": 40,
+      "rows": [
+        {
+          "metric": "correct verdict",
+          "a": 0.65,
+          "b": 0.6625,
+          "difference": 0.0125,
+          "ci95": [
+            -0.1625,
+            0.1875
+          ],
+          "items_up": 8,
+          "items_down": 7,
+          "p": 1,
+          "p_holm": 1
+        },
+        {
+          "metric": "committed (not sent to review)",
+          "a": 0.575,
+          "b": 0.5625,
+          "difference": -0.0125,
+          "ci95": [
+            -0.2125,
+            0.1875
+          ],
+          "items_up": 9,
+          "items_down": 10,
+          "p": 1,
+          "p_holm": 1
+        },
+        {
+          "metric": "committed and correct",
+          "a": 0.5,
+          "b": 0.5375,
+          "difference": 0.0375,
+          "ci95": [
+            -0.1625,
+            0.2375
+          ],
+          "items_up": 10,
+          "items_down": 9,
+          "p": 0.8091,
+          "p_holm": 1
+        },
+        {
+          "metric": "committed and wrong",
+          "a": 0.075,
+          "b": 0.025,
+          "difference": -0.05,
+          "ci95": [
+            -0.15,
+            0.025
+          ],
+          "items_up": 2,
+          "items_down": 3,
+          "p": 0.4375,
+          "p_holm": 1
+        },
+        {
+          "metric": "retrieval correct",
+          "a": 0.6375,
+          "b": 0.6125,
+          "difference": -0.025,
+          "ci95": [
+            -0.1375,
+            0.0875
+          ],
+          "items_up": 3,
+          "items_down": 4,
+          "p": 0.8438,
+          "p_holm": 1
+        }
+      ],
+      "committed_accuracy": {
+        "a": 0.8696,
+        "b": 0.9556,
+        "difference": 0.086,
+        "ci95": [
+          -0.0577,
+          0.2537
+        ]
+      }
+    },
+    {
+      "name": "window 500 → window 4000 (the 17 gold `conformant` items)",
+      "items": 17,
+      "rows": [
+        {
+          "metric": "correct verdict",
+          "a": 0.6765,
+          "b": 0.6471,
+          "difference": -0.0294,
+          "ci95": [
+            -0.2059,
+            0.1471
+          ],
+          "items_up": 1,
+          "items_down": 2,
+          "p": 1,
+          "p_holm": 1
+        },
+        {
+          "metric": "committed (not sent to review)",
+          "a": 0.6471,
+          "b": 0.6176,
+          "difference": -0.0294,
+          "ci95": [
+            -0.0882,
+            0
+          ],
+          "items_up": 0,
+          "items_down": 1,
+          "p": 1,
+          "p_holm": 1
+        },
+        {
+          "metric": "committed and correct",
+          "a": 0.6471,
+          "b": 0.5882,
+          "difference": -0.0588,
+          "ci95": [
+            -0.1765,
+            0
+          ],
+          "items_up": 0,
+          "items_down": 1,
+          "p": 1,
+          "p_holm": 1
+        },
+        {
+          "metric": "committed and wrong",
+          "a": 0,
+          "b": 0.0294,
+          "difference": 0.0294,
+          "ci95": [
+            0,
+            0.0882
+          ],
+          "items_up": 1,
+          "items_down": 0,
+          "p": 1,
+          "p_holm": 1
+        },
+        {
+          "metric": "retrieval correct",
+          "a": 0.8235,
+          "b": 0.8235,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "items_up": 0,
+          "items_down": 0,
+          "p": 1,
+          "p_holm": 1
+        }
+      ],
+      "committed_accuracy": {
+        "a": 1,
+        "b": 0.9524,
+        "difference": -0.0476,
+        "ci95": [
+          -0.1765,
+          0
+        ]
+      }
+    },
+    {
+      "name": "always `conformant` → v2",
+      "items": 40,
+      "rows": [
+        {
+          "metric": "correct verdict",
+          "a": 0.425,
+          "b": 0.6625,
+          "difference": 0.2375,
+          "ci95": [
+            0.025,
+            0.45
+          ],
+          "items_up": 16,
+          "items_down": 6,
+          "p": 0.0525,
+          "p_holm": 0.0525
+        }
+      ],
+      "committed_accuracy": null
+    }
+  ],
+  "stability": [
+    {
+      "version": "v1",
+      "same_verdict_in_both_passes": 36,
+      "items": 40
+    },
+    {
+      "version": "v2",
+      "same_verdict_in_both_passes": 39,
+      "items": 40
+    }
+  ],
+  "v2_committed": {
+    "items_committed_in_either_pass": 23,
+    "distinct_items_ever_committed_wrong": [
+      "R11",
+      "R25"
+    ]
+  },
+  "resolution": {
+    "items": 40,
+    "min_items_changing_one_way_alpha_05": 6,
+    "with_holm_over_5": 8
+  }
+}

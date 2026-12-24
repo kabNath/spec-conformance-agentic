@@ -513,6 +513,30 @@ What the table says, without spin:
 - **System errors: 0 in both passes** (v1: 2 and 3). R21, R26 and R31, the three v1 system errors, all produced a verdict in both v2 passes.
 - **Conformant recall fell** (see below); retrieval-correct is 60.0 % / 62.5 % vs 68.4 % / 67.6 %.
 
+### Paired statistics over the stored runs (post-hoc)
+
+[`scripts/eval-statistics.ts`](scripts/eval-statistics.ts) → [`eval/statistics.json`](eval/statistics.json); no model call; `npm run test:unit` fails if the file no longer matches the results.
+**Exploratory: these tests were chosen after the results were known.** The unit is the item (n = 40): the two passes over an item are averaged, not pooled. Tests are exact
+sign-flip tests (exact McNemar when there is one pass), Holm-adjusted over the five rows; intervals are percentile bootstraps over items (10,000 resamples, fixed seed). System errors count as failures.
+
+| share of the 40 items | v1 | v2 | v2 − v1, points [95 %] | items up / down | p | p (Holm) |
+|---|---|---|---|---|---|---|
+| correct verdict | 65.0 % | 66.3 % | +1.3 [−16.3, +18.8] | 8 / 7 | 1 | 1 |
+| committed (not sent to review) | 57.5 % | 56.3 % | −1.3 [−21.3, +18.8] | 9 / 10 | 1 | 1 |
+| committed and correct | 50.0 % | 53.8 % | +3.8 [−16.3, +23.8] | 10 / 9 | 0.81 | 1 |
+| committed and wrong | 7.5 % | 2.5 % | −5.0 [−15.0, +2.5] | 2 / 3 | 0.44 | 1 |
+| retrieval correct | 63.7 % | 61.3 % | −2.5 [−13.8, +8.8] | 3 / 4 | 0.84 | 1 |
+
+Accuracy among committed verdicts: 87.0 % → 95.6 %, +8.6 points [−5.8, +25.4] (a ratio with a changing denominator: interval only).
+
+- **No difference between v1 and v2 is established, and none is excluded** below roughly 16 to 24 points on the first three rows. This is not evidence that the versions are equivalent.
+- **The versions answer differently** (15 of 40 items changed correctness), while two passes of one version agree on 36/40 (v1) and 39/40 (v2) verdicts. Repeating a pass therefore adds almost no information; more items would.
+- **Against always answering `conformant`** (42.5 %): v2 is +23.8 points [+2.5, +45.0], 16 items up and 6 down, exact p = 0.053. The interval and the test fall on either side of the usual threshold: read it as borderline.
+- **Window of 500 against 4000 characters** (17 gold `conformant` items only): correct verdict −2.9 points [−20.6, +14.7]. With 17 items, and one or two that change, this says very little.
+- v2 committed 45 verdicts in two passes, but on 23 distinct items; two distinct items were ever committed wrong (R11, R25). The effective sample behind "95 %" is 23 items, not 45.
+- Resolution: with 40 items, at least 6 must change, all in the same direction, to reach p < 0.05 (8 after Holm over five measures).
+- Scope: one specification, one assessor model, items already seen while v2 was designed. Nothing here extends to another specification or model.
+
 ### Per-class precision (P) and recall (R), counts and Wilson 95 % intervals
 
 | class | support (v1 run 1, run 2 / v2 run 1, run 2) | v1 run 1 | v1 run 2 | v2 run 1 | v2 run 2 |
