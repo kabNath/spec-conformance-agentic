@@ -15,7 +15,7 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 |---|---|---|
 | `kabNath/vidimus` | `main` `7e5aaa3` | PR #3 (rename to `vidimus-audit`), #4 (0.1.0a4) and #5 (tag/version guard) merged. No tag, nothing on PyPI from this work |
 | `kabNath/vidimus` | `feat/run-manifest` `f75710f` | pushed, **PR #6 open**, CI 11/11 (§5), 41 commits ahead of `main`, not independently reviewed |
-| `kabNath/vidimus` | `chore/solo-maintainer-governance` `490dbe7` | pushed, no pull request yet, **no CI run yet**; documents, Makefile, DCO check (§4, D6) |
+| `kabNath/vidimus` | `chore/solo-maintainer-governance` `8518dd8` | pushed, no pull request yet, **no CI run yet**; documents, Makefile, DCO check (§4, D6) |
 | `kabNath/spec-conformance-agentic` | `main` `e828cb4` | without any of the work below |
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `9bffbec` | **PR #5 open**; moves the pin (§4, D1) |
 | `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | pushed, no pull request yet; carries this register |
@@ -83,7 +83,7 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 | spec-conformance `9cda831` | **red** (run 51487269997): `vidimus-svc` and the self-hosted stack failed; node build and backup restore passed |
 | vidimus `27cc6b4` (PR #6) | Linux and other jobs green, macOS cancelled (D3), "Build distribution" skipped (run 51541977946) |
 | vidimus `f75710f` (PR #6) | **green, 11 of 11 jobs ran and passed** (run 51563274501): lint and types; Ubuntu and Windows 3.10, 3.11, 3.12; macOS Intel 3.10, 3.12; macOS 26 ARM64 3.11; Build distribution |
-| vidimus `490dbe7` (governance) | **not run**: CI starts when the pull request is opened. Locally `make check` passed, and so did a rehearsed merge with PR #6 (no conflict, 411 tests) |
+| vidimus `8518dd8` (governance) | **not run**: CI starts when the pull request is opened. Locally `make check` passed, and so did a rehearsed merge with PR #6 (no conflict, 411 tests) |
 | spec-conformance `d8abbb1` | **red as expected** (run 51560091838). Passed: node build with unit tests, backup restore. Failed: `vidimus-svc` at the preflight step, `selfhost`, `integration`. The same image build with vidimus `main` was reproduced locally and stops at `preflight.py`; the job logs themselves were not readable. All three pass locally with `VIDIMUS_REF=27cc6b4` |
 | spec-conformance `0b7e0ee` | **red as expected** (run 51560770094): the same two jobs passed, the same three failed |
 | later commits | GitHub Actions page of the branch; add a line here when the result changes |
