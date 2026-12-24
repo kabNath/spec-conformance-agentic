@@ -3,6 +3,7 @@
 ```bash
 git clone https://github.com/kabNath/spec-conformance-agentic && cd spec-conformance-agentic
 cp .env.example .env            # OPENROUTER_API_KEY, OPENROUTER_MODEL, OPENROUTER_VERIFIER_MODEL (another model family); passwords if you want
+echo "VIDIMUS_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env   # shared secret of the app and the signing sidecar; compose refuses to start without it
 docker compose up -d --build    # app :3000, migrations run first
 docker compose run --rm migrate npx tsx scripts/create-api-key.ts <orgId>   # prints the API key once
 curl localhost:3000/api/healthz
@@ -14,9 +15,13 @@ What runs: the app (the only published port, 3000), the signing sidecar, Postgre
 
 **Ingest a specification** before checking anything. `npm run ingest` (see the README) writes to Neo4j and Qdrant and needs the specification text, which is not in the images. It is **not yet automated inside this stack**: run it from a machine that can reach both services, e.g. with the development overlay (`docs/SELF_HOSTING.md`, "Local development") and `NEO4J_URI` / `QDRANT_URL` pointing at `localhost`.
 
+**Vidimus version.** The sidecar needs `vidimus.service`, `vidimus.metrics` and `vidimus.audit.manifest`. The commit pinned in `vidimus-svc/requirements.txt` predates them, so until the pin moves the image build stops at `preflight.py` with that explanation. To build now, name a ref that has them: `VIDIMUS_REF=<branch or commit> docker compose up -d --build`.
+
+**Run manifests** are kept in the `vidimusmanifests` volume. Losing it loses the commitments made before each run. Elsewhere, set `VIDIMUS_MANIFEST_REQUIRE_MOUNT=1` so that the sidecar refuses to start without a volume there. AWS App Runner (`infra/terraform`) has no persistent volume, so it cannot keep them: do not use it for a pilot as it stands.
+
 ## Signing key
 
-Default: the sidecar generates an Ed25519 key on first start and keeps it in the `vidimuskeys` volume. Attestations then verify (integrity) but `signer_trusted` is false, because that key is not in `vidimus-svc/trusted-keys.json`.
+Default: the sidecar generates an Ed25519 key on first start and keeps it in the `vidimuskeys` volume. Attestations then verify (integrity) but `signer_trusted` is false, because that key is not in `vidimus-svc/trusted-keys.json`. For the same reason the run page reports a failed `signatures_and_trust` check until the key is listed there.
 
 To sign with your own key:
 

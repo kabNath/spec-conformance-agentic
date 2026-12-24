@@ -21,6 +21,11 @@ L'étage de test Docker, lui, utilise cette version publique épinglée (c'est v
 | Format | `.venv/bin/ruff format --no-cache --check src tests` | `40 files already formatted` |
 | Vérificateur navigateur (Node, sans navigateur) | `node verifier/test.mjs` | `all verifier tests passed` (42 lignes `ok`) |
 
+## Intégration (services réels, Docker)
+`VIDIMUS_REF=<branche ou commit> npm run test:integration` démarre Postgres, Neo4j, Qdrant et le sidecar jetables, applique les migrations, puis lance `tests/integration`. Le modèle est un substitut : aucun appel payant. Résultat attendu : `12 passed`, puis `PASS`.
+
+Persistance des manifestes sur Fly, sans compte ni déploiement : `python ops/fly/test_config.py`, puis `VIDIMUS_REF=<branche ou commit> scripts/test-fly-manifests.sh` (attendu : `PASS`).
+
 ## spec-conformance-agentic
 | Suite | Commande (depuis `spec-conformance-agentic/`) | Résultat attendu |
 |---|---|---|

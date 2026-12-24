@@ -1,15 +1,8 @@
 # Merge and publish — the exact sequence
 
-Every command here is **for you to run**. Nothing in this file has been executed: no push, no merge, no tag,
-no release, no upload. Read §0 before the first one.
-
-State this describes:
-
-| repo | branch | HEAD | base | commits |
-|---|---|---|---|---|
-| vidimus | `feat/run-manifest` | `c82ca02` | `origin/main` `41e45d5` | 37 |
-| vidimus | `chore/release-tag-version-guard` | `c9f15d6` | `origin/release/0.1.0a4` `9cdf8d9` | 1 |
-| spec-conformance | `feat/vidimus-dedup` | — see §3 | `main` `e828cb4` | 17 |
+Every command here is **for you to run**. Already done on 24 Dec 2026: §1 (branches pushed) and §2a–2c (vidimus PR #3, #4 and
+#5 merged). **Start at §2d.** Nothing has been tagged, released or uploaded. Exact commits and open decisions:
+`docs/EXECUTION_REGISTER.md`. Read §0 before the first command.
 
 Environments, as you configured them: `pypi`, `testpypi` and `ghcr` all require `kabNath`, with
 administrator bypass disabled. PyPI and TestPyPI Trusted Publishers are configured. That means **every**
@@ -27,12 +20,12 @@ Verified by installing `origin/main` into a clean virtualenv and watching it hap
 So: **vidimus first, spec-conformance second.** `vidimus-svc/preflight.py` runs as the sidecar job's first
 step and will say so in those words if the order slips.
 
-PR #4 also needs a **manual retarget**: it points at `fix/pypi-distribution-name` (PR #3), not `main`, and
+(Done.) PR #4 also needed a **manual retarget**: it points at `fix/pypi-distribution-name` (PR #3), not `main`, and
 `delete_branch_on_merge` is `false` on both repos, so merging PR #3 does not retarget it.
 
 ---
 
-## 1. Push the branches (nothing is merged by this)
+## 1. Push the branches (nothing is merged by this) — done
 
 ```bash
 cd vidimus
@@ -52,24 +45,21 @@ designed, and `preflight.py` will name it.
 ```bash
 cd vidimus
 
-# 2a. PR #3 — the distribution rename
+# 2a. DONE. PR #3 — the distribution rename
 gh pr merge 3 --merge                      # a merge commit, source branch kept
 
-# 2b. PR #4 — retarget, then merge. The retarget is the step that cannot be skipped.
+# 2b. DONE. PR #4 — retarget, then merge. The retarget is the step that cannot be skipped.
 gh pr edit 4 --base main
 gh pr merge 4 --merge
 
-# 2c. the tag/version guard, on top of the release work
+# 2c. DONE (PR #5). the tag/version guard, on top of the release work
 gh pr create --base main --head chore/release-tag-version-guard \
   --title "ci(release): the tag must match the declared version" \
   --body "Adds the missing tag-versus-version comparison to release.yml. See docs/PROJECT1-RELEASE-PLAN.md section 4.4."
 gh pr merge --merge
 
-# 2d. the 37 commits of library and research work
-gh pr create --base main --head feat/run-manifest \
-  --title "A5/A6/A8, B6 promotion, trust layer, run manifest" \
-  --body "See the execution register. CI gates restored: ruff, ruff format and mypy strict are all clean."
-gh pr merge --merge
+# 2d. NEXT: the library and research work, already open as PR #6. Re-run its cancelled macOS jobs first.
+gh pr merge 6 --merge
 ```
 
 **After each merge, check the pin is still reachable** — the sidecar's production pin must stay resolvable:
@@ -84,12 +74,17 @@ git fetch origin && git merge-base --is-ancestor f031962 origin/main \
 
 ## 3. Spec conformance, only after step 2
 
+**Decide the pin first (register, D1).** PR #5 moves the pin to `0669555`, which has no `vidimus.audit.manifest`, and makes CI
+test the pin. Merged as it is, it leaves `feat/vidimus-dedup` red whatever vidimus `main` contains. The way out is to point
+PR #5's pin at the merge commit of vidimus PR #6 before merging it. It also conflicts with this branch in
+`.github/workflows/ci.yml`: keep this branch's nameless `pip install "git+https://…"` line and PR #5's resolver.
+
 ```bash
 cd spec-conformance-agentic
 gh pr merge 5 --merge                      # the existing PR
 gh pr create --base main --head feat/vidimus-dedup \
   --title "Vidimus integration: manifest, telemetry, guards, corpus integrity" \
-  --body "See the execution register."
+  --body "See docs/EXECUTION_REGISTER.md."
 gh pr merge --merge
 ```
 

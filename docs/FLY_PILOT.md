@@ -7,7 +7,7 @@ Status: **configured, not deployed.** Everything here is files in `ops/`; nothin
 | App (`sca-nk-…`) | What | Size | Public? | Volume |
 |---|---|---|---|---|
 | `app` | Next.js: web UI, `/api/v1`, `/api/mcp`, `/api/healthz` | shared-cpu-1x, 512 MB | **yes**, `https://sca-nk-app.fly.dev` (shared IPv4 + IPv6, no dedicated IP, no custom domain) | none |
-| `sidecar` | signing sidecar (production Ed25519 key) | shared-cpu-1x, 256 MB | **no**: Flycast private address only | none |
+| `sidecar` | signing sidecar (production Ed25519 key) | shared-cpu-1x, 256 MB | **no**: Flycast private address only | 1 GB (run manifests) |
 | `db` | Postgres 16 (tuned for 256 MB) | shared-cpu-1x, 256 MB | no | 3 GB |
 | `qdrant` | Qdrant (API key) | shared-cpu-1x, 256 MB | no | 1 GB |
 | `neo4j` | Neo4j 5 (heap 384 MB) | shared-cpu-1x, 1 GB | no | 2 GB |
@@ -25,13 +25,27 @@ Prices read 2026-10-19: [Fly pricing](https://docs.fly.io/about/pricing) (shared
 
 | Scenario | Monthly |
 |---|---|
-| **Idle: nobody clicks.** Only the daily backup wakes Postgres (~8 min/day) and runs its own machine (2 min/day). | **≈ $1.8** |
-| **A prospect tests 1 hour a day.** Every machine up ~70 min/day (1 h + ~10 min until the proxy stops it), Postgres also for the backup. | **≈ $2.9** |
-| Worst case: auto-stop defeated, everything always on. | ≈ $23.6 |
+| **Idle: nobody clicks.** Only the daily backup wakes Postgres (~8 min/day) and runs its own machine (2 min/day). | **≈ $2.0** |
+| **A prospect tests 1 hour a day.** Every machine up ~70 min/day (1 h + ~10 min until the proxy stops it), Postgres also for the backup. | **≈ $3.1** |
+| Worst case: auto-stop defeated, everything always on. | ≈ $23.8 |
 
-Breakdown of the 1 h/day case: compute $1.09 (app 0.24, Neo4j 0.43, Postgres 0.16, sidecar 0.14, Qdrant 0.14, backup 0.004), stopped-image storage $0.59, volumes (6 GB) $1.18, egress $0.04, Tigris $0.
+Breakdown of the 1 h/day case: compute $1.09 (app 0.24, Neo4j 0.43, Postgres 0.16, sidecar 0.14, Qdrant 0.14, backup 0.004), stopped-image storage $0.59, volumes (7 GB) $1.37, egress $0.04, Tigris $0.
 
 **Not in these numbers:** the model/API cost (OpenRouter) of the checks themselves, which dominates as soon as someone uses it; a custom domain; support plans. **Where they can be wrong:** the idle-stop delay ("several minutes") is a Fly statement, not a measurement, and a monitor or health probe that keeps hitting the public URL would keep the app (and, through its health check, Postgres and the sidecar) running; I applied the Tokyo multiplier to stopped-image and volume storage as a conservative guess because the pricing page does not say; the rootfs size is the unpacked image size from `docker images` (Fly's billed size may differ); Flycast private addresses have no stated price. The real figure will be on the Fly dashboard after a few days.
+
+## Run manifests
+
+The sidecar signs and stores what a run commits to **before** its assessment. A stopped machine's root file system is reset, and this machine stops after a few idle minutes, possibly in the middle of a long run, so the directory is a volume (`manifests`, 1 GB, mounted on `/data/vidimus-manifests`).
+
+* **It fails closed.** With `VIDIMUS_MANIFEST_REQUIRE_MOUNT=1` the sidecar refuses to start if the volume is absent or not writable. Otherwise the loss would be silent: the app carries on without a manifest and only drops the completeness claim.
+* **Ownership.** The service runs as uid 10001, and Fly does not document who owns a new volume or the mode of a secret file. The `fly` stage of the Dockerfile therefore starts as root, hands over the volume, makes the key readable, and drops to uid 10001 with no capabilities. The default image is unchanged and never root.
+* **Exactly one machine.** A volume belongs to one machine; a second one would hold other manifests. `deploy.sh` checks the count. Do not `fly scale count` this app.
+* **Re-running `deploy.sh`** keeps existing volumes. It used to create a second, empty, billed volume of the same name each time.
+* **Loss of the host.** The only copies are Fly's daily snapshots (14 days here). A manifest committed since the last one would be lost; its hash is still in Postgres, in the run's summary, so a restored or missing manifest is detectable, not recoverable.
+
+Tested without Fly: `python ops/fly/test_config.py` (files and script, against a fake `fly`) and `scripts/test-fly-manifests.sh` (the real image on a root-owned volume, container replaced between commit and completion). **Not tested: Fly itself.** At the first deployment, check a run after the sidecar has stopped once: its manifest must still be there.
+
+The sidecar needs a vidimus newer than the pin (docs/SELF_HOSTING.md). Until the pin moves, deploy with `VIDIMUS_REF=<commit> ops/fly/deploy.sh`; without it the script stops at the image build, before it creates anything.
 
 ## Backups
 
