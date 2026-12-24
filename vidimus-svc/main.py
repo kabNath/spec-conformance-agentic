@@ -16,8 +16,9 @@ audit over a time window — a different shape from this per-requirement endpoin
 so we compose its primitives directly rather than misusing that function.
 """
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Literal
 import hashlib
 import logging
 import os
@@ -30,10 +31,11 @@ from pydantic import BaseModel
 
 from vidimus.audit.canonical import canonicalize
 from vidimus.audit.manifest import (CompletionManifest, ExpectedManifest,
-                                    build_expected, manifest_sha256, reconcile,
-                                    sign_manifest)
+                                    build_expected, check_counters,
+                                    manifest_sha256, reconcile, sign_manifest)
 from vidimus.audit.signing import sign_hex
 from vidimus.audit.keys import KeyPair, generate_keypair, load_keypair, save_keypair
+from vidimus.audit.trust import TrustedKey, load_trusted_keys, parse_time
 
 import calibration
 from auth import Authenticator, require_auth
@@ -57,6 +59,11 @@ _KEYS_DIR = Path(os.getenv("VIDIMUS_KEYS_DIR", "/data/vidimus-keys"))
 # a commitment.
 _MANIFEST_DIR = Path(os.getenv("VIDIMUS_MANIFEST_DIR", "/data/vidimus-manifests"))
 _TRUSTED_FILE = Path(os.getenv("VIDIMUS_TRUSTED_KEYS", str(Path(__file__).resolve().parent / "trusted-keys.json")))
+# The app dates the start of the assessment and this service dates the commitment, on two clocks. This much difference is
+# tolerated before the order is called wrong; the report states it. NTP keeps two machines well inside it.
+_MAX_SKEW = float(os.getenv("VIDIMUS_MAX_CLOCK_SKEW_SECONDS", "5"))
+if not 0 <= _MAX_SKEW <= 60:
+    raise ValueError("VIDIMUS_MAX_CLOCK_SKEW_SECONDS must be between 0 and 60")
 _key_lock = threading.Lock()
 _key: KeyPair | None = None
 
@@ -354,8 +361,8 @@ def read_expected(run_id: str) -> dict:
 class CompletionIn(BaseModel):
     run_id: str
     verdict_ids: list[str]
-    committed_count: int
-    abstention_count: int
+    committed_count: int       # items of the expected manifest, not verdicts produced
+    abstention_count: int      # verdicts that are abstentions; they are in verdict_ids too
     merkle_root: str
     merkle_scheme: str = "rfc6962-v1"
     calibration_version: str
@@ -363,7 +370,7 @@ class CompletionIn(BaseModel):
     guard_config: dict[str, str] = {}
     started_at: str
     completed_at: str
-    status: str
+    status: Literal["complete", "partial", "failed"]
 
 
 @app.post("/manifest/complete", dependencies=PROTECTED)
@@ -392,6 +399,16 @@ def commit_completion(x: CompletionIn) -> dict:
         guard_config=x.guard_config, started_at=x.started_at,
         completed_at=x.completed_at, status=x.status,
     )
+    # A completion is written once. One that contradicts itself is refused here rather than signed and kept for ever.
+    # Missing verdicts are NOT refused: that is what the manifest exists to record.
+    problems = check_counters(exp, comp)
+    for name in ("started_at", "completed_at"):
+        try:
+            parse_time(getattr(comp, name))
+        except ValueError as e:
+            problems.append(f"{name}: {e}")
+    if problems:
+        raise HTTPException(status_code=422, detail="; ".join(problems))
     sign_manifest(comp, get_signing_key())
     try:
         stored, created = _store.commit_completion(x.run_id, comp.model_dump())
@@ -400,16 +417,30 @@ def commit_completion(x: CompletionIn) -> dict:
     return {"manifest": stored, "created": created}
 
 
+def library_keys(trusted: list[dict]) -> list[TrustedKey]:
+    """The same list for vidimus.audit.manifest.reconcile, which is stricter about retired keys than `verify_attestation`:
+    a date declared by the signer is not enough to accept a signature by a key whose window has ended."""
+    fields = ("key_id", "public_key", "valid_from", "valid_until")
+    return load_trusted_keys([{f: k.get(f) for f in fields} for k in trusted])
+
+
 class ReconcileIn(BaseModel):
     run_id: str
     #: item_id -> sha256 of the text as the run actually assessed it
     verdict_text_hashes: dict[str, str] | None = None
     recomputed_merkle_root: str | None = None
+    #: items whose verdict is an abstention, taken from the verdicts themselves
+    abstained_ids: list[str] | None = None
 
 
 @app.post("/manifest/reconcile", dependencies=PROTECTED)
 def reconcile_run(x: ReconcileIn) -> dict:
-    """Run the nine checks over the stored manifests."""
+    """Run the library's checks over the stored manifests.
+
+    `complete` needs both complete evidence (`evidence_complete`) and a run that declares success (`execution`).
+    No time proof is available here, so `commitment_time.basis` is always "declared". What supports the order in this
+    deployment is that the store accepts one expectation per run, never revises it, and refuses a completion without it.
+    """
     try:
         exp = ExpectedManifest(**_store.get_expected(x.run_id))
     except ManifestMissing as e:
@@ -420,12 +451,17 @@ def reconcile_run(x: ReconcileIn) -> dict:
             status_code=409,
             detail=f"run {x.run_id!r} has no completion manifest: it has not "
                    "finished, or it failed before reporting")
-    trusted = [k["key_id"] for k in load_trusted(_TRUSTED_FILE)] or None
+    try:
+        trusted = library_keys(load_trusted(_TRUSTED_FILE))   # an empty list trusts nobody
+    except TrustedKeysError as e:
+        raise HTTPException(status_code=503, detail=f"trusted-keys.json is unusable: {e}") from None
     report = reconcile(
         exp, CompletionManifest(**raw),
         verdict_text_hashes=x.verdict_text_hashes,
         recomputed_merkle_root=x.recomputed_merkle_root,
-        trusted_key_ids=trusted,
+        abstained_ids=x.abstained_ids,
+        trusted_keys=trusted,
+        max_clock_skew=timedelta(seconds=_MAX_SKEW),
     )
     return report.as_dict()
 

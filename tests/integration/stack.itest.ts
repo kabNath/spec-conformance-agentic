@@ -100,10 +100,11 @@ describe("a conformance run", () => {
     expect(summary.total).toBe(4);
     const run = await prisma.conformanceRun.findUniqueOrThrow({ where: { id: runId } });
     expect(run.status).toBe("complete");
-    const acc = (run.summary as { accounting: { expected: { committed: boolean }; completion: { committed: boolean }; reconciliation: { complete: boolean; checks: { name: string; passed: boolean }[] } } }).accounting;
+    const acc = (run.summary as { accounting: { expected: { committed: boolean }; completion: { committed: boolean }; reconciliation: { complete: boolean; evidence_complete: boolean; execution: { status: string; succeeded: boolean }; commitment_time: { basis: string }; checks: { name: string; passed: boolean }[] } } }).accounting;
     expect(acc.expected.committed && acc.completion.committed).toBe(true);
     expect(acc.reconciliation.checks.filter((c) => !c.passed)).toEqual([]);
-    expect(acc.reconciliation.complete).toBe(true);
+    expect(acc.reconciliation).toMatchObject({ complete: true, evidence_complete: true, execution: { status: "complete", succeeded: true }, commitment_time: { basis: "declared" } });
+    expect(acc.reconciliation.checks.map((c) => c.name)).toEqual(expect.arrayContaining(["signatures", "signer_trust", "chronology", "counters"]));
     expect(await rows()).toHaveLength(4);
   });
   it("the stored attestation still verifies after the round trip through Postgres", async () => {

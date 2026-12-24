@@ -66,7 +66,7 @@ start
 [ "$(api GET /manifest/expected/run-1)" = "$stored" ] || fail "the committed manifest was lost or altered"
 [ "$(api GET /pubkey)" = "$pub" ] || fail "the signing key changed"
 other="$(api POST /manifest/expected "$(expected "$(printf 'b%.0s' $(seq 64))")")"; [ "${other%% *}" = 409 ] || fail "the expectation was revised after a restart: $other"
-done_="$(api POST /manifest/complete '{"run_id":"run-1","verdict_ids":["r-1"],"committed_count":1,"abstention_count":0,"merkle_root":"'"$H"'","calibration_version":"v","started_at":"a","completed_at":"b","status":"complete"}')"
+done_="$(api POST /manifest/complete '{"run_id":"run-1","verdict_ids":["r-1"],"committed_count":1,"abstention_count":0,"merkle_root":"'"$H"'","calibration_version":"v","started_at":"2026-01-01T00:00:00Z","completed_at":"2026-01-01T00:00:01Z","status":"complete"}')"
 [ "${done_%% *}" = 200 ] || fail "the run could not be completed after the restart: $done_"
 rec="$(api POST /manifest/reconcile '{"run_id":"run-1"}')"; [ "${rec%% *}" = 200 ] || fail "reconcile: $rec"
 echo "PASS"

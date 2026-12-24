@@ -15,6 +15,7 @@
 export interface ReconciliationCheckView {
   name: string;
   passed: boolean;
+  outcome?: "passed" | "failed" | "not_checked";
   detail: string;
   ids: string[];
 }
@@ -24,6 +25,9 @@ export interface AccountingView {
   completion?: { committed: boolean; unavailable?: string };
   reconciliation?: {
     complete: boolean;
+    /** Absent from reports made before the two were told apart. */
+    evidence_complete?: boolean;
+    execution?: { status: string; succeeded: boolean };
     checks: ReconciliationCheckView[];
     note: string;
   };
@@ -92,10 +96,22 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
 
       {reconciliation && (
         <>
-          <State tone={reconciliation.complete ? "ok" : "warn"}>
-            {reconciliation.complete
-              ? "Every requirement committed before assessment was accounted for afterwards."
-              : "Reconciliation found discrepancies between what was committed and what was assessed."}
+          <State tone={(reconciliation.evidence_complete ?? reconciliation.complete) ? "ok" : "warn"}>
+            <strong className="font-medium">Evidence:</strong>{" "}
+            {(reconciliation.evidence_complete ?? reconciliation.complete)
+              ? "every committed requirement is accounted for."
+              : reconciliation.checks.some((c) => !c.passed && c.outcome !== "not_checked")
+                ? "discrepancies were found between what was committed and what was assessed."
+                : "some checks could not be made, so completeness is not established."}
+          </State>
+          {/* A run can fail and leave complete evidence of it. The two never share one mark. */}
+          <State tone={!reconciliation.execution ? "unknown" : reconciliation.execution.succeeded ? "ok" : "warn"}>
+            <strong className="font-medium">Execution:</strong>{" "}
+            {!reconciliation.execution
+              ? "not recorded in this older report, which did not check it either."
+              : reconciliation.execution.succeeded
+                ? "the run declares that it completed."
+                : `the run declares that it did not complete (${reconciliation.execution.status}).`}
           </State>
           <ul className="space-y-1">
             {reconciliation.checks.map((c) => (
@@ -107,10 +123,11 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
                   aria-hidden
                   className={c.passed ? "text-green" : "text-amber"}
                 >
-                  {c.passed ? "✓" : "!"}
+                  {c.passed ? "✓" : c.outcome === "not_checked" ? "–" : "!"}
                 </span>
                 <span>
                   <span className="text-ink">{c.name}</span>
+                  {c.outcome === "not_checked" && <span className="text-mut"> (not checked)</span>}
                   {c.detail && <span className="text-mut"> — {c.detail}</span>}
                   {c.ids.length > 0 && (
                     <span className="block font-mono text-xs text-mut">

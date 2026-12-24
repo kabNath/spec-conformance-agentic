@@ -15,6 +15,7 @@ import os
 import secrets
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -57,17 +58,20 @@ def expected_body(run_id: str) -> dict:
     }
 
 
+def now(shift: float = 0) -> str:
+    return (datetime.now(timezone.utc) + timedelta(seconds=shift)).isoformat()
+
+
 def completion_body(run_id: str, ids: list[str], root: str | None = None,
                     status: str = "complete") -> dict:
     return {
         "run_id": run_id, "verdict_ids": ids,
-        "committed_count": len(ids), "abstention_count": 0,
+        "committed_count": len(ITEMS), "abstention_count": 0,
         "merkle_root": root or merkle_root_for(ids),
         "calibration_version": "cal-102be0bdb9d1",
         "model_ids": {"assessor": "claude-sonnet-4.6", "verifier": "gemini-3.8-flash"},
         "guard_config": {"gap_guard": "verifier"},
-        "started_at": "2026-12-21T10:00:00Z",
-        "completed_at": "2026-12-21T10:30:00Z", "status": status,
+        "started_at": now(), "completed_at": now(), "status": status,
     }
 
 
@@ -129,12 +133,15 @@ def main() -> int:
 
         r = c.post("/manifest/reconcile",
                    json={"run_id": "run-ok", "verdict_text_hashes": TEXT_HASHES,
-                         "recomputed_merkle_root": comp["merkle_root"]}, headers=H)
+                         "recomputed_merkle_root": comp["merkle_root"], "abstained_ids": []}, headers=H)
         rep = r.json()
         check("a clean run reconciles", rep["complete"] is True,
               json.dumps([k for k in rep["checks"] if not k["passed"]])[:200])
-        check("nine checks are reported", len(rep["checks"]) == 9,
-              str(len(rep["checks"])))
+        from vidimus.audit.manifest import CHECKS
+        check("every check of the library is reported",
+              [k["name"] for k in rep["checks"]] == list(CHECKS))
+        check("the commitment date is reported as declared, not proven",
+              rep["commitment_time"]["basis"] == "declared")
         check("the report states what it does not establish",
               "factually correct" in rep["note"])
 
@@ -166,7 +173,7 @@ def main() -> int:
                       headers=H).json()["manifest"]
         rep = c.post("/manifest/reconcile",
                      json={"run_id": "run-omit", "verdict_text_hashes": TEXT_HASHES,
-                           "recomputed_merkle_root": comp["merkle_root"]},
+                           "recomputed_merkle_root": comp["merkle_root"], "abstained_ids": []},
                      headers=H).json()
         failed = {k["name"]: k for k in rep["checks"] if not k["passed"]}
         check("set integrity still passes (the root is honest)",
@@ -183,7 +190,7 @@ def main() -> int:
                       headers=H).json()["manifest"]
         rep = c.post("/manifest/reconcile",
                      json={"run_id": "run-dup", "verdict_text_hashes": TEXT_HASHES,
-                           "recomputed_merkle_root": comp["merkle_root"]},
+                           "recomputed_merkle_root": comp["merkle_root"], "abstained_ids": []},
                      headers=H).json()
         by = {k["name"]: k for k in rep["checks"]}
         check("cardinality passes, as expected", by["cardinality"]["passed"])
@@ -197,7 +204,7 @@ def main() -> int:
         tampered = dict(TEXT_HASHES, R03=sha("an entirely different requirement"))
         rep = c.post("/manifest/reconcile",
                      json={"run_id": "run-sub", "verdict_text_hashes": tampered,
-                           "recomputed_merkle_root": comp["merkle_root"]},
+                           "recomputed_merkle_root": comp["merkle_root"], "abstained_ids": []},
                      headers=H).json()
         by = {k["name"]: k for k in rep["checks"]}
         check("substitution is caught", not by["identifier_integrity"]["passed"])
@@ -245,7 +252,7 @@ def main() -> int:
         check("cross-run completion is caught by binding",
               not by["manifest_binding"].passed)
         check("both manifests are individually valid",
-              by["signatures_and_trust"].passed)
+              by["signatures"].passed)
 
         print("\n[11] authentication covers the manifest endpoints")
         for path, payload in (("/manifest/expected", expected_body("x")),
@@ -286,9 +293,68 @@ def main() -> int:
             trusted_key_ids=["0" * 64])
         by = {k.name: k for k in rep.checks}
         check("an unregistered signer fails the trust check",
-              not by["signatures_and_trust"].passed)
-        check("integrity and trust are reported in one check with both reasons",
-              "not a trusted key" in by["signatures_and_trust"].detail)
+              by["signer_trust"].outcome == "failed" and "not a trusted key" in by["signer_trust"].detail)
+        check("and its signature is still reported as valid", by["signatures"].passed)
+
+        def finish(run: str, abstained: list[str] = [], **over) -> tuple[int, dict]:
+            """Commit, complete and reconcile one run; (status of /complete, report or refusal)."""
+            c.post("/manifest/expected", json=expected_body(run), headers=H)
+            r = c.post("/manifest/complete", json={**completion_body(run, all_ids), **over}, headers=H)
+            if r.status_code != 200:
+                return r.status_code, r.json()
+            rep = c.post("/manifest/reconcile", headers=H, json={
+                "run_id": run, "verdict_text_hashes": TEXT_HASHES, "abstained_ids": abstained,
+                "recomputed_merkle_root": r.json()["manifest"]["merkle_root"]}).json()
+            return 200, {**rep, "by": {k["name"]: k for k in rep["checks"]}}
+
+        print("\n[12c] a failed run with complete evidence is not a complete run")
+        for status in ("failed", "partial"):
+            _, rep = finish(f"run-{status}", status=status)
+            check(f"{status}: the evidence is complete", rep["evidence_complete"] is True)
+            check(f"{status}: the run did not succeed and is not complete",
+                  rep["execution"]["succeeded"] is False and rep["complete"] is False)
+        check("an unknown status is refused", finish("run-status", status="done")[0] == 422)
+
+        print("\n[12d] the commitment must come before the assessment")
+        _, rep = finish("run-late", started_at=now(-3600))
+        check("an assessment dated before the commitment is caught",
+              not rep["by"]["chronology"]["passed"] and rep["complete"] is False)
+        _, rep = finish("run-skew", started_at=now(-2))
+        check("a small difference between two clocks is tolerated, and said",
+              rep["by"]["chronology"]["passed"] and "clock difference allowed: 5 s" in rep["by"]["chronology"]["detail"])
+        code, body = finish("run-date", started_at="yesterday")
+        check("an unreadable date is refused before it is signed", code == 422 and "started_at" in body["detail"])
+
+        print("\n[12e] counters")
+        code, body = finish("run-count", committed_count=99)
+        check("a wrong committed_count is refused before it is signed", code == 422 and "committed_count" in body["detail"])
+        check("and the run can still be completed correctly", finish("run-count")[1]["complete"] is True)
+        check("more abstentions than verdicts are refused", finish("run-abst", abstention_count=9)[0] == 422)
+        check("abstentions that agree pass", finish("run-abst2", ["R02"], abstention_count=1)[1]["complete"] is True)
+        _, rep = finish("run-abst3", ["R02", "R03"], abstention_count=1)
+        check("abstentions that do not agree with the verdicts are caught", not rep["by"]["counters"]["passed"])
+
+        print("\n[12f] trust ends with the key, not with the signature")
+        good = trusted.read_text()
+        def with_keys(**change) -> dict:
+            doc = json.loads(good)
+            doc["keys"] = [{**doc["keys"][0], **change}] if change else []
+            trusted.write_text(json.dumps(doc))
+            r = c.post("/manifest/reconcile", headers=H, json={
+                "run_id": "run-ok", "verdict_text_hashes": TEXT_HASHES, "abstained_ids": [],
+                "recomputed_merkle_root": merkle_root_for(all_ids)})
+            return {"status": r.status_code, **{k["name"]: k for k in r.json().get("checks", [])}}
+        try:
+            for label, change in (("an empty list trusts nobody", {}),
+                                  ("a retired key", {"valid_until": "2021-01-01T00:00:00Z"}),
+                                  ("a key not valid yet", {"valid_from": "2099-01-01T00:00:00Z"})):
+                k = with_keys(**change)
+                check(f"{label}: the signer is not trusted, the signature is valid",
+                      k["signer_trust"]["outcome"] == "failed" and k["signatures"]["passed"])
+            check("a revocation this service would ignore is refused, not accepted silently",
+                  with_keys(revoked_at="2026-01-01T00:00:00Z")["status"] == 503)
+        finally:
+            trusted.write_text(good)
 
         print("\n[13] run_id is constrained, not trusted")
         bad = expected_body("../../etc/passwd")

@@ -34,6 +34,7 @@ const store: {
   expected: Record<string, unknown>;
   completion: Record<string, unknown>;
   calls: string[];
+  reconcile?: Record<string, unknown>;
 } = { expected: {}, completion: {}, calls: [] };
 
 function installDouble(
@@ -67,6 +68,7 @@ function installDouble(
   };
   mod.reconcileRun = async (i: Record<string, unknown>) => {
     store.calls.push("reconcile");
+    store.reconcile = i;
     const runId = i.runId as string;
     const exp = store.expected[runId] as { items: Array<[string, string]> } | undefined;
     const comp = store.completion[runId] as { verdictIds: string[]; merkleRoot: string } | undefined;
@@ -186,6 +188,43 @@ async function main() {
   await check("a matching run passes the substitution check", () => {
     const c = substituted.reconciliation?.checks.find((x) => x.name === "no text substitution");
     assert.equal(c?.passed, true);
+  });
+
+  await check("a run that did not answer every item does not call itself complete", () => {
+    // c4 replaced the store: run the omission again to read what was declared.
+    return (async () => {
+      const c = installDouble();
+      const e = await commitExpected(base, c);
+      await completeAndReconcile({ runId: "run-1", rows: [row(REQS[0].requirement, "gap")],
+        startedAt: "a", completedAt: "b", calibrationVersion: "v1" }, e, c);
+      const sent = store.completion["run-1"] as Record<string, unknown>;
+      assert.equal(sent.status, "partial");
+      assert.equal(sent.committedCount, 3);
+      assert.deepEqual(sent.verdictIds, [e.itemIds[0]]);
+    })();
+  });
+  await check("assessment is dated from the commitment, not from the start of extraction", async () => {
+    const c = installDouble();
+    const before = Date.now();
+    const e = await commitExpected(base, c);
+    await completeAndReconcile({ runId: "run-1", rows: REQS.map((r) => row(r.requirement, "gap")),
+      startedAt: "2020-01-01T00:00:00Z", completedAt: new Date().toISOString(), calibrationVersion: "v1" }, e, c);
+    const started = Date.parse((store.completion["run-1"] as { startedAt: string }).startedAt);
+    assert.ok(started >= before, "startedAt precedes the commitment");
+  });
+  await check("abstentions are counted by item, even when a requirement appears twice", async () => {
+    const c = installDouble();
+    const e = await commitExpected({ ...base, requirements: [REQS[0], REQS[0], REQS[1]] }, c);
+    const run = (second: EvaluatedRequirement["verdict"]) => completeAndReconcile({ runId: "run-1",
+      rows: [row(REQS[0].requirement, "insufficient_evidence"), row(REQS[0].requirement, second), row(REQS[1].requirement, "gap")],
+      startedAt: "a", completedAt: "b", calibrationVersion: "v1" }, e, c);
+    await run("insufficient_evidence");
+    const first = store.completion["run-1"] as { abstentionCount: number; merkleRoot: string };
+    assert.equal(first.abstentionCount, 1);
+    assert.deepEqual(store.reconcile?.abstainedIds, [e.itemIds[0]]);
+    await run("conformant");
+    const second = store.completion["run-1"] as { merkleRoot: string };
+    assert.notEqual(first.merkleRoot, second.merkleRoot, "a differing verdict on the duplicate is not in the root");
   });
 
   console.log("\n[5] degradation is reported, not hidden");

@@ -77,6 +77,10 @@ def load_trusted(path) -> list[dict]:
             bytes.fromhex(pub)
         except (KeyError, ValueError) as e:
             raise TrustedKeysError(f"malformed entry {k!r}: {e}") from e
+        # /verify does not evaluate these. Accepting them would let an operator believe a key is revoked.
+        if unsupported := {"revoked_at", "compromised_from"} & k.keys():
+            raise TrustedKeysError(f"key {kid}: {', '.join(sorted(unsupported))} is not supported here: "
+                                   "remove the entry, or set valid_until before the abuse")
         if key_id_of(pub) != kid:
             raise TrustedKeysError(f"key_id {kid} is not the fingerprint of its public_key")
         if kid in seen:

@@ -14,7 +14,8 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 | repo | branch | state |
 |---|---|---|
 | `kabNath/vidimus` | `main` `7e5aaa3` | PR #3 (rename to `vidimus-audit`), #4 (0.1.0a4) and #5 (tag/version guard) merged. No tag, nothing on PyPI from this work |
-| `kabNath/vidimus` | `feat/run-manifest` `f75710f` | pushed, **PR #6 open**, CI 11/11 (§5), 41 commits ahead of `main`, not independently reviewed |
+| `kabNath/vidimus` | `feat/run-manifest` `f75710f` | pushed, **PR #6 open**, CI 11/11 (§5), 41 commits ahead of `main`, not independently reviewed. **Three more commits exist locally only** (D8): they wait for the owner's reading and DCO sign-off |
+| `kabNath/vidimus` | `docs/run-manifest-release` | local only: changelog entry, description and transition notes of PR #6, on top of the governance branch |
 | `kabNath/vidimus` | `chore/solo-maintainer-governance` `8518dd8` | pushed, no pull request yet, **no CI run yet**; documents, Makefile, DCO check (§4, D6) |
 | `kabNath/spec-conformance-agentic` | `main` `e828cb4` | without any of the work below |
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `9bffbec` | **PR #5 open**; moves the pin (§4, D1) |
@@ -29,7 +30,7 @@ None of these is merged. CI: see §5.
 | item | local | unit | integration | evidence, limits |
 |---|---|---|---|---|
 | Caller authentication of the sidecar | yes | yes | yes | `c7dd37e`; token now passed by Compose, Fly and Terraform; live 401/200 check in `scripts/test-network-isolation.sh` |
-| A3 run manifests, reconciliation | yes | yes | yes | `03cd8b9`, `0a8fcae`; full run in `tests/integration` |
+| A3 run manifests, reconciliation | yes | yes | yes | `03cd8b9`, `0a8fcae`; full run in `tests/integration`. Now needs the vidimus corrections of D8: evidence, execution, signature and trust reported separately; assessment dated from the commitment; abstentions counted by item |
 | Manifest persistence, Compose | yes | yes | stack starts with the volume; restart not exercised | volume `vidimusmanifests` |
 | **Manifest persistence, Fly** | yes | yes | yes, **without Fly** | `scripts/test-fly-manifests.sh`, `ops/fly/test_config.py`; never deployed (`docs/FLY_PILOT.md`) |
 | Manifest persistence, AWS App Runner | **no** | – | – | the platform has no persistent volume |
@@ -49,7 +50,7 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 
 | item | evidence | open |
 |---|---|---|
-| A3 dual manifests | `df6afe4` | – |
+| A3 dual manifests | `df6afe4`; corrections of D8 (local) | sign-off, push, CI |
 | A5 provenance, secure receiver | `329dd4b` | – |
 | A6 metrics and service modules | `cac462f` | – |
 | A8 optimize / federate | `3219a06` | – |
@@ -72,8 +73,8 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 | D4 | First Fly deployment, and there the check that a manifest survives a stop | owner |
 | D5 | One copy of each clause per organisation: needs every specification ingested again (paid embeddings). Until then a conflicting ingestion is refused | owner |
 | D6 | **Vidimus governance**: one maintainer, no independent review claimed, prospective DCO check, merge commits, private vulnerability reporting. Written, tested locally on Linux and pushed. To do by the owner: enable private reporting, open and merge the pull request, apply the GitHub settings (`docs/GITHUB_SETTINGS.md` there) | owner |
-| D7 | Before merging vidimus PR #6: paste its prepared description, add its changelog entry (new commit, so CI runs again and must be 11/11 again, plus the DCO check), wait 24 h after the last substantial cryptographic commit and re-read the diff | owner |
-| D8 | Found while preparing PR #6: `reconcile()` does not check that the expected manifest was signed before the completion, nor `status`, nor `committed_count`, and checks the signer only when given a trust list. Documented as limits, not fixed | open |
+| D7 | Before merging vidimus PR #6: merge the governance pull request (D6), sign off the corrections, merge `main` into the branch, add the documents, push; every check must pass again; paste the description; wait 24 h after the last substantial cryptographic commit and re-read the diff | owner |
+| D8 | **Corrected locally, not pushed, not run in CI.** `reconcile()` accepted a commitment signed after the run, a failed run, wrong counters and unknown signers. Also found: the vidimus trust list refused every real key (wrong fingerprint), and a forged flag counted as a time proof. Fixed in vidimus with regression tests and a second implementation in the independent verifier. Here: this branch follows, and **needs those commits, not only `f75710f`** | owner: read, sign off, push |
 | B4–B7, B10 | paid evaluation, licensed corpus, GPU run, production key: `PROJECT1-RELEASE-PLAN.md` §3 | owner |
 
 ## 5. CI
@@ -86,10 +87,12 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 | vidimus `8518dd8` (governance) | **not run**: CI starts when the pull request is opened. Locally `make check` passed, and so did a rehearsed merge with PR #6 (no conflict, 411 tests) |
 | spec-conformance `d8abbb1` | **red as expected** (run 51560091838). Passed: node build with unit tests, backup restore. Failed: `vidimus-svc` at the preflight step, `selfhost`, `integration`. The same image build with vidimus `main` was reproduced locally and stops at `preflight.py`; the job logs themselves were not readable. All three pass locally with `VIDIMUS_REF=27cc6b4` |
 | spec-conformance `0b7e0ee` | **red as expected** (run 51560770094): the same two jobs passed, the same three failed |
+| vidimus corrections (D8) | **not run in CI.** Locally: 486 tests on Python 3.12, ruff, mypy strict, Node verifier; the page in Chromium |
+| spec-conformance, this commit | **expected red** until vidimus `main` holds the corrections. Locally, with an image built from the local vidimus: type check, lint, build, unit tests, 88 vitest, 48 sidecar tests, manifest API, test stage of the image, restart on a volume, 12 integration tests, all passed (model stand-in) |
 | later commits | GitHub Actions page of the branch; add a line here when the result changes |
 
 Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `preflight.py`, because CI resolves vidimus to
-`main`. To test the branch before the merge, set the repository variable `VIDIMUS_REF=feat/run-manifest` and re-run.
+`main`. To test the branch before the merge, set the repository variable `VIDIMUS_REF=feat/run-manifest` and re-run, once the corrections of D8 are pushed there.
 
 ## 6. Log
 
@@ -97,3 +100,4 @@ Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `
 |---|---|
 | 24 Dec 2026 | Register reconstructed. Sidecar image, CI install, deployment token, Terraform syntax repaired; A4 navigator; integration bench; manifests persistent on Fly (configuration and tests only); conflicting shared ingestion refused; Postgres readiness race fixed in Compose and in the backup test. |
 | 24 Dec 2026 | Vidimus: ARM64 runner moved to `macos-26`, PR #6 CI 11/11. Governance audited and rewritten on its own branch; description, risk analysis and changelog entry of PR #6 prepared there (`docs/pull-requests/0006-run-manifest.md`). Nothing merged, tagged or published; pin unchanged. |
+| 24 Dec 2026 | Defects of `reconcile()` corrected before PR #6 is merged, at the owner's request (D8). Sidecar, client, pipeline and run page adapted. The pipeline used to date the assessment from before extraction, and to count abstentions by row. Nothing merged, tagged or published; pin unchanged. |

@@ -37,8 +37,9 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "vidimus.audit.signing": ("sign_hex", "verify_hex"),
     "vidimus.audit.manifest": (
         "CompletionManifest", "ExpectedManifest", "build_expected",
-        "manifest_sha256", "reconcile", "sign_manifest",
+        "check_counters", "manifest_sha256", "reconcile", "sign_manifest",
     ),
+    "vidimus.audit.trust": ("TrustedKey", "load_trusted_keys", "parse_time"),
     "vidimus.metrics": ("wilson_interval",),
     "vidimus.service": (
         "MIN_TOKEN_LENGTH", "AuthConfigError", "load_token",

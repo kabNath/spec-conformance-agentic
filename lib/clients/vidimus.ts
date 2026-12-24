@@ -189,16 +189,19 @@ export const readExpectedManifest = (runId: string) =>
 export interface CompletionManifestInput {
   runId: string;
   verdictIds: string[];
+  /** Items of the expected manifest, not verdicts produced. */
   committedCount: number;
+  /** Verdicts that are abstentions; they are listed in verdictIds too. */
   abstentionCount: number;
   merkleRoot: string;
   merkleScheme?: string;
   calibrationVersion: string;
   modelIds?: Record<string, string>;
   guardConfig?: Record<string, string>;
+  /** When assessment began: after the expected manifest was committed. */
   startedAt: string;
   completedAt: string;
-  status: string;
+  status: "complete" | "partial" | "failed";
 }
 
 export const commitCompletionManifest = (i: CompletionManifestInput) =>
@@ -223,21 +226,30 @@ export const commitCompletionManifest = (i: CompletionManifestInput) =>
 export interface ReconciliationCheck {
   name: string;
   passed: boolean;
+  /** "not_checked": an input was missing. It never counts as passed. */
+  outcome?: "passed" | "failed" | "not_checked";
   detail: string;
   ids: string[];
 }
 
 export interface ReconciliationReport {
+  /** evidence_complete AND execution.succeeded. */
   complete: boolean;
+  /** Every check passed. Says nothing about how the run ended. */
+  evidence_complete?: boolean;
+  /** How the run says it ended: declared, not verified. */
+  execution?: { status: string; succeeded: boolean; detail: string };
+  /** Whether the date of the commitment is only declared, or proven. */
+  commitment_time?: { basis: "declared" | "verified" | "rejected"; issued_at: string | null; proven_at: string | null; source: string | null };
   checks: ReconciliationCheck[];
   note: string;
 }
 
 /**
- * Run the nine reconciliation checks over the stored manifests.
+ * Run the reconciliation checks over the stored manifests.
  *
- * `complete: true` means the run accounted for every item the extractor
- * committed to before assessment. It is NOT evidence that any verdict is
+ * `complete: true` means the run declares success and accounted for every item
+ * the extractor committed to. It is NOT evidence that any verdict is
  * factually correct, and not evidence that the extractor found every
  * requirement in the source document.
  */
@@ -245,11 +257,13 @@ export const reconcileRun = (i: {
   runId: string;
   verdictTextHashes?: Record<string, string>;
   recomputedMerkleRoot?: string;
+  abstainedIds?: string[];
 }) =>
   call<ReconciliationReport>("/manifest/reconcile", {
     run_id: i.runId,
     verdict_text_hashes: i.verdictTextHashes ?? null,
     recomputed_merkle_root: i.recomputedMerkleRoot ?? null,
+    abstained_ids: i.abstainedIds ?? null,
   });
 
 /** Exported for tests only. */

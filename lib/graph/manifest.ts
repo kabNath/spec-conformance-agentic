@@ -13,7 +13,7 @@
 // then find what went missing.
 //
 // WHAT RECONCILIATION DOES AND DOES NOT ESTABLISH. `complete: true` means
-// every committed item is accounted for. It is not evidence that a verdict is
+// every committed item is accounted for and the run declares success. It is not evidence that a verdict is
 // correct, and not evidence that the extractor found every requirement in the
 // document -- an extractor that missed a requirement commits to a short list
 // and reconciles perfectly against it. That limit is surfaced to the UI rather
@@ -73,6 +73,8 @@ export interface CommitOutcome {
   committed: boolean;
   manifestSha256?: string;
   itemIds: string[];
+  /** Taken once the commitment is stored: assessment starts here, not at extraction. */
+  assessmentStartedAt?: string;
   /** Set when the commitment could not be made. The run continues -- see the
    *  comment in commitExpected -- and this is recorded on the run. */
   unavailable?: string;
@@ -125,6 +127,7 @@ export async function commitExpected(
       committed: true,
       manifestSha256: res.manifest_sha256,
       itemIds: items.map(([id]) => id),
+      assessmentStartedAt: new Date().toISOString(),
     };
   } catch (e) {
     return {
@@ -254,7 +257,8 @@ export async function completeAndReconcile(
   client: ManifestClient = defaultClient,
 ): Promise<RunAccounting> {
   const scope = [
-    "reconciliation answers whether every item committed before assessment was accounted for afterwards",
+    "reconciliation answers whether every committed item was accounted for, and separately whether the run says it succeeded",
+    "that the commitment came before the assessment rests on dates declared by the application and the signing service, not on an independent proof of time",
     "it is NOT evidence that any verdict is factually correct",
     "it is NOT evidence that the extractor found every requirement in the document: an extractor that missed one commits to a short list and reconciles perfectly against it",
   ];
@@ -272,36 +276,44 @@ export async function completeAndReconcile(
   // Leaves in the committed order, so the root is comparable with the one the
   // sidecar recomputes. Sorting them here would produce a different root for
   // the same set and report a mismatch that is ours.
-  const byId = new Map(i.rows.map((r) => [requirementId(r.requirement), r]));
-  const leaves = expected.itemIds
-    .map((id) => byId.get(id))
-    .filter((r): r is EvaluatedRequirement => Boolean(r))
-    .map((r) => `${requirementId(r.requirement)}:${r.verdict}`);
+  // A document can state the same requirement twice: one item, several rows.
+  // Each distinct verdict goes into the leaf, so none is left out of the root.
+  const byId = new Map<string, EvaluatedRequirement[]>();
+  for (const r of i.rows) {
+    const id = requirementId(r.requirement);
+    byId.set(id, [...(byId.get(id) ?? []), r]);
+  }
+  const answered = expected.itemIds.filter((id) => byId.has(id));
+  const leaves = answered.map(
+    (id) => `${id}:${[...new Set(byId.get(id)!.map((r) => r.verdict))].sort().join("+")}`,
+  );
 
   const verdictTextHashes: Record<string, string> = {};
   for (const r of i.rows) {
     verdictTextHashes[requirementId(r.requirement)] = sha256(r.requirement);
   }
 
-  const abstentions = i.rows.filter(
-    (r) => r.verdict === "insufficient_evidence" || r.review.required,
-  ).length;
+  // Counted by item, like the verdict ids. Counting rows gave more abstentions
+  // than verdicts as soon as a requirement appeared twice.
+  const abstainedIds = answered.filter((id) =>
+    byId.get(id)!.some((r) => r.verdict === "insufficient_evidence" || r.review.required),
+  );
 
   const root = merkleRoot(leaves);
   let completion: { committed: boolean; unavailable?: string };
   try {
     await client.commitCompletionManifest({
       runId: i.runId,
-      verdictIds: expected.itemIds.filter((id) => byId.has(id)),
+      verdictIds: answered,
       committedCount: expected.itemIds.length,
-      abstentionCount: abstentions,
+      abstentionCount: abstainedIds.length,
       merkleRoot: root,
       calibrationVersion: i.calibrationVersion,
       modelIds: i.modelIds,
       guardConfig: i.guardConfig,
-      startedAt: i.startedAt,
+      startedAt: expected.assessmentStartedAt ?? i.startedAt,
       completedAt: i.completedAt,
-      status: "complete",
+      status: answered.length === expected.itemIds.length ? "complete" : "partial",
     });
     completion = { committed: true };
   } catch (e) {
@@ -323,6 +335,7 @@ export async function completeAndReconcile(
       runId: i.runId,
       verdictTextHashes,
       recomputedMerkleRoot: root,
+      abstainedIds,
     });
     return { expected, completion, reconciliation, scope };
   } catch (e) {
