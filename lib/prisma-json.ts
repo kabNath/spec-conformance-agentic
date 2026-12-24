@@ -9,10 +9,11 @@
 // This union is a strict SUBSET of Prisma's own `InputJsonValue` (which also admits Buffer and Decimal), so
 // a value typed as `JsonInput` is assignable to the generated type once it exists. Narrowing is safe; it
 // only means these call sites commit to plain JSON, which is what they were already passing.
+type NestedJsonInput = JsonInput | null;
+
 export type JsonInput =
   | string
   | number
   | boolean
-  | null
-  | JsonInput[]
-  | { [key: string]: JsonInput };
+  | NestedJsonInput[]
+  | { [key: string]: NestedJsonInput };

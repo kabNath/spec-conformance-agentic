@@ -36,7 +36,12 @@ vi.mock("@langchain/openai", () => ({
   OpenAIEmbeddings: class { async embedQuery(t: string) { lastEmbedded = t; return [0]; } },
 }));
 
-const env = { OPENROUTER_MODEL: "anthropic/claude-sonnet-4.6", OPENROUTER_VERIFIER_MODEL: "google/gemini-3.8-flash", GAP_GUARD: "verifier" };
+const env = { OPENROUTER_MODEL: "anthropic/claude-sonnet-4.6", OPENROUTER_VERIFIER_MODEL: "google/gemini-3.8-flash", GAP_GUARD: "verifier",
+  VIDIMUS_AUTH_TOKEN: "fixture-token-not-a-secret",
+  VIDIMUS_ALLOW_INSECURE: "0",
+  VIDIMUS_URL: "http://vidimus-fixture.invalid",
+  CORPUS_BASELINE_FILE: ""
+};
 const saved: Record<string, string | undefined> = {};
 
 beforeAll(() => {
@@ -45,8 +50,31 @@ beforeAll(() => {
   vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
   let n = 0;
   vi.spyOn(globalThis.crypto, "randomUUID").mockImplementation(() => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`);
-  vi.stubGlobal("fetch", async (_url: string, init: { body: string }) =>
-    new Response(JSON.stringify(fakeAttestResponse(JSON.parse(init.body))), { status: 200, headers: { "Content-Type": "application/json" } }));
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    const u = new URL(url);
+    expect(u.origin).toBe("http://vidimus-fixture.invalid");
+    expect(new Headers(init.headers).get("authorization"))
+      .toBe("Bearer fixture-token-not-a-secret");
+    expect(init.method).toBe("POST");
+    const body = JSON.parse(String(init.body));
+    let reply: unknown;
+    if (u.pathname === "/manifest/expected") {
+      expect(body.items).toHaveLength(4);
+      reply = {
+        manifest: { run_id: body.run_id, items: body.items },
+        manifest_sha256: "a".repeat(64),
+        created: true,
+      };
+    } else if (u.pathname === "/attest") {
+      reply = fakeAttestResponse(body);
+    } else {
+      throw new Error(`Unexpected fixture URL: ${u.pathname}`);
+    }
+    return new Response(JSON.stringify(reply), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
 });
 afterAll(() => {
   replay.flush();
@@ -60,7 +88,11 @@ describe("pipeline rows are unchanged by the refactor", () => {
     const final = (await buildGraph().invoke({
       runId: "run-1", orgId: "org-1", standardId: STANDARD_ID, standardMeta: STANDARD_META,
       implDocText: IMPL_DOC, implDocName: "impl.txt", reviewThreshold: 0.75,
-    })) as { rows: unknown[] };
+    })) as { rows: unknown[]; expectedManifest?: unknown };
+    expect(final.expectedManifest).toMatchObject({
+      committed: true,
+      manifestSha256: "a".repeat(64),
+    });
     const actual = JSON.stringify(final.rows, null, 2) + "\n";
     if (process.env.UPDATE_GOLDEN === "1") writeFileSync(FIX + "golden-rows.json", actual);
     expect(actual).toBe(readFileSync(FIX + "golden-rows.json", "utf8"));

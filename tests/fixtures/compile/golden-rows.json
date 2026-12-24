@@ -68,6 +68,11 @@
       "guard": {
         "reason": null
       },
+      "integrity": {
+        "status": "no_baseline",
+        "attested": false,
+        "actual": "76d7d33ac52be6e8c7e40718176e919bb892db46c3636e4c324441ee5a37deee"
+      },
       "verifier": {
         "agrees": true,
         "confidence": 0.9,
@@ -150,6 +155,11 @@
         "sameSubject": true,
         "contradicts": true
       },
+      "integrity": {
+        "status": "no_baseline",
+        "attested": false,
+        "actual": "4849168ebcc1fe9d7cbbded2cdec57a60fc0d93afc9c20d7cf959ad364bf779f"
+      },
       "verifier": {
         "agrees": true,
         "confidence": 0.9,
@@ -225,6 +235,11 @@
       },
       "guard": {
         "reason": "citation_not_verbatim"
+      },
+      "integrity": {
+        "status": "no_baseline",
+        "attested": false,
+        "actual": "4849168ebcc1fe9d7cbbded2cdec57a60fc0d93afc9c20d7cf959ad364bf779f"
       },
       "verifier": {
         "agrees": true,
