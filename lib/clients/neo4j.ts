@@ -26,6 +26,33 @@ export async function neighbours(standardId: string, clause: string): Promise<st
   } finally { await session.close(); }
 }
 
+export interface ClauseRef { clause: string; title: string; normative: string | null }
+export interface ClauseContext { node: ClauseNode; ancestors: ClauseRef[]; children: ClauseRef[]; xrefsOut: ClauseRef[]; xrefsIn: ClauseRef[] }
+
+const bySection = (a: ClauseRef, b: ClauseRef) => a.clause.localeCompare(b.clause, "en", { numeric: true });
+
+/** A clause with everything one step away from it, for the evidence navigator. Null if the clause is not in the graph. */
+export async function clauseContext(standardId: string, clause: string): Promise<ClauseContext | null> {
+  const session = driver().session();
+  try {
+    const ref = (v: string) => `${v} {.clause, .title, .normative}`;
+    const r = await session.run(
+      `MATCH (c:Clause {standardId:$standardId, clause:$clause})
+       RETURN c {.clause, .title, .text, .normative} AS node,
+         [(a:Clause)-[:CHILD*1..12]->(c) | ${ref("a")}] AS ancestors,
+         [(c)-[:CHILD]->(k:Clause) | ${ref("k")}] AS children,
+         [(c)-[:XREF]->(o:Clause) | ${ref("o")}] AS xrefsOut,
+         [(i:Clause)-[:XREF]->(c) | ${ref("i")}] AS xrefsIn
+       LIMIT 1`,
+      { standardId, clause },
+    );
+    const rec = r.records[0];
+    if (!rec) return null;
+    const list = (k: string) => (rec.get(k) as ClauseRef[]).sort(bySection);
+    return { node: rec.get("node") as ClauseNode, ancestors: list("ancestors"), children: list("children"), xrefsOut: list("xrefsOut"), xrefsIn: list("xrefsIn") };
+  } finally { await session.close(); }
+}
+
 /** A clause node's properties as stored in the graph. */
 export type ClauseNode = { clause: string; title: string; text: string; normative?: string | null };
 

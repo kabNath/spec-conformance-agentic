@@ -29,6 +29,7 @@ vi.mock("../lib/clients/neo4j", () => ({
   neighbours: async () => [],
 }));
 vi.mock("../lib/clients/qdrant", () => ({
+  hasStandard: async () => true,
   searchClauses: async () =>
     /SessionRequest/.test(lastEmbedded) ? ["5.3.3"] : /SessionUpdate/.test(lastEmbedded) ? ["5.3.5"] : [],
 }));

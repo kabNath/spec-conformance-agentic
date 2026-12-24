@@ -78,7 +78,34 @@
         "confidence": 0.9,
         "note": "The clause supports the verdict."
       },
-      "finalVerdict": "conformant"
+      "finalVerdict": "conformant",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": "vector_candidates",
+        "seeds": [
+          [
+            "5.3.3"
+          ]
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          },
+          {
+            "round": 1,
+            "from": "5.3.3",
+            "to": "5.3.3",
+            "offered": true,
+            "outcome": "selected"
+          }
+        ],
+        "selected": "5.3.3",
+        "stopped": "selected"
+      }
     }
   },
   {
@@ -165,7 +192,34 @@
         "confidence": 0.9,
         "note": "The clause supports the verdict."
       },
-      "finalVerdict": "gap"
+      "finalVerdict": "gap",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": "vector_candidates",
+        "seeds": [
+          [
+            "5.3.5"
+          ]
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          },
+          {
+            "round": 1,
+            "from": "5.3.5",
+            "to": "5.3.5",
+            "offered": true,
+            "outcome": "selected"
+          }
+        ],
+        "selected": "5.3.5",
+        "stopped": "selected"
+      }
     }
   },
   {
@@ -246,7 +300,34 @@
         "confidence": 0.9,
         "note": "The clause supports the verdict."
       },
-      "finalVerdict": "insufficient_evidence"
+      "finalVerdict": "insufficient_evidence",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": "vector_candidates",
+        "seeds": [
+          [
+            "5.3.5"
+          ]
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          },
+          {
+            "round": 1,
+            "from": "5.3.5",
+            "to": "5.3.5",
+            "offered": true,
+            "outcome": "selected"
+          }
+        ],
+        "selected": "5.3.5",
+        "stopped": "selected"
+      }
     },
     "rejectedQuoteText": "The terminal must keep the received order of parameters at all times"
   },
@@ -310,7 +391,25 @@
         "confidence": 0.5,
         "note": "No clause to verify."
       },
-      "finalVerdict": "insufficient_evidence"
+      "finalVerdict": "insufficient_evidence",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": null,
+        "seeds": [
+          []
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          }
+        ],
+        "selected": null,
+        "stopped": "no_candidates"
+      }
     }
   }
 ]

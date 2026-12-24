@@ -23,6 +23,7 @@ export const ConformanceState = Annotation.Root({
   // per-requirement scratch
   citations: Annotation<ClauseCitation[]>({ reducer: (_, n) => n, default: () => [] }),
   path: Annotation<string[]>({ reducer: (_, n) => n, default: () => [] }),
+  retrieval: Annotation<import("../retrieval-trace").RetrievalRecord | undefined>({ reducer: (_, n) => n, default: () => undefined }),
 
   // outputs
   // The expected-manifest outcome, set by the commit node and read after the

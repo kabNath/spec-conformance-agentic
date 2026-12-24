@@ -43,9 +43,9 @@ export interface IntegrityView {
 
 function State({ tone, children }: { tone: "ok" | "warn" | "unknown"; children: React.ReactNode }) {
   const styles = {
-    ok: "border-emerald-700/40 bg-emerald-950/30 text-emerald-200",
-    warn: "border-amber-700/40 bg-amber-950/30 text-amber-200",
-    unknown: "border-zinc-700/50 bg-zinc-900/40 text-zinc-300",
+    ok: "border-line bg-green-soft text-green",
+    warn: "border-line bg-amber-soft text-amber",
+    unknown: "border-line bg-tint text-ink",
   }[tone];
   return (
     <div className={`rounded-md border px-3 py-2 text-sm ${styles}`}>{children}</div>
@@ -57,8 +57,8 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
   // so rather than rendering nothing, which reads as "fine".
   if (!accounting) {
     return (
-      <section className="space-y-2">
-        <h2 className="text-sm font-medium text-zinc-200">Completeness</h2>
+      <section className="card card-b max-w-6xl mx-auto space-y-2">
+        <h2 className="text-sm font-medium text-ink">Completeness</h2>
         <State tone="unknown">
           This run carries no manifest accounting. Its verdicts stand on their
           own; whether every extracted requirement was assessed is unknown, not
@@ -71,8 +71,8 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
   const { expected, completion, reconciliation, scope, integrity } = accounting;
 
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-zinc-200">Completeness</h2>
+    <section className="card card-b max-w-6xl mx-auto space-y-3">
+      <h2 className="text-sm font-medium text-ink">Completeness</h2>
 
       {expected && !expected.committed && (
         <State tone="warn">
@@ -101,19 +101,19 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
             {reconciliation.checks.map((c) => (
               <li
                 key={c.name}
-                className="flex items-start gap-2 text-sm text-zinc-300"
+                className="flex items-start gap-2 text-sm text-ink"
               >
                 <span
                   aria-hidden
-                  className={c.passed ? "text-emerald-400" : "text-amber-400"}
+                  className={c.passed ? "text-green" : "text-amber"}
                 >
                   {c.passed ? "✓" : "!"}
                 </span>
                 <span>
-                  <span className="text-zinc-200">{c.name}</span>
-                  {c.detail && <span className="text-zinc-400"> — {c.detail}</span>}
+                  <span className="text-ink">{c.name}</span>
+                  {c.detail && <span className="text-mut"> — {c.detail}</span>}
                   {c.ids.length > 0 && (
-                    <span className="block font-mono text-xs text-zinc-500">
+                    <span className="block font-mono text-xs text-mut">
                       {c.ids.slice(0, 8).join(", ")}
                       {c.ids.length > 8 && ` and ${c.ids.length - 8} more`}
                     </span>
@@ -139,7 +139,7 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
           an unconfigured baseline is the absence of a claim, never a passing check. */}
       {integrity && (
         <>
-          <h2 className="pt-2 text-sm font-medium text-zinc-200">Evidence integrity</h2>
+          <h2 className="pt-2 text-sm font-medium text-ink">Evidence integrity</h2>
           <State
             tone={
               integrity.altered > 0
@@ -176,11 +176,11 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
               </>
             )}
           </State>
-          <div className="rounded-md border border-zinc-800 bg-zinc-950/60 px-3 py-2">
-            <p className="text-xs font-medium text-zinc-400">
+          <div className="rounded-md border border-line bg-tint px-3 py-2">
+            <p className="text-xs font-medium text-mut">
               What integrity does and does not establish
             </p>
-            <ul className="mt-1 space-y-0.5 text-xs text-zinc-500">
+            <ul className="mt-1 space-y-0.5 text-xs text-mut">
               {integrity.scope.map((s) => (
                 <li key={s}>— {s}</li>
               ))}
@@ -191,11 +191,11 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
 
       {/* The limits are not a footnote. A green reconciliation without them
           invites exactly the reading it does not support. */}
-      <div className="rounded-md border border-zinc-800 bg-zinc-950/60 px-3 py-2">
-        <p className="text-xs font-medium text-zinc-400">
+      <div className="rounded-md border border-line bg-tint px-3 py-2">
+        <p className="text-xs font-medium text-mut">
           What this does and does not establish
         </p>
-        <ul className="mt-1 space-y-0.5 text-xs text-zinc-500">
+        <ul className="mt-1 space-y-0.5 text-xs text-mut">
           {scope.map((s) => (
             <li key={s}>— {s}</li>
           ))}

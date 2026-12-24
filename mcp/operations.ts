@@ -113,11 +113,11 @@ export function makeOps(deps: McpDeps, p: Principal) {
 
     async checkConformance(input: CheckConformanceArgs, ctx: CallContext = {}): Promise<Done> {
       const spec = await needSpec(input.spec_id);
-      const { citations, path } = await deps.citations(p.orgId, spec, input.requirement_text, input.clause);
+      const { citations, path, retrieval } = await deps.citations(p.orgId, spec, input.requirement_text, input.clause);
       ctx.onStep?.({ name: "retrieval", clauses: citations.map((c) => c.clause), path });
       const row = await deps.verdicts.create(p.orgId, p.apiKeyId, (runId) => deps.evaluate({
         runId, requirement: input.requirement_text, standardId: spec.id, implDocName: "api:check_conformance",
-        citations, path, reviewThreshold: REVIEW_THRESHOLD, requestId: ctx.requestId, onStep: ctx.onStep,
+        citations, path, retrieval, reviewThreshold: REVIEW_THRESHOLD, requestId: ctx.requestId, onStep: ctx.onStep,
       }));
       return { out: verdictBody(row), verdictId: row.id, abstained: row.review.required };
     },

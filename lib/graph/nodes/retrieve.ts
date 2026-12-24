@@ -1,8 +1,9 @@
 import { neighbours, getClause, type ClauseNode } from "../../clients/neo4j";
-import { searchClauses } from "../../clients/qdrant";
+import { hasStandard, searchClauses } from "../../clients/qdrant";
 import { llmJSON } from "../../clients/openrouter";
 import { citationDisplay, type ClauseCitation, type NormativeKeyword } from "../../conformance-contract";
 import { selectWindow } from "../../citation-window";
+import { RetrievalRecorder, type RetrievalRecord } from "../../retrieval-trace";
 import type { ConformanceStateT } from "../state";
 
 const MAX_HOPS = 4, MAX_RESEEDS = 2;
@@ -36,12 +37,12 @@ export async function citationFromClause(
 /** Retrieval for ONE requirement outside a LangGraph run (MCP check_conformance): the same navigator, same fallback. */
 export async function retrieveForRequirement(input: {
   requirement: string; orgId: string; standardId: string; standardMeta: { spec: string; version: string; release: string };
-}): Promise<{ citations: ClauseCitation[]; path: string[] }> {
+}): Promise<{ citations: ClauseCitation[]; path: string[]; retrieval?: RetrievalRecord }> {
   const r = await retrieveNode({
     orgId: input.orgId, standardId: input.standardId, standardMeta: input.standardMeta,
     requirements: [{ requirement: input.requirement }], cursor: 0,
   } as ConformanceStateT);
-  return { citations: r.citations ?? [], path: r.path ?? [] };
+  return { citations: r.citations ?? [], path: r.path ?? [], retrieval: r.retrieval };
 }
 
 interface NavStep { action: "read" | "follow" | "done" | "stuck"; clause?: string; done?: boolean }
@@ -50,6 +51,10 @@ export async function retrieveNode(s: ConformanceStateT): Promise<Partial<Confor
   const req = s.requirements[s.cursor];
   const path: string[] = [];
   let seed: string[] = [];
+  const rec = new RetrievalRecorder();
+
+  // The graph is shared between organisations: no walk unless this one ingested the standard (lib/clients/qdrant.ts).
+  if (!(await hasStandard(s.orgId, s.standardId))) return { citations: [], path, retrieval: rec.finish("standard_not_ingested") };
 
   for (let reseed = 0; reseed <= MAX_RESEEDS; reseed++) {
     let current: string | null = seed[0] ?? null;
@@ -69,8 +74,11 @@ export async function retrieveNode(s: ConformanceStateT): Promise<Partial<Confor
         (node ? `CURRENT ${node.clause} "${node.title}":\n${String(node.text).slice(0, 1200)}\nXREFS: ${nbrs.join(", ") || "none"}\n`
               : "No clause read yet. Pick a candidate or say stuck.\n");
       const step: NavStep = await llmJSON<NavStep>(sys, user);
-      if (step.action === "stuck") break;
-      if (step.action === "done" && current) { found = current; break; }
+      const offered = [...seed, ...nbrs, ...(current ? [current] : [])];
+      const hop = (outcome: Parameters<RetrievalRecorder["hop"]>[0]["outcome"], to?: unknown) =>
+        rec.hop({ round: reseed, from: current, to, offered, outcome });
+      if (step.action === "stuck") { hop("stuck"); break; }
+      if (step.action === "done" && current) { hop("selected", current); found = current; break; }
       if ((step.action === "read" || step.action === "follow") && step.clause) {
         // Only follow clauses that actually exist in the graph. This drops
         // hallucinated ids and spec numbers like "38.331" that are not clause
@@ -78,22 +86,24 @@ export async function retrieveNode(s: ConformanceStateT): Promise<Partial<Confor
         // nowhere. If the pick is invalid, stop walking and fall through to the
         // Qdrant re-seed, which supplies real clause ids to start from.
         const target = await getClause(s.standardId, step.clause);
-        if (!target) break;
+        if (!target) { hop("unknown_clause", step.clause); break; }
+        hop(step.done ? "selected" : "opened", step.clause);
         current = step.clause; path.push(step.clause);
         if (step.done) { found = current; break; }
-      } else break;
+      } else { hop("invalid_reply", step.clause); break; }
     }
 
     if (found) {
-      return { citations: [await citationFromClause(s.standardMeta, s.standardId, found, req.requirement)], path };
+      return { citations: [await citationFromClause(s.standardMeta, s.standardId, found, req.requirement)], path, retrieval: rec.finish("selected", found) };
     }
 
     // stalled → Qdrant fallback re-seed
     if (reseed < MAX_RESEEDS) {
       const vec = await embed(req.requirement);
       seed = await searchClauses(s.orgId, s.standardId, vec);
-      if (seed.length === 0) break;
+      rec.seeded(seed);
+      if (seed.length === 0) return { citations: [], path, retrieval: rec.finish("no_candidates") };
     }
   }
-  return { citations: [], path };
+  return { citations: [], path, retrieval: rec.finish("exhausted") };
 }

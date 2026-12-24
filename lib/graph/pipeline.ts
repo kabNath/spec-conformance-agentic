@@ -22,9 +22,9 @@ async function compileNode(s: ConformanceStateT): Promise<Partial<ConformanceSta
   const req = s.requirements[s.cursor];
   const row = await evaluateRequirement({
     runId: s.runId, requirement: req.requirement, section: req.section, standardId: s.standardId,
-    implDocName: s.implDocName, citations: s.citations, path: s.path, reviewThreshold: s.reviewThreshold,
+    implDocName: s.implDocName, citations: s.citations, path: s.path, retrieval: s.retrieval, reviewThreshold: s.reviewThreshold,
   });
-  return { rows: [row], cursor: s.cursor + 1, citations: [], path: [] };
+  return { rows: [row], cursor: s.cursor + 1, citations: [], path: [], retrieval: undefined };
 }
 
 // conditional edge: more requirements → retrieve again, else finish.

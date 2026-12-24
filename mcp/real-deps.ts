@@ -1,11 +1,12 @@
 // Production wiring of McpDeps: Prisma, Neo4j, Qdrant, OpenRouter and the vidimus sidecar.
 import { prisma } from "../lib/clients/prisma";
 import { getClause } from "../lib/clients/neo4j";
-import { searchClauses } from "../lib/clients/qdrant";
+import { hasStandard, searchClauses } from "../lib/clients/qdrant";
 import { signCall, verifyAttestation } from "../lib/clients/vidimus";
 import { evaluateRequirement } from "../lib/evaluate-requirement";
 import { citationFromClause, embed, retrieveForRequirement } from "../lib/graph/nodes/retrieve";
 import { extractRequirements } from "../lib/graph/nodes/extract";
+import { hintedRetrieval } from "../lib/retrieval-trace";
 import { persistRows } from "../lib/graph/persist";
 import type { EvaluatedRequirement } from "../lib/conformance-contract";
 import type { McpDeps, SpecInfo } from "./deps";
@@ -42,8 +43,9 @@ export function createRealDeps(): McpDeps {
     async citations(orgId, spec, requirement, clause) {
       try {
         if (clause) {
-          if (!(await getClause(spec.id, clause))) throw new McpToolError("clause_not_found", `Clause ${clause} is not in ${spec.spec}`, { clause });
-          return { citations: [await citationFromClause(spec, spec.id, clause, requirement)], path: [`hint:${clause}`] };
+          // an Asset row only says a run NAMED this spec; the graph is shared, so require that this organisation ingested it
+          if (!(await hasStandard(orgId, spec.id)) || !(await getClause(spec.id, clause))) throw new McpToolError("clause_not_found", `Clause ${clause} is not in ${spec.spec}`, { clause });
+          return { citations: [await citationFromClause(spec, spec.id, clause, requirement)], path: [`hint:${clause}`], retrieval: hintedRetrieval(clause) };
         }
         return await retrieveForRequirement({ requirement, orgId, standardId: spec.id, standardMeta: spec });
       } catch (e) { throw e instanceof McpToolError ? e : upstream("Retrieval", e); }

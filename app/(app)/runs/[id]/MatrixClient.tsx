@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import ConfidencePanel from "@/components/ConfidencePanel";
+import EvidenceNavigator from "./EvidenceNavigator";
 import {
   displayVerdict, type ConformanceRun, type EvaluatedRequirement, type DisplayVerdict,
 } from "@/lib/conformance-contract";
@@ -75,6 +76,8 @@ export default function MatrixClient({ run }: { run: ConformanceRun }) {
         {/* Drill-down detail */}
         <div className="lg:col-span-2">{sel && <Detail r={sel} />}</div>
       </div>
+
+      {sel && <EvidenceNavigator key={sel.id} runId={run.id} rowId={sel.id} />}
     </div>
   );
 }
@@ -100,7 +103,7 @@ function Detail({ r }: { r: EvaluatedRequirement }) {
         {c ? (
           <div className="rounded border-l-2 border-accent bg-accent-soft p-2">
             <div className="font-mono text-[11px] text-accent-dark mb-1">{c.display}</div>
-            <div className="text-[13px] leading-relaxed">{c.text}</div>
+            <div tabIndex={0} role="region" aria-label="Cited text" className="text-[13px] leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto">{c.text}</div>
           </div>
         ) : <div className="meta-mono">no governing clause found</div>}
 

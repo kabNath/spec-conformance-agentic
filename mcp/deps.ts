@@ -2,6 +2,7 @@
 // tests inject in-memory fakes (tests/mcp). Tools never import Prisma, Neo4j, Qdrant or fetch directly.
 import type { ClauseCitation, EvaluatedRequirement } from "../lib/conformance-contract";
 import type { EvaluateInput, EvaluatedRow } from "../lib/evaluate-requirement";
+import type { RetrievalRecord } from "../lib/retrieval-trace";
 import type { KeyStore } from "./auth";
 
 export interface SpecInfo { id: string; spec: string; version: string; release: string; name: string }
@@ -34,7 +35,7 @@ export interface McpDeps {
   /** Nearest clauses of one spec, scoped to the organisation. */
   search(orgId: string, spec: SpecInfo, query: string, topK: number): Promise<ClauseCitation[]>;
   /** Governing clause(s) for one requirement; with `clause`, no navigation (throws clause_not_found if absent). */
-  citations(orgId: string, spec: SpecInfo, requirement: string, clause?: string): Promise<{ citations: ClauseCitation[]; path: string[] }>;
+  citations(orgId: string, spec: SpecInfo, requirement: string, clause?: string): Promise<{ citations: ClauseCitation[]; path: string[]; retrieval?: RetrievalRecord }>;
   evaluate(input: EvaluateInput): Promise<EvaluatedRow>;
   extract(text: string): Promise<{ requirement: string; section?: string }[]>;
   verdicts: {

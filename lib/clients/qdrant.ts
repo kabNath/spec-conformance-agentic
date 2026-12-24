@@ -24,6 +24,19 @@ export async function ensureCollection() {
   }
 }
 
+/**
+ * Has this organisation ingested this standard? The clause graph in Neo4j is keyed by standard only, NOT by organisation; the
+ * vector points carry the orgId. Every read of the graph on behalf of an organisation must pass this first, otherwise naming a
+ * specification is enough to read the text another organisation ingested.
+ */
+export async function hasStandard(orgId: string, standardId: string): Promise<boolean> {
+  const r = await qdrant().count(CLAUSE_COLLECTION, {
+    exact: true,
+    filter: { must: [{ key: "orgId", match: { value: orgId } }, { key: "standardId", match: { value: standardId } }] },
+  });
+  return r.count > 0;
+}
+
 /** Fallback search: nearest clauses for a query vector, scoped to org + standard. */
 export async function searchClauses(orgId: string, standardId: string, vector: number[], limit = 5) {
   const res = await qdrant().search(CLAUSE_COLLECTION, {

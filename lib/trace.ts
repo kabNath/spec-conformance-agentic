@@ -31,6 +31,8 @@ export interface RequirementTrace {
   integrity?: { status: string; attested: boolean; expected?: string; actual: string };
   verifier: { agrees: boolean; confidence: number; note: string };
   finalVerdict: Verdict;
+  /** How the cited clause was found (clause ids only). Optional and additive to trace-v1; absent on older rows. */
+  retrieval?: import("./retrieval-trace").RetrievalRecord;
   /** Request that produced this verdict (X-Request-Id / MCP call); absent for web-pipeline runs. */
   requestId?: string;
 }
