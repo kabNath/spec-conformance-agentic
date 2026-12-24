@@ -7,9 +7,10 @@ git init -q "$tmp/vid" && cd "$tmp/vid"
 git -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
 git branch -M main && git branch feat/phase1
 
+# The repository variable VIDIMUS_REF is in the environment of the CI step; the cases below must not inherit it.
 check() { # <expected> <env assignments...>
   local expected="$1"; shift
-  local got; got="$(env "$@" "$here/resolve-vidimus-ref.sh")"
+  local got; got="$(env -u VIDIMUS_REF "$@" "$here/resolve-vidimus-ref.sh")"
   [ "$got" = "$expected" ] || { echo "FAIL: expected '$expected', got '$got' ($*)"; exit 1; }
   echo "ok   $expected  ($*)"
 }
