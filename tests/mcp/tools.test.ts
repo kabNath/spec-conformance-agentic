@@ -146,7 +146,7 @@ describe("one signed record per call", () => {
 describe("API keys", () => {
   it("authenticates a valid key and nothing else", async () => {
     expect(await authenticate(f.keys, f.keyA)).toEqual({ orgId: ORG_A, apiKeyId: "key-a" });
-    for (const bad of [undefined, "", "sca_short", "sca_" + "0".repeat(40), f.keyA.slice(0, -1) + "0", "Bearer " + f.keyA]) {
+    for (const bad of [undefined, "", "sca_short", "sca_" + "0".repeat(40), f.keyA.slice(0, -1) + (f.keyA.endsWith("0") ? "1" : "0"), "Bearer " + f.keyA]) {
       await expect(authenticate(f.keys, bad)).rejects.toMatchObject({ code: "unauthorized" });
     }
   });

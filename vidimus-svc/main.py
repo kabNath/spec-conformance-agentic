@@ -27,7 +27,7 @@ import threading
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from vidimus.audit.canonical import canonicalize
 from vidimus.audit.manifest import (CompletionManifest, ExpectedManifest,
@@ -150,10 +150,11 @@ PROTECTED = [Depends(require_auth)]
 
 
 class AttestIn(BaseModel):
+    # The signature covers these fields, so the service signs only what the pipeline can produce.
     requirement: str
-    verdict: str
-    assessor_confidence: float
-    verifier_confidence: float
+    verdict: Literal["conformant", "gap", "insufficient_evidence"]
+    assessor_confidence: float = Field(ge=0, le=1)
+    verifier_confidence: float = Field(ge=0, le=1)
     verifier_agrees: bool
     citations: list[dict]
 

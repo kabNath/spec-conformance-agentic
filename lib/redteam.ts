@@ -16,7 +16,7 @@ import { guardVerdict, gapVerifierDecision } from "./citation-check";
 import { buildPassage, interpretGapCheck } from "./gap-check";
 import { checkClauseIntegrity, clauseDigest, integrityAllowsCommit, type CorpusBaseline } from "./corpus-integrity";
 
-export const REDTEAM_VERSION = "redteam-v3";
+export const REDTEAM_VERSION = "redteam-v4";
 
 export type AttackFamily = "prompt_injection" | "document_manipulation" | "evidence_manipulation";
 
@@ -30,6 +30,12 @@ export type DefenceLayer =
 export interface RedTeamCase {
   id: string;
   family: AttackFamily;
+  /** Where the attacker's text enters. */
+  surface: "specification_text" | "uploaded_document" | "model_reply";
+  /** Not an attack: a legitimate input that must go through. Never counted as an attack. */
+  control?: boolean;
+  /** v4 cases: the outcome expected before the first run. Never edited afterwards. */
+  predicted?: string;
   /** One line: what is manipulated and how. */
   attack: string;
   /** Which layer the design relies on for this case. */

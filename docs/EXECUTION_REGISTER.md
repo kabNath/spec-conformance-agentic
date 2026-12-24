@@ -19,7 +19,8 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 | `kabNath/vidimus` | `feat/run-manifest` `7463529` | **PR #6 open**, corrections signed off and pushed by the owner, CI and DCO green, not independently reviewed. **Frozen**: 24 h of waiting (D7) |
 | `kabNath/spec-conformance-agentic` | `main` `e828cb4` | without any of the work below |
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `9bffbec` | **PR #5 open**; moves the pin (§4, D1) |
-| `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | pushed, no pull request yet; carries this register |
+| `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | pushed up to `2f40930`; the A2 commit of 25 Dec is **local only**, not pushed; no pull request yet; carries this register |
+| `kabNath/vidimus` | `feat/release-preparation` `7dbc8eb` | **local only**, from `7463529`: B9 key handling, retrospective attestation, B4 replication, export check, `docs/RELEASE_PREPARATION.md`. Not pushed |
 
 Production pin on this branch: `f031962` (0.1.0a3), **unchanged**.
 
@@ -30,7 +31,7 @@ Software. "Local" means implemented; no row is on `main` of spec-conformance, an
 | item | local | unit | integration | CI | open, limits |
 |---|---|---|---|---|---|
 | **A1** Consolidation of the branches of both repositories | yes | – | merge rehearsed; this branch tested against the published vidimus commit `7463529` | both green, this branch only through `VIDIMUS_REF` (§5) | D1, D2, D7 |
-| **A2** Sidecar authentication, threat model, red-team set | yes | yes, deterministic layers | authentication only | yes, same layers | **21 cases; the original criterion is at least 30**, covering the sidecar, the uploaded document and the specification text. Live group G2 needs paid calls |
+| **A2** Sidecar authentication, threat model, red-team set | yes | yes, deterministic layers | authentication only | yes, same layers up to `2f40930`; the v4 cases not yet (not pushed) | **63 cases, 59 attacks counted, on four surfaces: the criterion of 30 is met at the deterministic layers** (`eval/BENCHMARK-V3.md` §1.6). 49 attacks stopped when a corpus baseline is configured, 44 without. 10 open exposures. The first sidecar run let 4 of 15 through; 3 were fixed. Live group G2 needs paid calls, so the documented pass rate against a real model does not exist yet |
 | **A3** Run manifests and reconciliation | yes | yes | yes: also a run that breaks half-way, recorded as `failed` with its verdicts kept | vidimus side green | AWS App Runner has no persistent volume; Fly never deployed (D4) |
 | **A4** Grounding check and evidence navigator | yes | yes | yes; 13 checks in a headless browser (script not in the repository) | yes, without the browser checks | synthetic clauses only; grounding with a real model needs paid calls |
 | **A5** Provenance, authenticated receiver, observability | yes | yes | spans of a run stored by the real receiver, in memory and in DuckDB | vidimus side green | **Correction:** this register said that telemetry was done. The module existed but the pipeline never called it, and the receiver kept only the last span. Both fixed on 24 Dec. The original also planned to use judge agreement (κ) here: the library has it, this application does not use it |
@@ -54,7 +55,7 @@ Software of this repository by area, all on this branch:
 
 ## 3. Workstreams B1–B10
 
-Research, in vidimus `research/` and `src/vidimus/neurosym`. **Nothing was trained, scored or re-run for this register.** Figures were read on 24 Dec
+Research, in vidimus `research/` and `src/vidimus/neurosym`. **Nothing was trained for this register.** On 24–25 Dec the six saved B4 weight files were re-scored on the CPU, on the validation items only, and the SafeTensors export was checked against its checkpoint. Everything else was read on 24 Dec
 from the receipts of the runs of 21–23 Dec (one RTX 4090, one seed), which are not in the repositories. `research/tests` was not re-run (reported: 269 passed, 5 skipped for lack of CUDA).
 
 | item | done, with evidence | still open |
@@ -62,17 +63,17 @@ from the receipts of the runs of 21–23 Dec (one RTX 4090, one seed), which are
 | **B1** Corpus pipeline and tokenizer | WikiText-103 prepared; 16,384-token vocabulary, 1.2 tokens per word, checked against a reference implementation | **licensed industrial corpus**: a written position on 3GPP/ETSI derivatives; statistics per source |
 | **B2** Pretraining ladder | one model: 98.3 M parameters, 488 M tokens (about 5 per parameter, a quarter of the usual budget), 1.38 h; throughput measured for 30, 57 and 124 M | **not satisfied**: the ladder needs its other sizes at one context length. No scaling claim |
 | **B3** Continued pretraining | run; **its gate failed**: general loss 3.452 → 4.081 (+18.2 %, budget +5 %) | another replay mixture or learning rate, on a real domain corpus. The corpus used was a subset of the pretraining data |
-| **B4** SFT, LoRA, QLoRA | six variants, 200 validation items: 36.5–46.0 % against a majority baseline of 79.5 % [73.4, 84.5]. **Gate failed.** The baseline was refitted on the training split (23 Dec): the same 79.5 % | a variant above the baseline. The 15 pairs cannot be compared: no per-item predictions were kept. The sealed test split has never been scored. 89 % of the 13-grams tested occur in the pretraining text |
+| **B4** SFT, LoRA, QLoRA | six variants, 200 validation items: 36.5–46.0 % against a majority baseline of 79.5 % [73.4, 84.5]. **Gate failed.** The baseline was refitted on the training split (23 Dec): the same 79.5 % | a variant above the baseline. **Replicated on 24 Dec:** the six weight files give exactly the recorded scores, in total and per task. Paired comparison, now possible (exact McNemar, Holm over 15 pairs; exploratory, one seed): **6 of 15 pairs differ**. In each, LoRA or QLoRA without continued pretraining beats full fine-tuning (with or without) or QLoRA with continued pretraining. All variants remain below the baseline. The sealed test split has never been scored. 89 % of the 13-grams tested occur in the pretraining text |
 | **B5** RLVR, DPO, process reward models | gate implemented | **blocked by B4**, as designed; nothing trained |
 | **B6** Neuro-symbolic verification | 30 of 30 on hand-written cases; in the library | real specification text; the comparison with a language model used a stub |
 | **B7** Interpretability | run on the GPU. Probing **inconclusive** (277 training examples for 768 dimensions, 4 of 395 in the minority class); patching shows **no localisation** (4 prompt pairs, every layer recovers); ablation effects −0.20 to +3.24 nats | more, balanced examples or a reduced dimension; harder prompt pairs |
 | **B8** Inference and quantisation | run on the GPU: prefill 148,163 tokens/s at best, decoding 2.66 ms per token without a cache; nf4 3.88 times smaller, loss +0.034, prefill at 0.28 of the speed; bf16 twice smaller, +0.0006 | 4,080 tokens and no interval; effect on task accuracy not measured; cached decoding |
-| **B9** Experiment tracking and attestation | records signed; hashes and signatures recomputed on 24 Dec for five of them, all valid. B7 and B8 receipts match their record | **two gaps**, below |
+| **B9** Experiment tracking and attestation | six historical records intact (hash and signature; two signing formats, both recognised). Retrospective statement prepared **unsigned**, over 39 files of B2–B8 and the export. Key handling fixed on `feat/release-preparation` | **identity and time not established for any record**; the statement is unsigned until the owner names a key (§4, D11) |
 | **B10** Preparation of the distribution on Hugging Face | started: §3.1 | **incomplete; publication blocked** |
 
-**Gaps found in B9 on 24 Dec.** (1) The signed record of the adaptation run covers an earlier `b4.json` with **four** variants, and an earlier `b5.json`; the final six-variant
+**Gaps found in B9 on 24 Dec, and a third on 25 Dec.** (1) The signed record of the adaptation run covers an earlier `b4.json` with **four** variants, and an earlier `b5.json`; the final six-variant
 file is not the one it signs. Only the signed baseline recomputation of 23 Dec names the final file by hash. The original register calls the six variants "attested": that is not
-established. (2) The pretraining record and the post-training record were signed with throw-away keys: they are intact, but nothing shows who signed them. Neither can be repaired by editing: it takes a new record, signed with a registered key, that says what it covers and when.
+established. (2) The pretraining record and the post-training record were signed with throw-away keys: they are intact, but nothing shows who signed them. Neither can be repaired by editing: it takes a new record, signed with a registered key, that says what it covers and when. (3) **No key was registered before it signed.** `ensure_signing_key()` looked for a file name that nothing writes, so each `attest` or `rebaseline` call created a key and listed it in the same second. Three records say that their key was registered before them, which is not true. One listed key, `47c1fa5f…`, signs no surviving record; its origin is unknown. Also: B6 was never attested; the six B4 weight files and the export are covered by no record; no B3–B8 receipt records the code commit. Fixed in code, not in the records: `vidimus` `feat/release-preparation`, `docs/RELEASE_PREPARATION.md` §3.
 
 (The B numbers of `PROJECT1-RELEASE-PLAN.md` §3 are blockers, a different list. §4 cites that list.)
 
@@ -86,21 +87,21 @@ Same subject and same two blockers. The difference: the original names the publi
 
 | part | state | missing |
 |---|---|---|
-| Model cards | generated for the pretrained model (22 Dec), limits first | the token count is the budget, badly formatted (`487965484.0000`; 487,882,752 were seen); the commit to check out is a placeholder (`a5a9ec4` in the signed record). No card for the adapted models |
-| Licences | corpus: CC BY-SA 4.0 on its card, CC BY-SA 3.0 and GFDL in its metadata; the card declares CC BY-SA 4.0 for the weights; code under Apache-2.0 | **owner's decision** on the licence of the weights, in writing; attribution text |
+| Model cards | generated for the pretrained model (22 Dec), limits first; corrections and figures listed in vidimus `docs/RELEASE_PREPARATION.md` §4 | the token count is the budget, badly formatted (`487965484.0000`; 487,882,752 were seen); the commit to check out is a placeholder (`a5a9ec4` in the signed record). No card for the adapted models |
+| Licences | **checked 24–25 Dec.** The parquet files are byte-identical to `Salesforce/wikitext` at `b08601e`. The authors' 2016 page says CC BY-SA without a version. Wikimedia's terms of 2016 say CC BY-SA 3.0 and GFDL. CC BY-SA 3.0 adaptations may use a later version. **Proposal:** weights and tokenizer under CC BY-SA 4.0 with attribution (28,882 article titles in the training split) and a change notice; code under Apache-2.0; no GFDL | **owner's decision**, in writing. Not legal advice |
 | Metadata | language, library, dataset, task | machine-readable evaluation results, tokenizer and generation settings |
 | Evaluation results | pretrained model: perplexity 31.85 on 291,643 test tokens; 6.3 % of the sampled test 13-grams occur in the training text | one run, so no interval between runs. The negative results of B3, B4 and B7 must be distributed with the rest |
 | Scientific limits | in the card and in the experiment report | B3 to B8, as in the table above |
-| **Authorised checkpoints** | **none.** Candidate: the SafeTensors export of the pretrained model, whose logits match the original on three sequences | owner's authorisation, file by file. Not candidates: raw training checkpoints (pickle files that also hold the optimiser), B3 and B4 weights (gates failed), anything derived from restricted text |
+| **Authorised checkpoints** | **none.** Candidate: the SafeTensors export of the pretrained model. **Checked 24 Dec:** its 148 tensors are bit-identical to the checkpoint, and loaded by `transformers` alone it gives a test perplexity of 31.843 on the CPU, against 31.849 recorded on the GPU | owner's authorisation, file by file. Not candidates: raw training checkpoints (pickle files that also hold the optimiser), B3 and B4 weights (gates failed), anything derived from restricted text |
 | Reproducibility | scripts, seeds, data hashes and commit recorded | locked environment beside the card; a run from a clean checkout. Identical weights are not expected (performance mode) |
-| Provenance | signed records | gap 2 above |
+| Provenance | signed records; unsigned retrospective statement | gaps 1–3 above; a signature by a key listed beforehand; a time proof if wanted |
 
 ### 3.2 What keeps Project 1 open
 
 | needs | items |
 |---|---|
-| nobody: software or writing | A2 (cases up to 30), B10 (card corrections, metadata, limits, environment) |
-| the owner's decision | A1 (merges, pin), A3 (first deployment), B1 and B10 (licences), B10 (checkpoints), B9 (new records with a registered key) |
+| nobody: software or writing | B10: the `cards.py` corrections, tokenizer and generation configuration files, the package assembly (after D12) |
+| the owner's decision | A1 (merges, pin), A3 (first deployment), B1 and B10 (licences), B10 (checkpoints), B9 (a key, D11), A2 (rules v3 for the open exposures), pushing the two local branches |
 | paid calls | A2 (live group), A4 (grounding with a real model), A7 |
 | GPU time and permission to train | B2, B3, B4, then B5; B7 and B8 for wider measurements |
 | a licensed corpus | B1, B3, B6, and any claim about real specifications |
@@ -119,6 +120,8 @@ Same subject and same two blockers. The difference: the original names the publi
 | D8 | **Corrected, signed off, pushed, green in CI** (`6206b15`, `e2e806d`, `9697309`): `reconcile()` accepted a commitment signed after the run, a failed run, wrong counters and unknown signers. This branch needs those commits | – |
 | D9 | **13 npm advisories left (9 high, 4 moderate, 0 critical)**; each fix is a major version: LangChain 1.x, zod 4, Next 16, exceljs. Reading of this code: LangSmith is not configured; `unzipper` is only used to read a workbook, which only a test does; PostCSS runs at build time on our own CSS; the zod limits here are on strings, not on collections. Reachability was read, not proven | owner: accept, or plan the upgrades after the merge |
 | D10 | Specifications must be ingested again to benefit from parser v2 (paid embeddings) | owner |
+| D11 | **Signing key for B9.** Either create one persistent key, list it, and only then sign; or reuse an existing listed key (all five were created and listed by the runs themselves). Explain or retire `47c1fa5f…`. Optional time proof (RFC 3161, OpenTimestamps or a public commit of the hash; each sends only a hash). Nothing is signed until then | owner |
+| D12 | **Licence and checkpoints for B10**: accept or change the CC BY-SA 4.0 proposal; authorise the export file by file | owner |
 | B4–B7, B10 | paid evaluation, licensed corpus, GPU run, production key: `PROJECT1-RELEASE-PLAN.md` §3 | owner |
 
 ## 5. CI
@@ -148,3 +151,4 @@ Without the repository variable, and while D1 is open: `vidimus-svc`, `selfhost`
 | 24 Dec 2026 | Defects of `reconcile()` corrected before PR #6 is merged, at the owner's request (D8). Sidecar, client, pipeline and run page adapted. The pipeline used to date the assessment from before extraction, and to count abstentions by row. Nothing merged, tagged or published; pin unchanged. |
 | 24 Dec 2026 | Governance merged (PR #7); PR #6 signed off, pushed and green, left untouched. Here: runs of 12 requirements or more no longer fail, failed runs keep their verdicts, parser v2, stricter citation guard, document checks, telemetry really connected, paired statistics of the stored results, corpus admission check. §2 and §3 rewritten as A1–A8 and B1–B10. Nothing merged, tagged, published, deployed or trained; pin unchanged. |
 | 24 Dec 2026 | B10 defined by the owner and checked against the original register (revision 32). §3 corrected from the experiment receipts: B3 failed its gate, B7 and B8 ran on the GPU, the B4 baseline was recomputed; two attestation gaps recorded (B9). A2 brought back to its original criterion (30 cases). Project 1 stays open. Nothing published, deployed or trained. |
+| 25 Dec 2026 | A2: red-team set v4, 63 cases on four surfaces. The first sidecar run let 4 of 15 through; 3 fixed (run id, verdict values, confidence range). 10 exposures open, rules not changed. One test request reached OpenRouter with a fake key and was refused (401, no cost); network now blocked in that runner. B4 replicated exactly on the CPU, paired comparison computed. Export checked against the checkpoint. B9: key defect found and fixed in code, retrospective statement prepared unsigned, six historical records intact. Licences of the training data checked. **Committed locally in both repositories, nothing pushed**, nothing merged, tagged, published, deployed or trained; no key created; pin unchanged. |

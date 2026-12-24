@@ -78,7 +78,7 @@ def _is_mount(path: Path) -> bool:
 
 
 def _check_run_id(run_id: str) -> str:
-    if not RUN_ID.match(run_id or ""):
+    if not RUN_ID.fullmatch(run_id or ""):  # not match(): `$` also accepts a final line break
         raise ManifestStoreError(
             "run_id must be 1-128 characters of letters, digits, dot, "
             "underscore or hyphen, starting with a letter or digit"

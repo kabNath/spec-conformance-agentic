@@ -99,9 +99,9 @@ jobs:
         run: python vidimus-svc/test_verdict_files.py
       - name: /verify and /sign-call round trips
         run: python vidimus-svc/test_verify_and_sign.py
-      - name: Caller authentication, run manifests, commit race, image contents
+      - name: Caller authentication, run manifests, commit race, image contents, red-team cases
         run: |
-          for t in test_auth test_manifest_api test_manifest_race test_manifest_durability test_image_files; do python "vidimus-svc/$t.py"; done
+          for t in test_auth test_manifest_api test_manifest_race test_manifest_durability test_image_files test_redteam; do python "vidimus-svc/$t.py"; done
       - name: Production key registry and document attestations
         run: python vidimus-svc/test_sign_document.py
       - name: Fly pilot — run manifests survive the replacement of the machine (real image, no Fly account)
