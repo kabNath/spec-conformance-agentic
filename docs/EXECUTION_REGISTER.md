@@ -27,13 +27,13 @@ Software. "Local" means implemented; no row is on `main` of spec-conformance, an
 
 | item | local | unit | integration | CI | open, limits |
 |---|---|---|---|---|---|
-| **A1** Consolidation of the branches of both repositories | yes | – | merge rehearsed; this branch tested against the published vidimus commit `7463529` | vidimus PR #6 green; this branch red until the pin moves | D1, D2, D7 |
-| **A2** Red-team set | yes | yes, deterministic layers | no | – | live group G2 needs paid calls |
+| **A1** Consolidation of the branches of both repositories | yes | – | merge rehearsed; this branch tested against the published vidimus commit `7463529` | both green, this branch only through `VIDIMUS_REF` (§5) | D1, D2, D7 |
+| **A2** Red-team set | yes | yes, deterministic layers | no | yes, same layers | live group G2 needs paid calls |
 | **A3** Run manifests and reconciliation | yes | yes | yes: also a run that breaks half-way, recorded as `failed` with its verdicts kept | vidimus side green | AWS App Runner has no persistent volume; Fly never deployed (D4) |
-| **A4** Evidence navigator | yes | yes | yes; 13 checks in a headless browser (script not in the repository) | build job only | synthetic clauses only |
+| **A4** Evidence navigator | yes | yes | yes; 13 checks in a headless browser (script not in the repository) | yes, without the browser checks | synthetic clauses only |
 | **A5** Provenance, authenticated receiver, observability | yes | yes | spans of a run stored by the real receiver, in memory and in DuckDB | vidimus side green | **Correction:** this register said that telemetry was done. The module existed but the pipeline never called it, and the receiver kept only the last span. Both fixed on 24 Dec |
 | **A6** Metrics and signing service | yes | yes | yes, 401/200 checked on the live stack | vidimus side green | – |
-| **A7** Evaluation v3 | pre-registered; free part and paired statistics of the stored results | yes | – | – | paid part blocked. 40 items: no v1/v2 difference established, none excluded (`EVAL.md`) |
+| **A7** Evaluation v3 | pre-registered; free part and paired statistics of the stored results | yes | – | yes, free part | paid part blocked. 40 items: no v1/v2 difference established, none excluded (`EVAL.md`) |
 | **A8** Optimise and federate modules | yes | yes | no | vidimus side green | – |
 
 Software of this repository by area, all on this branch:
@@ -98,11 +98,11 @@ Research, in vidimus `research/` and `src/vidimus/neurosym`. **Nothing was train
 | spec-conformance `d8abbb1` | **red as expected** (run 51560091838). Passed: node build with unit tests, backup restore. Failed: `vidimus-svc` at the preflight step, `selfhost`, `integration`. The same image build with vidimus `main` was reproduced locally and stops at `preflight.py`; the job logs themselves were not readable. All three pass locally with `VIDIMUS_REF=27cc6b4` |
 | spec-conformance `0b7e0ee` | **red as expected** (run 51560770094): the same two jobs passed, the same three failed |
 | spec-conformance `03463ac` | **red as expected** (run 51585339636): node build and backup passed; `vidimus-svc`, `selfhost`, `integration` failed for lack of PR #6 in vidimus `main` |
-| spec-conformance, this commit | **expected red** for the same reason. Locally, against vidimus `7463529` fetched from GitHub: type check, lint, build, unit tests, 124 vitest, 48 sidecar tests, test stage of the image, 13 integration tests, live network isolation of the whole stack, Fly persistence without Fly, backup and restore, 13 browser checks; all passed (model stand-in) |
+| spec-conformance `9adfdbf` | **green, 5 of 5 jobs** (run 51603470253): node build with unit tests and vitest, `vidimus-svc`, `selfhost`, `integration`, backup and restore. It did not test vidimus `main`, which lacks the modules that `preflight.py` requires: the repository variable `VIDIMUS_REF` must be set. Its value is not readable from outside (inference: `feat/run-manifest`). **This does not validate the pin**, which is still `f031962`. Run locally only: Fly persistence without Fly, 13 browser checks |
 | later commits | GitHub Actions page of the branch; add a line here when the result changes |
 
-Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `preflight.py`, because CI resolves vidimus to
-`main`. To test the branch before the merge, set the repository variable `VIDIMUS_REF=feat/run-manifest` and re-run: the corrections of D8 are there.
+Without the repository variable, and while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `preflight.py`, because CI resolves vidimus to
+`main`. Once PR #6 is merged and the pin moved, **remove the variable**: otherwise CI keeps testing the branch it names.
 
 ## 6. Log
 
