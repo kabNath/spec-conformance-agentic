@@ -63,6 +63,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
+      # needs no vidimus, so it runs whatever the ref below resolves to
+      - name: Fly pilot — configuration and deploy script agree (fake fly; nothing is deployed)
+        run: python ops/fly/test_config.py
       - name: Resolve the vidimus ref (same branch name if it exists upstream, else main)
         id: vref
         env:
@@ -101,8 +104,6 @@ jobs:
           for t in test_auth test_manifest_api test_manifest_race test_manifest_durability test_image_files; do python "vidimus-svc/$t.py"; done
       - name: Production key registry and document attestations
         run: python vidimus-svc/test_sign_document.py
-      - name: Fly pilot — configuration and deploy script agree (fake fly; nothing is deployed)
-        run: python ops/fly/test_config.py
       - name: Fly pilot — run manifests survive the replacement of the machine (real image, no Fly account)
         run: scripts/test-fly-manifests.sh
         env:

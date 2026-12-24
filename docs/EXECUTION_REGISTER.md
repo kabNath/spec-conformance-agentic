@@ -78,7 +78,8 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 |---|---|
 | spec-conformance `9cda831` | **red** (run 51487269997): `vidimus-svc` and the self-hosted stack failed; node build and backup restore passed |
 | vidimus `27cc6b4` (PR #6) | Linux and other jobs green, macOS cancelled (D3), "Build distribution" skipped (run 51541977946) |
-| spec-conformance, commits after `9cda831` | see the log below |
+| spec-conformance `d8abbb1` | **red as expected** (run 51560091838). Passed: node build with unit tests, backup restore. Failed: `vidimus-svc` at the preflight step, `selfhost`, `integration`. The same image build with vidimus `main` was reproduced locally and stops at `preflight.py`; the job logs themselves were not readable. All three pass locally with `VIDIMUS_REF=27cc6b4` |
+| later commits | GitHub Actions page of the branch; add a line here when the result changes |
 
 Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `preflight.py`, because CI resolves vidimus to
 `main`. To test the branch before the merge, set the repository variable `VIDIMUS_REF=feat/run-manifest` and re-run.
