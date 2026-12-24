@@ -96,6 +96,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as keys:
         fresh_env(VIDIMUS_AUTH_TOKEN=GOOD)
         os.environ["VIDIMUS_KEYS_DIR"] = keys
+        os.environ["VIDIMUS_MANIFEST_DIR"] = keys + "/manifests"  # default is /data, root only
         os.environ["VIDIMUS_ALLOW_EPHEMERAL"] = "1"
         for m in ("main", "auth"):
             sys.modules.pop(m, None)
@@ -151,6 +152,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as keys:
         fresh_env(VIDIMUS_ALLOW_INSECURE="1")
         os.environ["VIDIMUS_KEYS_DIR"] = keys
+        os.environ["VIDIMUS_MANIFEST_DIR"] = keys + "/manifests"  # default is /data, root only
         os.environ["VIDIMUS_ALLOW_EPHEMERAL"] = "1"
         for m in ("main", "auth"):
             sys.modules.pop(m, None)
@@ -163,6 +165,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as keys:
         fresh_env()
         os.environ["VIDIMUS_KEYS_DIR"] = keys
+        os.environ["VIDIMUS_MANIFEST_DIR"] = keys + "/manifests"  # default is /data, root only
         os.environ["VIDIMUS_ALLOW_EPHEMERAL"] = "1"
         for m in ("main", "auth"):
             sys.modules.pop(m, None)

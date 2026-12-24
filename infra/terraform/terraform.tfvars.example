@@ -6,5 +6,7 @@ qdrant_url            = "https://xxx.cloud.qdrant.io:6333"   # Qdrant Cloud
 qdrant_api_key        = "..."
 neo4j_uri             = "neo4j+s://xxx.databases.neo4j.io"    # Neo4j Aura
 neo4j_password        = "..."
+vidimus_auth_token    = "..."   # openssl rand -hex 32
+vidimus_signing_key_pem = "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"   # Ed25519
 cloudinary_url        = "cloudinary://key:secret@cloud"
 github_repo           = "kabNath/spec-conformance-agentic"

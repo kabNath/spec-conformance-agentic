@@ -124,11 +124,13 @@ def get_signing_key() -> KeyPair:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Both fail fast, at startup, with a clear message: an unusable signing
-    # key makes attestations unverifiable later, and a missing caller token
-    # makes this service a signing oracle.
+    # All fail fast, at startup, with a clear message: an unusable signing
+    # key makes attestations unverifiable later, a missing caller token makes
+    # this service a signing oracle, and an unusable manifest directory loses
+    # the commitments that completeness rests on.
     get_signing_key()
     require_auth.authenticator = Authenticator.from_env()
+    _store.check_durable(require_mount=os.getenv("VIDIMUS_MANIFEST_REQUIRE_MOUNT") == "1")
     yield
 
 
@@ -270,8 +272,8 @@ class SignCallOut(SignCallIn):
 @app.post("/sign-call", response_model=SignCallOut, dependencies=PROTECTED)
 def sign_call(x: SignCallIn) -> SignCallOut:
     """Sign one MCP tool-call record (hashes only, never the content). Own `type`, so a record can never be
-    mistaken for a verdict attestation. Like /attest this endpoint has no caller authentication: keep the
-    sidecar on a private network (a signing oracle otherwise)."""
+    mistaken for a verdict attestation. Requires the caller token, like every signing endpoint; keep the
+    sidecar on a private network all the same."""
     kp = get_signing_key()
     rec = {**x.model_dump(), "key_id": kp.fingerprint,
            "issued_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")}

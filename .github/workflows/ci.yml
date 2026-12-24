@@ -22,7 +22,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve the vidimus ref (same rule as the vidimus-svc job)
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          VIDIMUS_REF: ${{ vars.VIDIMUS_REF }}
+        run: echo "VIDIMUS_REF=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_ENV"
       - run: scripts/test-network-isolation.sh --live
+
+  # Real Postgres, Neo4j, Qdrant and signing sidecar; the model provider is a stand-in, so nothing is paid (scripts/test-integration.sh).
+  integration:
+    name: integration (migrations, run, evidence navigator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Resolve the vidimus ref (same rule as the vidimus-svc job)
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          VIDIMUS_REF: ${{ vars.VIDIMUS_REF }}
+        run: echo "VIDIMUS_REF=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_ENV"
+      - run: npm run test:integration
 
   # Backup -> restore round trip against a throw-away Postgres and an S3 fake (ops/backup/test-restore.sh).
   backup-restore:
@@ -55,7 +77,8 @@ jobs:
           grep -v '^vidimus' vidimus-svc/requirements.txt > /tmp/svc-requirements.txt
           grep -v "^-r" vidimus-svc/requirements-dev.txt > /tmp/svc-dev.txt
           pip install -r /tmp/svc-requirements.txt -r /tmp/svc-dev.txt
-          pip install "vidimus @ git+https://github.com/kabNath/vidimus.git@${{ steps.vref.outputs.ref }}"
+          # no project name: the distribution is `vidimus` up to 0.1.0a3 and `vidimus-audit` after, and a wrong name makes pip fall back to PyPI
+          pip install "git+https://github.com/kabNath/vidimus.git@${{ steps.vref.outputs.ref }}"
       # First, so that a vidimus resolved to `main` while this branch depends on
       # unmerged vidimus work reports the merge-order constraint by name
       # instead of a ModuleNotFoundError deep inside main.py.
@@ -73,9 +96,18 @@ jobs:
         run: python vidimus-svc/test_verdict_files.py
       - name: /verify and /sign-call round trips
         run: python vidimus-svc/test_verify_and_sign.py
+      - name: Caller authentication, run manifests, commit race, image contents
+        run: |
+          for t in test_auth test_manifest_api test_manifest_race test_manifest_durability test_image_files; do python "vidimus-svc/$t.py"; done
       - name: Production key registry and document attestations
         run: python vidimus-svc/test_sign_document.py
+      - name: Fly pilot — configuration and deploy script agree (fake fly; nothing is deployed)
+        run: python ops/fly/test_config.py
+      - name: Fly pilot — run manifests survive the replacement of the machine (real image, no Fly account)
+        run: scripts/test-fly-manifests.sh
+        env:
+          VIDIMUS_REF: ${{ steps.vref.outputs.ref }}
       - name: Test inside the image (Dockerfile "test" stage runs test_attest / test_calibration / test_keys)
-        run: docker build -f vidimus-svc/Dockerfile --target test -t vidimus-svc:test .
+        run: docker build -f vidimus-svc/Dockerfile --build-arg VIDIMUS_REF=${{ steps.vref.outputs.ref }} --target test -t vidimus-svc:test .
       - name: Build the runtime image (catches Dockerfile / dependency breakage)
-        run: docker build -f vidimus-svc/Dockerfile -t vidimus-svc:ci .
+        run: docker build -f vidimus-svc/Dockerfile --build-arg VIDIMUS_REF=${{ steps.vref.outputs.ref }} -t vidimus-svc:ci .

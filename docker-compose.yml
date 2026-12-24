@@ -31,6 +31,7 @@ services:
       NEO4J_USER: neo4j
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:-changeme-neo4j}
       VIDIMUS_URL: http://vidimus:4319
+      VIDIMUS_AUTH_TOKEN: ${VIDIMUS_AUTH_TOKEN:?set it in .env (openssl rand -hex 32)}
     depends_on:
       migrate: { condition: service_completed_successfully }
       vidimus: { condition: service_healthy }
@@ -48,13 +49,18 @@ services:
 
   vidimus:
     image: vidimus-svc:local
-    build: { context: ., dockerfile: vidimus-svc/Dockerfile }
+    build:
+      context: .
+      dockerfile: vidimus-svc/Dockerfile
+      args: { VIDIMUS_REF: "${VIDIMUS_REF:-}" }   # empty = the commit pinned in vidimus-svc/requirements.txt
     <<: *internal_only
     # no `ports:` on purpose
     environment:
+      VIDIMUS_AUTH_TOKEN: ${VIDIMUS_AUTH_TOKEN:?set it in .env (openssl rand -hex 32)}   # the app sends the same value
       VIDIMUS_KEYS_DIR: /data/vidimus-keys
+      VIDIMUS_MANIFEST_DIR: /data/vidimus-manifests
       VIDIMUS_ALLOW_EPHEMERAL: "1"   # generate the key on first start, then reuse it from the volume
-    volumes: ["vidimuskeys:/data/vidimus-keys"]
+    volumes: ["vidimuskeys:/data/vidimus-keys", "vidimusmanifests:/data/vidimus-manifests"]   # a run commitment must outlive the container
     restart: unless-stopped
 
   postgres:
@@ -64,7 +70,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: conformance
     volumes: ["pgdata:/var/lib/postgresql/data"]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d conformance"], interval: 5s, timeout: 3s, retries: 20 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d conformance"], interval: 5s, timeout: 3s, retries: 20 }
     restart: unless-stopped
 
   qdrant:
@@ -91,3 +97,4 @@ volumes:
   qdrantdata:
   neo4jdata:
   vidimuskeys:
+  vidimusmanifests:

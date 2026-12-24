@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 os.environ.setdefault("VIDIMUS_KEYS_DIR", tempfile.mkdtemp(prefix="vidimus-keys-"))
+os.environ.setdefault("VIDIMUS_MANIFEST_DIR", tempfile.mkdtemp(prefix="vidimus-manifests-"))  # default is /data, root only
 os.environ.setdefault("VIDIMUS_ALLOW_EPHEMERAL", "1")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 

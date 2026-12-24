@@ -3,9 +3,25 @@
 app = "sca-nk-sidecar"
 primary_region = "nrt"
 
+[build]
+  dockerfile = "../../vidimus-svc/Dockerfile"   # relative to this file; the build context is the repo root (deploy.sh)
+  build-target = "fly"                          # hands the volume to the non-root service user, then drops to it
+
 [env]
   VIDIMUS_ALLOW_EPHEMERAL = "0"                                   # never generate a key in production
+  VIDIMUS_MANIFEST_DIR = "/data/vidimus-manifests"                # the volume below
+  VIDIMUS_MANIFEST_REQUIRE_MOUNT = "1"                            # refuse to start rather than commit to a disk that is reset
   VIDIMUS_SIGNING_KEY_FILE = "/run/secrets/vidimus_signing_key"   # the file below, from a Fly secret
+
+  # secret (fly secrets): VIDIMUS_AUTH_TOKEN, the same value as on the app; the service refuses to start without it
+
+# What each run committed to BEFORE its assessment. A stopped machine's root file system is reset, so this must be a volume.
+# One volume belongs to one machine: never scale this app beyond 1, or a run's two manifests can land on different machines.
+[[mounts]]
+  source = "manifests"
+  destination = "/data/vidimus-manifests"
+  initial_size = "1gb"
+  snapshot_retention = 14
 
 [[files]]
   guest_path = "/run/secrets/vidimus_signing_key"

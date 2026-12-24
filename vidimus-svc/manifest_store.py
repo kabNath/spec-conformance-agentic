@@ -53,6 +53,30 @@ class ManifestMissing(ManifestStoreError):
     """No expected manifest was committed for this run."""
 
 
+def _fsync_dir(path: Path) -> None:
+    """Make a new directory entry durable: fsync of the file alone does not cover its name after a power loss."""
+    if os.name == "nt":     # directories cannot be opened there
+        return
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _is_mount(path: Path) -> bool:
+    """Is something mounted exactly here? os.path.ismount alone compares device numbers, so it misses a volume mounted
+    inside another one of the same disk, which is what `VOLUME /data` plus a volume on a sub-directory gives."""
+    if os.path.ismount(path):
+        return True
+    try:
+        table = Path("/proc/self/mountinfo").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    here = os.path.realpath(path)
+    return any(re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), line.split()[4]) == here for line in table.splitlines())
+
+
 def _check_run_id(run_id: str) -> str:
     if not RUN_ID.match(run_id or ""):
         raise ManifestStoreError(
@@ -66,6 +90,21 @@ class ManifestStore:
     def __init__(self, root: Path):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
+
+    def check_durable(self, require_mount: bool = False) -> None:
+        """Raise unless commitments can be written here and, with `require_mount`, will outlive the container.
+
+        Called at start-up. Without it a volume the service cannot write, or one that was never attached, shows up
+        only as runs that carry no completeness claim: the application deliberately continues without a manifest.
+        """
+        if require_mount and not _is_mount(self.root):
+            raise ManifestStoreError(
+                f"{self.root} is not a mounted volume: run manifests would be lost when this machine stops")
+        try:
+            with tempfile.TemporaryFile(dir=self.root):
+                pass
+        except OSError as e:
+            raise ManifestStoreError(f"{self.root} is not writable by uid {getattr(os, 'getuid', lambda: '?')()}: {e.strerror}") from e
 
     # -- paths -------------------------------------------------------------
     def _expected_path(self, run_id: str) -> Path:
@@ -116,6 +155,7 @@ class ManifestStore:
                     fh.write(data)
                     fh.flush()
                     os.fsync(fh.fileno())
+            _fsync_dir(path.parent)
             return True
         finally:
             Path(tmp).unlink(missing_ok=True)
