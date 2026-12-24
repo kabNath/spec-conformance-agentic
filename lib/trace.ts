@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { canonicalizeQuote, checkQuote, firstLetterCaseOnly, normalizeWs } from "./citation-check";
 import type { ReviewReason, Verdict, VerifierResult } from "./conformance-contract";
 
-export type QuoteStatus = "verified" | "too_short" | "not_verbatim" | "none";
+export type QuoteStatus = "verified" | "too_short" | "not_verbatim" | "cuts_negation" | "none";
 
 export interface RequirementTrace {
   version: "trace-v1";
@@ -50,7 +50,7 @@ export const sha256Text = (s: string) => createHash("sha256").update(normalizeWs
 export function buildTrace(i: TraceInput): { trace: RequirementTrace; rejectedQuoteText?: string } {
   const q = i.quote ?? "";
   const present = normalizeWs(q).length > 0;
-  const status: QuoteStatus = !present ? "none" : (({ ok: "verified", too_short: "too_short", not_verbatim: "not_verbatim" } as const)[checkQuote(q, i.clauseText)]);
+  const status: QuoteStatus = !present ? "none" : (({ ok: "verified", too_short: "too_short", not_verbatim: "not_verbatim", cuts_negation: "cuts_negation" } as const)[checkQuote(q, i.clauseText)]);
   const quote: RequirementTrace["assessor"]["quote"] = { status, length: present ? q.length : 0, sha256: present ? sha256Text(q) : null };
   if (status === "verified") {
     quote.text = canonicalizeQuote(q, i.clauseText);  // the clause's own spelling; sha256/length above stay those of what the model wrote

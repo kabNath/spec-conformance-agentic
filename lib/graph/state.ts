@@ -18,6 +18,7 @@ export const ConformanceState = Annotation.Root({
   requirements: Annotation<{ requirement: string; section?: string }[]>({
     reducer: (_, next) => next, default: () => [],
   }),
+  extraction: Annotation<import("./nodes/extract").ExtractionCoverage | undefined>({ reducer: (_, n) => n, default: () => undefined }),
   cursor: Annotation<number>({ reducer: (_, n) => n, default: () => 0 }),
 
   // per-requirement scratch

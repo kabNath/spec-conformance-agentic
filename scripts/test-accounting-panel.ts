@@ -30,6 +30,10 @@ check("a check that was not made is labelled", text(unchecked).includes("signer_
 const bad = html({ complete: false, evidence_complete: false, checks: [{ ...ok, name: "chronology", passed: false, outcome: "failed" }] });
 check("a failed check is a discrepancy", text(bad).includes("discrepancies were found"));
 
+const half = renderToStaticMarkup(createElement(Accounting, { accounting: { expected: { committed: true }, scope: [], extraction: { charsRead: 12000, charsTotal: 48000, truncated: true },
+  reconciliation: { complete: true, evidence_complete: true, execution: { status: "complete", succeeded: true }, checks: [ok], note: "" } } }));
+check("a document read in part is said to be, even when the run is complete", text(half).includes("Only 25 % of the document was read"), text(half));
+
 const old = html({ evidence_complete: undefined, execution: undefined });
 check("an older report does not get a green execution", greens(old) === 1 && text(old).includes("older report"), text(old));
 

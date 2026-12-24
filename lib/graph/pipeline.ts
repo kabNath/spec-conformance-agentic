@@ -5,27 +5,35 @@
 
 import { StateGraph, END, START } from "@langchain/langgraph";
 import { ConformanceState, type ConformanceStateT } from "./state";
-import { extractNode } from "./nodes/extract";
+import { extractMaxWindows, extractNode, MAX_REQUIREMENTS, RunError } from "./nodes/extract";
 import { retrieveNode } from "./nodes/retrieve";
 import { evaluateRequirement } from "../evaluate-requirement";
-import { persistRows } from "./persist";
+import { persistRows, type RowToPersist } from "./persist";
 import { prisma } from "../clients/prisma";
 import type { RunSummary } from "../conformance-contract";
+import { traced, tracedRun } from "../telemetry";
 import {
   EXTRACTOR_VERSION, commitExpected, completeAndReconcile, summarizeRunIntegrity,
   type RunAccounting,
 } from "./manifest";
+import { gapGuard } from "./judge";
+import { assessorModel, verifierModel } from "../clients/openrouter";
 
 // compile = assess + verify + build one matrix row + advance the cursor
 // (the per-requirement logic lives in lib/evaluate-requirement.ts, shared with the MCP server).
 async function compileNode(s: ConformanceStateT): Promise<Partial<ConformanceStateT>> {
   const req = s.requirements[s.cursor];
-  const row = await evaluateRequirement({
+  const row = await traced({ runId: s.runId, orgId: s.orgId, name: "conformance.evaluate", attributes: { "item.index": s.cursor } }, () => evaluateRequirement({
     runId: s.runId, requirement: req.requirement, section: req.section, standardId: s.standardId,
     implDocName: s.implDocName, citations: s.citations, path: s.path, retrieval: s.retrieval, reviewThreshold: s.reviewThreshold,
-  });
+  }), (r) => ({ "verdict": r.verdict, "review.required": r.review.required, "review.reason": r.review.reason, "guard.reason": r.trace?.guard.reason ?? undefined }));
   return { rows: [row], cursor: s.cursor + 1, citations: [], path: [], retrieval: undefined };
 }
+
+const tracedExtract = (s: ConformanceStateT) => traced({ runId: s.runId, orgId: s.orgId, name: "conformance.extract" }, () => extractNode(s),
+  (r) => ({ "items": r.requirements?.length, "document.chars": r.extraction?.charsTotal, "document.truncated": r.extraction?.truncated }));
+const tracedRetrieve = (s: ConformanceStateT) => traced({ runId: s.runId, orgId: s.orgId, name: "conformance.retrieve", attributes: { "item.index": s.cursor } }, () => retrieveNode(s),
+  (r) => ({ "retrieval.stopped": r.retrieval?.stopped, "retrieval.hops": r.retrieval?.hops.length, "retrieval.reseeds": r.retrieval?.seeds.length }));
 
 // conditional edge: more requirements → retrieve again, else finish.
 function hasMore(s: ConformanceStateT): "retrieve" | typeof END {
@@ -47,6 +55,7 @@ async function commitNode(s: ConformanceStateT) {
       extractorVersion: EXTRACTOR_VERSION,
       reviewThreshold: s.reviewThreshold,
       standardId: s.standardId,
+      maxWindows: extractMaxWindows(),
     },
   });
   return { expectedManifest: accounting };
@@ -54,9 +63,9 @@ async function commitNode(s: ConformanceStateT) {
 
 export function buildGraph() {
   return new StateGraph(ConformanceState)
-    .addNode("extract", extractNode)
+    .addNode("extract", tracedExtract)
     .addNode("commit", commitNode)
-    .addNode("retrieve", retrieveNode)
+    .addNode("retrieve", tracedRetrieve)
     .addNode("compile", compileNode)
     .addEdge(START, "extract")
     .addEdge("extract", "commit")
@@ -72,17 +81,46 @@ export interface RunInput {
   implDocText: string; implDocName: string; reviewThreshold?: number;
 }
 
-/** Execute the graph and persist rows + summary via Prisma. */
-export async function runConformance(input: RunInput): Promise<RunSummary> {
-  const startedAt = new Date().toISOString();
-  const graph = buildGraph();
-  const final = (await graph.invoke({
-    runId: input.runId, orgId: input.orgId, standardId: input.standardId,
-    standardMeta: input.standardMeta, implDocText: input.implDocText,
-    implDocName: input.implDocName, reviewThreshold: input.reviewThreshold ?? 0.75,
-  })) as ConformanceStateT;
+/**
+ * Two steps per requirement, plus extraction and commitment. LangGraph stops at 25 by default: a document with 12
+ * requirements failed at the last one, after every model call had been paid, and nothing was stored.
+ */
+export const RECURSION_LIMIT = 2 * MAX_REQUIREMENTS + 10;
 
-  const rows = final.rows;
+/** Execute the graph and persist rows + summary via Prisma. If the run stops on an error, what was assessed is kept. */
+export function runConformance(input: RunInput): Promise<RunSummary> {
+  return tracedRun({ runId: input.runId, orgId: input.orgId, name: "conformance.run" }, () => execute(input),
+    (s) => ({ "items": s.total, "conformant": s.conformant, "gaps": s.gaps, "needs_review": s.needsReview }));
+}
+
+async function execute(input: RunInput): Promise<RunSummary> {
+  const startedAt = new Date().toISOString();
+  let final: ConformanceStateT | undefined;
+  let failure: unknown;
+  try {
+    // Streamed, not invoked: `invoke` returns nothing at all when a node throws, and the verdicts already made were lost.
+    const states = await buildGraph().stream({
+      runId: input.runId, orgId: input.orgId, standardId: input.standardId,
+      standardMeta: input.standardMeta, implDocText: input.implDocText,
+      implDocName: input.implDocName, reviewThreshold: input.reviewThreshold ?? 0.75,
+    }, { streamMode: "values", recursionLimit: RECURSION_LIMIT });
+    for await (const s of states) final = s as ConformanceStateT;
+  } catch (e) { failure = e ?? new Error("unknown failure"); }
+
+  const rows: RowToPersist[] = final?.rows ?? [];
+  if (failure) {
+    // Recording a failure must not hide it: whatever goes wrong here, the first error is the one reported.
+    try { await store(input, final, rows, startedAt, true); }
+    catch (e) { console.error(`[run ${input.runId}] the failed run could not be recorded:`, e); }
+    if (failure instanceof RunError) throw failure;
+    const total = final?.requirements?.length ?? 0;
+    throw new RunError(total ? `The run stopped after ${rows.length} of ${total} requirements. The verdicts already made are kept.` : "The run stopped before any requirement was extracted.",
+      { cause: failure });
+  }
+  return store(input, final!, rows, startedAt, false);
+}
+
+async function store(input: RunInput, final: ConformanceStateT | undefined, rows: RowToPersist[], startedAt: string, failed: boolean): Promise<RunSummary> {
   await persistRows(prisma, input.orgId, rows);
 
   // Completion and reconciliation, after every verdict exists and before the
@@ -94,14 +132,14 @@ export async function runConformance(input: RunInput): Promise<RunSummary> {
       rows,
       startedAt,
       completedAt: new Date().toISOString(),
-      calibrationVersion: process.env.CALIBRATION_VERSION ?? "uncalibrated",
-      modelIds: {
-        assessor: process.env.OPENROUTER_MODEL ?? "unset",
-        verifier: process.env.OPENROUTER_VERIFIER_MODEL ?? "unset",
-      },
-      guardConfig: { gapGuard: process.env.GAP_GUARD ?? "off" },
+      // These go into a signed record: what was used, not what the environment happens to define. With the variables unset
+      // it used to say "uncalibrated", "unset" and guard "off" about calibrated verdicts of the default model and guard.
+      calibrationVersion: [...new Set(rows.map((r) => r.attestation?.calibrationVersion).filter(Boolean))].sort().join("+") || "uncalibrated",
+      modelIds: { assessor: assessorModel(), verifier: verifierModel() ?? "unset" },
+      guardConfig: { gapGuard: gapGuard() },
+      failed,
     },
-    final.expectedManifest ?? { committed: false, itemIds: [],
+    final?.expectedManifest ?? { committed: false, itemIds: [],
       unavailable: "the commit node did not run" },
   );
 
@@ -110,6 +148,12 @@ export async function runConformance(input: RunInput): Promise<RunSummary> {
   accounting.integrity = summarizeRunIntegrity(
     rows as unknown as { trace?: { integrity?: { status: string } } }[],
   );
+
+  if (final?.extraction) {
+    accounting.extraction = final.extraction;
+    if (final.extraction.truncated) accounting.scope.push(
+      `ONLY THE FIRST ${final.extraction.charsRead} OF ${final.extraction.charsTotal} CHARACTERS OF THE DOCUMENT WERE READ: requirements in the rest were neither extracted nor assessed`);
+  }
 
   const summary: RunSummary = {
     total: rows.length,
@@ -121,7 +165,7 @@ export async function runConformance(input: RunInput): Promise<RunSummary> {
   await prisma.conformanceRun.update({
     where: { id: input.runId },
     data: {
-      status: "complete",
+      status: failed ? "failed" : "complete",
       // The accounting travels with the summary so a reader of the run cannot
       // see the verdict counts without the completeness claim beside them --
       // or without the statement that there is none.

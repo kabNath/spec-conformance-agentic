@@ -167,6 +167,17 @@ async function judgeTests() {
 }
 
 reasonTests().then(judgeTests).then(() => {
-  if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
+  // A quote can be an exact slice of the clause and still say the opposite of it.
+const NEG = "The terminal shall not release the session before the answer. The terminal shall not immediately restart the timer. If the link is not up the terminal shall wait for it. The network may release the session before the answer in test mode.";
+const NEG1 = NEG.split(" The network")[0];
+const cut = (quote: string, clauseText = NEG1) => guardVerdict({ verdict: "conformant", quote, requirement: "The terminal releases the session", clauseText }).reason;
+check("a quote that starts right after 'not' is refused", cut("release the session before the answer") === "citation_cuts_negation");
+check("…also with an adverb in between", cut("restart the timer. If the link") === "citation_cuts_negation");
+check("…but the same quote with its negation is accepted", cut("shall not release the session before the answer") === undefined);
+check("…and so is a quote that also occurs without the negation", cut("release the session before the answer", NEG) === undefined);
+check("a 'not' further back does not refuse a new clause of the sentence", cut("the terminal shall wait for it") === undefined);
+check("a quote cannot start or end inside a word", cut("all not release the session") === "citation_not_verbatim" && cut("shall not release the sess") === "citation_not_verbatim");
+
+if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
   console.log("\nall citation-check tests passed");
 });

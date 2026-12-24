@@ -1,6 +1,6 @@
 // Production wiring of McpDeps: Prisma, Neo4j, Qdrant, OpenRouter and the vidimus sidecar.
 import { prisma } from "../lib/clients/prisma";
-import { getClause } from "../lib/clients/neo4j";
+import { getClause, standardInfo } from "../lib/clients/neo4j";
 import { hasStandard, searchClauses } from "../lib/clients/qdrant";
 import { signCall, verifyAttestation } from "../lib/clients/vidimus";
 import { evaluateRequirement } from "../lib/evaluate-requirement";
@@ -22,7 +22,8 @@ async function listSpecs(orgId: string): Promise<SpecInfo[]> {
     const id = slug(a.spec!);
     if (!seen.has(id)) seen.set(id, { id, spec: a.spec!, version: a.version ?? "", release: a.release ?? "", name: a.name });
   }
-  return [...seen.values()];
+  // The asset holds what was typed when a run was created; the graph knows which version was ingested.
+  return Promise.all([...seen.values()].map(async (s) => ({ ...s, ...((await standardInfo(s.id).catch(() => null)) ?? {}) })));
 }
 
 const upstream = (what: string, e: unknown) => new McpToolError("upstream_unavailable", `${what} is unavailable`, { cause: (e as Error).message });

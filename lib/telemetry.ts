@@ -26,6 +26,7 @@
 //   Document content. Requirement text, citations and model output never
 //   become attributes. They are the customer's document.
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomBytes } from "node:crypto";
 
 export const TELEMETRY_SCHEMA = "spec-conformance.telemetry.v1";
@@ -108,6 +109,7 @@ export interface EmitSpan {
   endedAt: number;
   attributes?: SpanAttributes;
   error?: string;
+  spanId?: string;
   parentSpanId?: string;
 }
 
@@ -144,7 +146,7 @@ export function otlpPayload(span: EmitSpan): Record<string, unknown> {
         scope: { name: TELEMETRY_SCHEMA },
         spans: [{
           traceId: traceIdFor(span.runId),
-          spanId: newSpanId(),
+          spanId: span.spanId ?? newSpanId(),
           ...(span.parentSpanId ? { parentSpanId: span.parentSpanId } : {}),
           name: span.name,
           startTimeUnixNano: ns(span.startedAt),
@@ -165,8 +167,16 @@ export interface EmitResult {
   reason?: string;
 }
 
+/** One request for several spans: the first payload, with the spans of the others added to it. */
+function otlpBatch(spans: EmitSpan[]): Record<string, unknown> {
+  type P = { resourceSpans: { scopeSpans: { spans: unknown[] }[] }[] };
+  const [first, ...rest] = spans.map((s) => otlpPayload(s) as P);
+  first.resourceSpans[0].scopeSpans[0].spans.push(...rest.map((p) => p.resourceSpans[0].scopeSpans[0].spans[0]));
+  return first;
+}
+
 /**
- * Send one span to the Vidimus OTLP receiver.
+ * Send one span, or all the spans of a run, to the Vidimus OTLP receiver.
  *
  * NEVER THROWS. Telemetry that can fail a request has turned observability
  * into an availability risk: a conformance run must not fail because a trace
@@ -174,7 +184,7 @@ export interface EmitResult {
  * than retries -- a retry loop here would amplify an outage.
  */
 export async function emitSpan(
-  span: EmitSpan,
+  span: EmitSpan | EmitSpan[],
   opts: { endpoint?: string; token?: string; timeoutMs?: number } = {},
 ): Promise<EmitResult> {
   const endpoint = opts.endpoint ?? process.env.VIDIMUS_OTLP_ENDPOINT;
@@ -186,6 +196,8 @@ export async function emitSpan(
     // one produces a 401 per span; saying so once is more useful.
     return { sent: false, reason: "VIDIMUS_OTLP_TOKEN is unset" };
   }
+  const spans = Array.isArray(span) ? span : [span];
+  if (!spans.length) return { sent: false, reason: "no span" };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 2000);
@@ -196,7 +208,7 @@ export async function emitSpan(
         "content-type": "application/json",
         authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(otlpPayload(span)),
+      body: JSON.stringify(otlpBatch(spans)),
       signal: controller.signal,
     });
     return { sent: res.ok, status: res.status,
@@ -208,22 +220,51 @@ export async function emitSpan(
   }
 }
 
+interface Batch { rootId: string; spans: EmitSpan[] }
+const current = new AsyncLocalStorage<Batch>();
+
+/**
+ * Collect every span made inside `fn` and send them in ONE request at the end, whether it succeeds or throws.
+ *
+ * The receiver stores one trace per request: spans of the same trace sent separately replace each other, and only the last
+ * one was left. The price is that a process killed in the middle of a run sends nothing.
+ */
+export async function tracedRun<T>(...a: Parameters<typeof traced<T>>): Promise<T> {
+  const batch: Batch = { rootId: newSpanId(), spans: [] };
+  try { return await current.run(batch, () => traced(...a)); }
+  finally { warnOnce(await emitSpan(batch.spans.map((s, i) => (i === batch.spans.length - 1 ? { ...s, spanId: batch.rootId } : { ...s, parentSpanId: batch.rootId })))); }
+}
+
+function record(span: EmitSpan): void {
+  const b = current.getStore();
+  if (b) b.spans.push(span); else void emitSpan(span).then(warnOnce);
+}
+
 /** Time an operation and emit a span for it. Returns the operation's result
  *  unchanged, including by rethrowing: instrumentation must not alter control
  *  flow. */
 export async function traced<T>(
   meta: { runId: string; orgId: string; name: string; attributes?: SpanAttributes },
   fn: () => Promise<T>,
+  /** Attributes known only once the result is. */
+  after?: (out: T) => SpanAttributes,
 ): Promise<T> {
   const startedAt = Date.now();
   try {
     const out = await fn();
-    void emitSpan({ ...meta, startedAt, endedAt: Date.now() });
+    record({ ...meta, attributes: { ...meta.attributes, ...after?.(out) }, startedAt, endedAt: Date.now() });
     return out;
   } catch (e) {
-    void emitSpan({
-      ...meta, startedAt, endedAt: Date.now(), error: (e as Error).message,
-    });
+    // The class of the error, never its message: a JSON error quotes the reply it could not parse, which is document content.
+    record({ ...meta, startedAt, endedAt: Date.now(), error: (e as Error)?.name ?? "Error" });
     throw e;
   }
+}
+
+let warned = false;
+/** A configured receiver that refuses or cannot be reached is reported once per process, not once per span. */
+function warnOnce(r: EmitResult): void {
+  if (r.sent || warned || !process.env.VIDIMUS_OTLP_ENDPOINT) return;
+  warned = true;
+  console.warn(`[telemetry] spans are not being stored: ${r.reason}`);
 }

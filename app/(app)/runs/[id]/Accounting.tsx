@@ -31,6 +31,7 @@ export interface AccountingView {
     checks: ReconciliationCheckView[];
     note: string;
   };
+  extraction?: { charsRead: number; charsTotal: number; truncated: boolean };
   scope: string[];
   integrity?: IntegrityView;
 }
@@ -72,7 +73,7 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
     );
   }
 
-  const { expected, completion, reconciliation, scope, integrity } = accounting;
+  const { expected, completion, reconciliation, scope, integrity, extraction } = accounting;
 
   return (
     <section className="card card-b max-w-6xl mx-auto space-y-3">
@@ -146,6 +147,15 @@ export default function Accounting({ accounting }: { accounting?: AccountingView
         <State tone="unknown">
           Both manifests exist but reconciliation has not run. It can be run
           again without repeating the assessment.
+        </State>
+      )}
+
+      {/* Shown even when everything else is green: the manifests only know the requirements that were extracted. */}
+      {extraction?.truncated && (
+        <State tone="warn">
+          <strong className="font-medium">Only {Math.floor((100 * extraction.charsRead) / extraction.charsTotal)} % of the document was read</strong>{" "}
+          ({extraction.charsRead.toLocaleString("en")} of {extraction.charsTotal.toLocaleString("en")} characters). Requirements in the rest were
+          neither extracted nor assessed.
         </State>
       )}
 

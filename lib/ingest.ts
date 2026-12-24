@@ -1,8 +1,8 @@
 // Write a parsed specification to Neo4j (clause graph) and Qdrant (fallback vectors). Used by scripts/ingest.ts; the embedder is
 // injected so the integration tests run it against real databases without a paid call.
 import { createHash } from "node:crypto";
-import { parseSpec } from "./parser-3gpp";
-import { driver } from "./clients/neo4j";
+import { parseSpec, PARSER_VERSION } from "./parser-3gpp";
+import { driver, standardInfo } from "./clients/neo4j";
 import { qdrant, ensureCollection, CLAUSE_COLLECTION, VECTOR_DIM } from "./clients/qdrant";
 
 // Qdrant point IDs must be an unsigned integer or a UUID: derive a stable UUID so re-ingesting a clause overwrites its point.
@@ -19,7 +19,7 @@ export interface IngestInput {
   /** Replace text that another organisation's verdicts rest on. Off by default: the clause graph is shared (docs/EVIDENCE_NAVIGATOR.md). */
   replaceShared?: boolean;
 }
-export interface IngestResult { clauses: number; stale: string[]; pruned: boolean }
+export interface IngestResult { clauses: number; stale: string[]; pruned: boolean; /** see ClauseTree.duplicates */ duplicates: string[] }
 
 /** Clause nodes are shared by standard. Stop, before any write or paid embedding, if this would alter what another organisation reads. */
 async function refuseSharedChange(i: IngestInput, nodes: { clause: string; title: string; text: string }[]): Promise<void> {
@@ -27,6 +27,10 @@ async function refuseSharedChange(i: IngestInput, nodes: { clause: string; title
   const others = await qdrant().count(CLAUSE_COLLECTION, { exact: true, filter: {
     must: [{ key: "standardId", match: { value: i.standardId } }], must_not: [{ key: "orgId", match: { value: i.orgId } }] } });
   if (!others.count) return;
+  const was = await standardInfo(i.standardId);
+  if (was && (was.version !== i.version || was.release !== i.release || was.spec !== i.spec))
+    throw new Error(`another organisation uses ${i.standardId} as ${was.spec} ${was.version} (${was.release}): nothing was written. ` +
+      `Use a different standardId for ${i.version}, or pass --replace-shared if every organisation should get this one.`);
   const session = driver().session();
   try {
     const r = await session.run("MATCH (c:Clause {standardId:$sid}) RETURN c.clause AS clause, c.title AS title, c.text AS text", { sid: i.standardId });
@@ -71,6 +75,9 @@ export async function ingestSpec(i: IngestInput): Promise<IngestResult> {
         await tx.run(
           `UNWIND $list AS e MATCH (a:Clause {standardId:$sid, clause:e.from}), (b:Clause {standardId:$sid, clause:e.to}) MERGE (a)-[:${type}]->(b)`,
           { sid, list });
+      // Verdicts cite a version: it has to be the one that was read, not the one typed in a form.
+      await tx.run("MERGE (s:Standard {standardId:$sid}) SET s.spec = $spec, s.version = $version, s.release = $release, s.parser = $parser, s.textSha256 = $sha",
+        { sid, spec: i.spec, version: i.version, release: i.release, parser: PARSER_VERSION, sha: createHash("sha256").update(i.text, "utf8").digest("hex") });
       const r = await tx.run("MATCH (c:Clause {standardId:$sid}) WHERE NOT c.clause IN $ids RETURN c.clause AS clause", { sid, ids });
       const old = r.records.map((x) => String(x.get("clause")));
       if (i.prune && old.length) await tx.run("MATCH (c:Clause {standardId:$sid}) WHERE c.clause IN $old DETACH DELETE c", { sid, old });
@@ -86,5 +93,5 @@ export async function ingestSpec(i: IngestInput): Promise<IngestResult> {
   if (i.prune && stale.length)
     await qdrant().delete(CLAUSE_COLLECTION, { wait: true, filter: { must: [
       { key: "standardId", match: { value: sid } }, { key: "clause", match: { any: stale } }] } });
-  return { clauses: ids.length, stale, pruned: !!i.prune && stale.length > 0 };
+  return { clauses: ids.length, stale, pruned: !!i.prune && stale.length > 0, duplicates: tree.duplicates };
 }

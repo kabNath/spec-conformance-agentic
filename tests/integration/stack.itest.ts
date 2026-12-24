@@ -6,11 +6,14 @@ import { createHash } from "node:crypto";
 import { CLAUSES, IMPL_DOC, STANDARD_META, synth } from "../helpers/world";
 import { extractJSON } from "../../lib/json";
 
+const model = vi.hoisted(() => ({ failOn: "" }));
 vi.mock("../../lib/clients/openrouter", async (orig) => {
   const real = await orig<typeof import("../../lib/clients/openrouter")>();
   return { ...real,
     llmText: async (system: string, user: string, o: { role?: string } = {}) => synth(o.role ?? "assessor", system, user),
-    llmJSON: async (system: string, user: string, o: { role?: string } = {}) => JSON.parse(extractJSON(synth(o.role ?? "assessor", system, user))) };
+    llmJSON: async (system: string, user: string, o: { role?: string } = {}) => {
+      if (model.failOn && system.startsWith("Assess") && user.includes(model.failOn)) throw new Error("provider unavailable");
+      return JSON.parse(extractJSON(synth(o.role ?? "assessor", system, user))); } };
 });
 const embedLocal = (t: string) => {
   const v = new Array<number>(1536).fill(0);
@@ -61,7 +64,9 @@ afterAll(async () => {
 
 describe("ingestion", () => {
   it("writes the clause graph and one vector per clause", async () => {
-    expect(await ingest(input(spec()))).toEqual({ clauses: 5, stale: [], pruned: false });
+    expect(await ingest(input(spec()))).toEqual({ clauses: 5, stale: [], pruned: false, duplicates: [] });
+    expect(await neo.standardInfo(STD)).toEqual(STANDARD_META);
+    expect(await neo.standardInfo(STD + "zz")).toBeNull();
     const c = (await neo.clauseContext(STD, "5.3.3"))!;
     expect(c.ancestors.map((x) => x.clause)).toEqual(["5", "5.3"]);
     expect(c.xrefsOut.map((x) => x.clause)).toEqual(["5.3.5"]);
@@ -75,10 +80,10 @@ describe("ingestion", () => {
   });
   it("re-ingesting removes references the new text no longer has, reports stale clauses, prunes only on request", async () => {
     const shorter = spec({ "5.3.3": CLAUSES["5.3.3"].text, drop54: "1" });
-    expect(await ingest(input(shorter))).toEqual({ clauses: 4, stale: ["5.4"], pruned: false });
+    expect(await ingest(input(shorter))).toEqual({ clauses: 4, stale: ["5.4"], pruned: false, duplicates: [] });
     expect((await neo.clauseContext(STD, "5.3.3"))!.xrefsOut).toEqual([]);
     expect(await neo.getClause(STD, "5.4")).not.toBeNull();
-    expect(await ingest(input(shorter, true))).toEqual({ clauses: 4, stale: ["5.4"], pruned: true });
+    expect(await ingest(input(shorter, true))).toEqual({ clauses: 4, stale: ["5.4"], pruned: true, duplicates: [] });
     expect(await neo.getClause(STD, "5.4")).toBeNull();
     const { searchClauses } = await import("../../lib/clients/qdrant");
     expect(await searchClauses(ORG, STD, embedLocal("release session"), 10)).not.toContain("5.4");
@@ -113,6 +118,22 @@ describe("a conformance run", () => {
     const row = await rowLike("starts timer T901");
     const ops = makeOps(createRealDeps(), { orgId: ORG, apiKeyId: "k" } as never);
     expect((await ops.verifyVerdict({ verdict_id: row.id })).out).toMatchObject({ integrity_valid: true, signer_trusted: true });
+  });
+  it("that breaks half-way keeps its verdicts and signs a manifest that says failed", async () => {
+    const id = (await prisma.conformanceRun.create({ data: { orgId: ORG, name: "broken", status: "running" } })).id;
+    const { runConformance } = await import("../../lib/graph/pipeline");
+    model.failOn = "ignores the parameter order";
+    try {
+      await expect(runConformance({ runId: id, orgId: ORG, standardId: STD, standardMeta: STANDARD_META, implDocText: IMPL_DOC, implDocName: "impl.txt" }))
+        .rejects.toThrow("The run stopped after 2 of 4 requirements");
+    } finally { model.failOn = ""; }
+    const run = await prisma.conformanceRun.findUniqueOrThrow({ where: { id }, include: { requirements: true } });
+    expect(run.status).toBe("failed");
+    expect(run.requirements).toHaveLength(2);
+    const rec = (run.summary as { accounting: { reconciliation: { complete: boolean; evidence_complete: boolean; execution: { status: string }; checks: { name: string; passed: boolean; ids: string[] }[] } } }).accounting.reconciliation;
+    expect(rec).toMatchObject({ complete: false, evidence_complete: false, execution: { status: "failed" } });
+    expect(rec.checks.find((c) => c.name === "no_omissions")).toMatchObject({ passed: false, ids: [expect.any(String), expect.any(String)] });
+    expect(rec.checks.filter((c) => ["signatures", "signer_trust", "chronology"].includes(c.name)).every((c) => c.passed)).toBe(true);
   });
   it("exports the matrix", async () => {
     const { GET } = await import("../../app/api/runs/[id]/export/route");
@@ -176,6 +197,7 @@ describe("another organisation", () => {
     expect((await neo.getClause(STD, "5.3.3"))!.text).toBe(before);
     expect(await (await import("../../lib/clients/qdrant")).hasStandard(OTHER, STD)).toBe(false);
 
+    await expect(ingest({ ...theirs, version: "2.0.0" })).rejects.toThrow(/uses .* 1\.0\.0/); // same text, but it would relabel theirs
     expect((await ingest(theirs)).clauses).toBe(5); // the same text is not a conflict
     await expect(ingest(input(spec({ "5.3.3": "The terminal may do nothing." })))).rejects.toThrow(/another organisation/); // nor may the first one
     await ingest({ ...changed, replaceShared: true });

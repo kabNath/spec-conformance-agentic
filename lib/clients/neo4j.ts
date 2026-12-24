@@ -26,6 +26,17 @@ export async function neighbours(standardId: string, clause: string): Promise<st
   } finally { await session.close(); }
 }
 
+export interface StandardInfo { spec: string; version: string; release: string }
+
+/** Which document the clauses of a standard come from, as recorded at ingestion. Null if it was ingested before this was recorded. */
+export async function standardInfo(standardId: string): Promise<StandardInfo | null> {
+  const session = driver().session();
+  try {
+    const r = await session.run("MATCH (s:Standard {standardId:$standardId}) RETURN s {.spec, .version, .release} AS s LIMIT 1", { standardId });
+    return (r.records[0]?.get("s") as StandardInfo | undefined) ?? null;
+  } finally { await session.close(); }
+}
+
 export interface ClauseRef { clause: string; title: string; normative: string | null }
 export interface ClauseContext { node: ClauseNode; ancestors: ClauseRef[]; children: ClauseRef[]; xrefsOut: ClauseRef[]; xrefsIn: ClauseRef[] }
 

@@ -187,9 +187,13 @@ export interface CompletionInput {
   calibrationVersion: string;
   modelIds?: Record<string, string>;
   guardConfig?: Record<string, string>;
+  /** The run stopped on an error; `rows` holds what was assessed before it. */
+  failed?: boolean;
 }
 
 export interface RunAccounting {
+  /** How much of the document was read. Completeness is about the extracted items, never about the unread part. */
+  extraction?: import("./nodes/extract").ExtractionCoverage;
   expected?: CommitOutcome;
   completion?: { committed: boolean; unavailable?: string };
   reconciliation?: ReconciliationReport;
@@ -313,7 +317,7 @@ export async function completeAndReconcile(
       guardConfig: i.guardConfig,
       startedAt: expected.assessmentStartedAt ?? i.startedAt,
       completedAt: i.completedAt,
-      status: answered.length === expected.itemIds.length ? "complete" : "partial",
+      status: i.failed ? "failed" : answered.length === expected.itemIds.length ? "complete" : "partial",
     });
     completion = { committed: true };
   } catch (e) {
