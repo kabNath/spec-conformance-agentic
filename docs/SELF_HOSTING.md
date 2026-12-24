@@ -19,6 +19,10 @@ What runs: the app (the only published port, 3000), the signing sidecar, Postgre
 
 **Run manifests** (what their report establishes, and the clock setting: `vidimus-svc/KEYS.md`) are kept in the `vidimusmanifests` volume. Losing it loses the commitments made before each run. Elsewhere, set `VIDIMUS_MANIFEST_REQUIRE_MOUNT=1` so that the sidecar refuses to start without a volume there. AWS App Runner (`infra/terraform`) has no persistent volume, so it cannot keep them: do not use it for a pilot as it stands.
 
+**Limits to know.** A run is executed inside the upload request: if the process is killed, the run stays "running" and keeps nothing. A failure of a provider, by contrast, keeps the verdicts already made and signs a manifest that says `failed`. `MAX_UPLOAD_MB` and `EXTRACT_MAX_WINDOWS` are explained in `.env.example`.
+
+**Spans.** With `VIDIMUS_OTLP_ENDPOINT` and `VIDIMUS_OTLP_TOKEN` set, each run sends one request with its steps (names, durations, counts, error class; no document content). Point it at vidimus' `secure_otlp_receiver`, not at a receiver without authentication.
+
 ## Signing key
 
 Default: the sidecar generates an Ed25519 key on first start and keeps it in the `vidimuskeys` volume. Attestations then verify (integrity) but `signer_trusted` is false, because that key is not in `vidimus-svc/trusted-keys.json`. For the same reason the run page reports a failed `signer_trust` check, beside valid `signatures`, until the key is listed there.

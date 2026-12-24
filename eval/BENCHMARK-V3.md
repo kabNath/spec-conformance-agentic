@@ -148,6 +148,15 @@ correct. `scripts/build-corpus-baseline.ts` refuses to overwrite a baseline in p
 
 ---
 
+### 1.5 Changes to the system before any v3 paid call (24 Dec 2026)
+
+Recorded here because they change what v3 will measure. No v3 paid call has been made.
+
+- **Parser v2** (`3gpp-parser-v2`): clauses with a letter (`5.3.13.1a`) and annexes are now clauses; references to other documents are no longer edges. The clause graph differs from the one behind v1 and v2, so **every specification must be ingested again**, and the v2 numbers are not a baseline for the new graph: a v3 comparison must re-run the v2 configuration on it.
+- **Citation guard**: a quote must start and end at word boundaries, and one that starts right after the "not" it depends on is refused (`citation_cuts_negation`). The stored public results do not hold the quotes, so the effect on abstention could not be replayed and **is not known**.
+- **Extraction** still reads 12,000 characters by default, with the same prompt; the run now says when it did not read the whole document.
+- §1.1 to §1.4 are unaffected: they depend on the gold labels and on synthetic clauses.
+
 ## 2. What v3 still needs, and why it needs paid calls
 
 Everything in §1 measures code. None of it measures the three things a user of the product cares about:

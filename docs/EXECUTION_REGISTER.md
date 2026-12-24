@@ -9,59 +9,66 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 "integration" means real services or the real image, never a real model. **CI**: a GitHub Actions run passed on a pushed commit.
 **Merged**: on `main`. "Reported" means that a release document or a commit says so and it was not re-run for this register.
 
-## 1. Repository state (24 Dec 2026)
+## 1. Repository state (24 Dec 2026, 14:20 UTC)
 
 | repo | branch | state |
 |---|---|---|
-| `kabNath/vidimus` | `main` `7e5aaa3` | PR #3 (rename to `vidimus-audit`), #4 (0.1.0a4) and #5 (tag/version guard) merged. No tag, nothing on PyPI from this work |
-| `kabNath/vidimus` | `feat/run-manifest` `f75710f` | pushed, **PR #6 open**, CI 11/11 (§5), 41 commits ahead of `main`, not independently reviewed. **Three more commits exist locally only** (D8): they wait for the owner's reading and DCO sign-off |
-| `kabNath/vidimus` | `docs/run-manifest-release` | local only: changelog entry, description and transition notes of PR #6, on top of the governance branch |
-| `kabNath/vidimus` | `chore/solo-maintainer-governance` `8518dd8` | pushed, no pull request yet, **no CI run yet**; documents, Makefile, DCO check (§4, D6) |
+| `kabNath/vidimus` | `main` `3f8018f` | PR #3, #4, #5 and the governance PR #7 merged. No tag, nothing on PyPI from this work. **CI not green** (§5): the ARM64 macOS job never got a runner |
+| `kabNath/vidimus` | `feat/run-manifest` `7463529` | **PR #6 open**, corrections signed off and pushed by the owner, CI and DCO green, not independently reviewed. **Frozen**: 24 h of waiting (D7) |
 | `kabNath/spec-conformance-agentic` | `main` `e828cb4` | without any of the work below |
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `9bffbec` | **PR #5 open**; moves the pin (§4, D1) |
 | `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | pushed, no pull request yet; carries this register |
 
 Production pin on this branch: `f031962` (0.1.0a3), **unchanged**.
 
-## 2. Spec Conformance workstreams
+## 2. Workstreams A1–A8
 
-None of these is merged. CI: see §5.
+Software. "Local" means implemented; no row is on `main` of spec-conformance, and no vidimus row is on `main` until PR #6 is merged.
 
-| item | local | unit | integration | evidence, limits |
+| item | local | unit | integration | CI | open, limits |
+|---|---|---|---|---|---|
+| **A1** Consolidation of the branches of both repositories | yes | – | merge rehearsed; this branch tested against the published vidimus commit `7463529` | vidimus PR #6 green; this branch red until the pin moves | D1, D2, D7 |
+| **A2** Red-team set | yes | yes, deterministic layers | no | – | live group G2 needs paid calls |
+| **A3** Run manifests and reconciliation | yes | yes | yes: also a run that breaks half-way, recorded as `failed` with its verdicts kept | vidimus side green | AWS App Runner has no persistent volume; Fly never deployed (D4) |
+| **A4** Evidence navigator | yes | yes | yes; 13 checks in a headless browser (script not in the repository) | build job only | synthetic clauses only |
+| **A5** Provenance, authenticated receiver, observability | yes | yes | spans of a run stored by the real receiver, in memory and in DuckDB | vidimus side green | **Correction:** this register said that telemetry was done. The module existed but the pipeline never called it, and the receiver kept only the last span. Both fixed on 24 Dec |
+| **A6** Metrics and signing service | yes | yes | yes, 401/200 checked on the live stack | vidimus side green | – |
+| **A7** Evaluation v3 | pre-registered; free part and paired statistics of the stored results | yes | – | – | paid part blocked. 40 items: no v1/v2 difference established, none excluded (`EVAL.md`) |
+| **A8** Optimise and federate modules | yes | yes | no | vidimus side green | – |
+
+Software of this repository by area, all on this branch:
+
+| area | what exists | unit | integration | limits |
 |---|---|---|---|---|
-| Caller authentication of the sidecar | yes | yes | yes | `c7dd37e`; token now passed by Compose, Fly and Terraform; live 401/200 check in `scripts/test-network-isolation.sh` |
-| A3 run manifests, reconciliation | yes | yes | yes | `03cd8b9`, `0a8fcae`; full run in `tests/integration`. Now needs the vidimus corrections of D8: evidence, execution, signature and trust reported separately; assessment dated from the commitment; abstentions counted by item |
-| Manifest persistence, Compose | yes | yes | stack starts with the volume; restart not exercised | volume `vidimusmanifests` |
-| **Manifest persistence, Fly** | yes | yes | yes, **without Fly** | `scripts/test-fly-manifests.sh`, `ops/fly/test_config.py`; never deployed (`docs/FLY_PILOT.md`) |
-| Manifest persistence, AWS App Runner | **no** | – | – | the platform has no persistent volume |
-| **A4 evidence navigator** | yes | yes | yes, and in a headless browser (13 checks, script not in the repository) | `docs/EVIDENCE_NAVIGATOR.md`; synthetic clauses only |
-| RAG: search record, ingestion, isolation between organisations | yes | yes | yes | stand-in model and embedder: says nothing about retrieval quality |
-| Prisma migrations match the schema | yes | – | yes | `scripts/test-integration.sh` |
-| Telemetry (OTLP to vidimus) | yes | yes | reported | `b8efaa7` |
-| Corpus integrity baseline | yes | yes | no | `1501050`; never run on a real corpus |
-| A2 red-team set | yes | yes (deterministic layers) | no | `10c4ded`, `be70cc2`; the live group G2 needs paid calls |
-| A7 evaluation v3 | pre-registered | free part | no | `eval/BENCHMARK-V3.md`; paid part blocked (B4, B5) |
-| Terraform | yes | `terraform validate` | no | was not parseable before; never applied |
+| Document reading | size, type, encoding, empty and scanned files checked before any upload or paid call; the unread part of a long document is announced | yes | – | no character recognition; by default 12,000 characters are read |
+| Clause parser v2 | letters, annexes, lists of references, other documents' clauses, duplicates | yes, invented text | yes | never compared with a real specification: none is licensed here |
+| Graph and vector retrieval | search record, isolation between organisations, version of the ingested text enforced | yes | yes | stand-in model and embedder: says nothing about retrieval quality |
+| Citations and grounding | verbatim, whole words, cut negation refused, gap guard | yes | yes | effect of the two new rules on abstention not measured |
+| Long and failing runs | up to 500 requirements (12 or more used to fail); a failure keeps what was assessed | yes | yes | a killed process keeps nothing: needs a queue |
+| Application security | sidecar authentication, private and unique document names, response headers, no internal error text, npm advisories 28 → 13 (D9) | yes | network isolation live | no script policy (CSP), no external penetration test |
+| Persistence | Compose and Fly volumes, backup and restore, migrations match the schema | yes | yes, **Fly without Fly** | restart of the Compose stack not exercised |
+| Corpus | rights manifest, admission check, ingestion gate (`docs/CORPUS.md`), integrity baseline | yes | no | **no authorised document yet** (B1) |
+| Terraform | syntax repaired | `terraform validate`, not re-run on 24 Dec (tool absent) | no | never applied |
 
-## 3. Vidimus workstreams (branch `feat/run-manifest`, not merged)
+## 3. Workstreams B1–B10
 
-Library suite, ruff, mypy strict and the Node verifier were re-run on `27cc6b4` on 24 Dec: 393 tests passed, no finding.
-The research suite (`research/tests`) was **not** re-run: it trains small models. Reported: 269 passed, 5 skipped (CUDA).
+Research, in vidimus `research/` and `src/vidimus/neurosym`. **Nothing was trained or re-run for this register**; "reported" results come from commits and receipts.
+`research/tests` trains small models and was not re-run (reported: 269 passed, 5 skipped for lack of CUDA). `scripts/validate_4090.sh` has not run on the current commits.
 
-| item | evidence | open |
+| item | evidence | status |
 |---|---|---|
-| A3 dual manifests | `df6afe4`; corrections of D8 (local) | sign-off, push, CI |
-| A5 provenance, secure receiver | `329dd4b` | – |
-| A6 metrics and service modules | `cac462f` | – |
-| A8 optimize / federate | `3219a06` | – |
-| B2 scaling ladder | `7e17680` | unsatisfied: one model, one context length; no scaling claim |
-| B3–B5 adaptation | `11c6310`, `03877fd` | B5 blocked by its gate: B4 variants at 36.5–46.0 %, below the 79.5 % baseline [0.7284, 0.8407], 15 pairs not separated (reported) |
-| B6 symbolic verification | `5832044`, `01687b7` | – |
-| B7 probing and patching | `6b8a667`, `5c6e75a` | – |
-| B8 inference lab, B9 attested runner | `08467fd`, `eb8df9c` | – |
-| GPU re-verification | `scripts/validate_4090.sh` | not run on the current commits |
+| **B1** Data and tokenizer | `research/data/corpus.py`, `bpe.py`, conformance to a reference tokenizer | code done; **licensed industrial corpus missing**. Restricted documents gate B3 and B10 |
+| **B2** Scaling ladder, pretraining configurations | `7e17680` | not satisfied: one model, one context length; no scaling claim |
+| **B3** Continued pretraining | `11c6310` | reported; the data come from the base model's own distribution, so a null result would say little |
+| **B4** Adaptation variants | `03877fd` | **negative** (reported): 36.5–46.0 % against a 79.5 % baseline [72.8, 84.1], 200 items; the 15 pairs of variants are not separated, which does not make them equivalent |
+| **B5** DPO / RLVR | gate in `research/adapt/phases.py` | **blocked by the gate of B4**, as designed |
+| **B6** Symbolic verification | `5832044`, `01687b7` | code done, checked against brute force; synthetic rules |
+| **B7** Interpretability | `6b8a667`, `5c6e75a` | code and controls done; no finding claimed |
+| **B8** Inference and quantisation | `08467fd` | code done; benchmark not re-run on the current commits |
+| **B9** Attested artefacts and runner | `de1fcfb`, `eb8df9c` | code done |
+| **B10** | **no definition in either repository.** The only mention (`research/data/corpus.py`) says that the licence of the data gates it, with datasets and weights derived from restricted documents | owner: say what B10 is; nothing started |
 
-(These B numbers are workstreams. The B numbers of `PROJECT1-RELEASE-PLAN.md` §3 are blockers, a different list.)
+(The B numbers of `PROJECT1-RELEASE-PLAN.md` §3 are blockers, a different list. §4 cites that list.)
 
 ## 4. Decisions and blockers
 
@@ -72,9 +79,11 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 | D3 | **Resolved.** The ARM64 job of vidimus PR #6 never got a `macos-15` runner. It now runs on `macos-26` (`f75710f`); the three macOS jobs ran and passed | – |
 | D4 | First Fly deployment, and there the check that a manifest survives a stop | owner |
 | D5 | One copy of each clause per organisation: needs every specification ingested again (paid embeddings). Until then a conflicting ingestion is refused | owner |
-| D6 | **Vidimus governance**: one maintainer, no independent review claimed, prospective DCO check, merge commits, private vulnerability reporting. Written, tested locally on Linux and pushed. To do by the owner: enable private reporting, open and merge the pull request, apply the GitHub settings (`docs/GITHUB_SETTINGS.md` there) | owner |
-| D7 | Before merging vidimus PR #6: merge the governance pull request (D6), sign off the corrections, merge `main` into the branch, add the documents, push; every check must pass again; paste the description; wait 24 h after the last substantial cryptographic commit and re-read the diff | owner |
-| D8 | **Corrected locally, not pushed, not run in CI.** `reconcile()` accepted a commitment signed after the run, a failed run, wrong counters and unknown signers. Also found: the vidimus trust list refused every real key (wrong fingerprint), and a forged flag counted as a time proof. Fixed in vidimus with regression tests and a second implementation in the independent verifier. Here: this branch follows, and **needs those commits, not only `f75710f`** | owner: read, sign off, push |
+| D6 | **Done.** Vidimus governance merged by the owner (PR #7). The GitHub settings of `docs/GITHUB_SETTINGS.md` there were not verified: they are not visible without the owner's access | owner: confirm |
+| D7 | **Waiting.** Last substantial cryptographic commit of PR #6: `9697309`, 24 Dec 13:20 UTC; CI finished 13:43 UTC. Not before **25 Dec 2026, 13:43 UTC**: re-read the diff, then merge with a merge commit. Any new commit there restarts the delay | owner |
+| D8 | **Corrected, signed off, pushed, green in CI** (`6206b15`, `e2e806d`, `9697309`): `reconcile()` accepted a commitment signed after the run, a failed run, wrong counters and unknown signers. This branch needs those commits | – |
+| D9 | **13 npm advisories left (9 high, 4 moderate, 0 critical)**; each fix is a major version: LangChain 1.x, zod 4, Next 16, exceljs. Reading of this code: LangSmith is not configured; `unzipper` is only used to read a workbook, which only a test does; PostCSS runs at build time on our own CSS; the zod limits here are on strings, not on collections. Reachability was read, not proven | owner: accept, or plan the upgrades after the merge |
+| D10 | Specifications must be ingested again to benefit from parser v2 (paid embeddings) | owner |
 | B4–B7, B10 | paid evaluation, licensed corpus, GPU run, production key: `PROJECT1-RELEASE-PLAN.md` §3 | owner |
 
 ## 5. CI
@@ -84,15 +93,16 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 | spec-conformance `9cda831` | **red** (run 51487269997): `vidimus-svc` and the self-hosted stack failed; node build and backup restore passed |
 | vidimus `27cc6b4` (PR #6) | Linux and other jobs green, macOS cancelled (D3), "Build distribution" skipped (run 51541977946) |
 | vidimus `f75710f` (PR #6) | **green, 11 of 11 jobs ran and passed** (run 51563274501): lint and types; Ubuntu and Windows 3.10, 3.11, 3.12; macOS Intel 3.10, 3.12; macOS 26 ARM64 3.11; Build distribution |
-| vidimus `8518dd8` (governance) | **not run**: CI starts when the pull request is opened. Locally `make check` passed, and so did a rehearsed merge with PR #6 (no conflict, 411 tests) |
+| vidimus `7463529` (PR #6) | **green, 12 of 12** (runs 51594718040 and 51594718047): lint and types; Ubuntu and Windows 3.10, 3.11, 3.12; macOS Intel 3.10, 3.12; macOS 26 ARM64 3.11; Build distribution; DCO |
+| vidimus `main` `3f8018f` | **red** (run 51589092152): the `macos-26` job was never given a hosted runner, so "Build distribution" was skipped. Every job that ran passed. Not validated until those jobs run: re-run them |
 | spec-conformance `d8abbb1` | **red as expected** (run 51560091838). Passed: node build with unit tests, backup restore. Failed: `vidimus-svc` at the preflight step, `selfhost`, `integration`. The same image build with vidimus `main` was reproduced locally and stops at `preflight.py`; the job logs themselves were not readable. All three pass locally with `VIDIMUS_REF=27cc6b4` |
 | spec-conformance `0b7e0ee` | **red as expected** (run 51560770094): the same two jobs passed, the same three failed |
-| vidimus corrections (D8) | **not run in CI.** Locally: 486 tests on Python 3.12, ruff, mypy strict, Node verifier; the page in Chromium |
-| spec-conformance, this commit | **expected red** until vidimus `main` holds the corrections. Locally, with an image built from the local vidimus: type check, lint, build, unit tests, 88 vitest, 48 sidecar tests, manifest API, test stage of the image, restart on a volume, 12 integration tests, all passed (model stand-in) |
+| spec-conformance `03463ac` | **red as expected** (run 51585339636): node build and backup passed; `vidimus-svc`, `selfhost`, `integration` failed for lack of PR #6 in vidimus `main` |
+| spec-conformance, this commit | **expected red** for the same reason. Locally, against vidimus `7463529` fetched from GitHub: type check, lint, build, unit tests, 124 vitest, 48 sidecar tests, test stage of the image, 13 integration tests, live network isolation of the whole stack, Fly persistence without Fly, backup and restore, 13 browser checks; all passed (model stand-in) |
 | later commits | GitHub Actions page of the branch; add a line here when the result changes |
 
 Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `preflight.py`, because CI resolves vidimus to
-`main`. To test the branch before the merge, set the repository variable `VIDIMUS_REF=feat/run-manifest` and re-run, once the corrections of D8 are pushed there.
+`main`. To test the branch before the merge, set the repository variable `VIDIMUS_REF=feat/run-manifest` and re-run: the corrections of D8 are there.
 
 ## 6. Log
 
@@ -101,3 +111,4 @@ Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `
 | 24 Dec 2026 | Register reconstructed. Sidecar image, CI install, deployment token, Terraform syntax repaired; A4 navigator; integration bench; manifests persistent on Fly (configuration and tests only); conflicting shared ingestion refused; Postgres readiness race fixed in Compose and in the backup test. |
 | 24 Dec 2026 | Vidimus: ARM64 runner moved to `macos-26`, PR #6 CI 11/11. Governance audited and rewritten on its own branch; description, risk analysis and changelog entry of PR #6 prepared there (`docs/pull-requests/0006-run-manifest.md`). Nothing merged, tagged or published; pin unchanged. |
 | 24 Dec 2026 | Defects of `reconcile()` corrected before PR #6 is merged, at the owner's request (D8). Sidecar, client, pipeline and run page adapted. The pipeline used to date the assessment from before extraction, and to count abstentions by row. Nothing merged, tagged or published; pin unchanged. |
+| 24 Dec 2026 | Governance merged (PR #7); PR #6 signed off, pushed and green, left untouched. Here: runs of 12 requirements or more no longer fail, failed runs keep their verdicts, parser v2, stricter citation guard, document checks, telemetry really connected, paired statistics of the stored results, corpus admission check. §2 and §3 rewritten as A1–A8 and B1–B10. Nothing merged, tagged, published, deployed or trained; pin unchanged. |

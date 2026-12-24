@@ -22,7 +22,7 @@ L'étage de test Docker, lui, utilise cette version publique épinglée (c'est v
 | Vérificateur navigateur (Node, sans navigateur) | `node verifier/test.mjs` | `all verifier tests passed` (42 lignes `ok`) |
 
 ## Intégration (services réels, Docker)
-`VIDIMUS_REF=<branche ou commit> npm run test:integration` démarre Postgres, Neo4j, Qdrant et le sidecar jetables, applique les migrations, puis lance `tests/integration`. Le modèle est un substitut : aucun appel payant. Résultat attendu : `12 passed`, puis `PASS`.
+`VIDIMUS_REF=<branche ou commit> npm run test:integration` démarre Postgres, Neo4j, Qdrant et le sidecar jetables, applique les migrations, puis lance `tests/integration`. Le modèle est un substitut : aucun appel payant. Résultat attendu : `13 passed`, puis `PASS`.
 
 Persistance des manifestes sur Fly, sans compte ni déploiement : `python ops/fly/test_config.py`, puis `VIDIMUS_REF=<branche ou commit> scripts/test-fly-manifests.sh` (attendu : `PASS`).
 
@@ -32,6 +32,8 @@ Persistance des manifestes sur Fly, sans compte ni déploiement : `python ops/fl
 | Client Prisma (**prérequis** de `npm test` et `npm run build`) | `npx prisma generate` | client généré |
 | Types TypeScript | `npx tsc --noEmit --incremental false` | aucune sortie, code 0 |
 | Tests unitaires TypeScript (citations, fenêtre, garde de gap, ablation, texte de spec, mode démo…) | `npm run test:unit` | aucune ligne `❌` (121 `✅` avec les données locales) |
+| Pipeline, analyseur, documents, corpus, API (vitest) | `npm test` | `124 passed` |
+| Statistiques des résultats existants (sans appel) | `npx tsx scripts/eval-statistics.ts --check eval/statistics.json` | tableaux, code 0 |
 | Sidecar : attestation | `../vidimus-main/.venv/bin/python vidimus-svc/test_attest.py` | `OK  /attest -> 200 …` |
 | Sidecar : calibration | `../vidimus-main/.venv/bin/python vidimus-svc/test_calibration.py` | 13 lignes `ok` |
 | Sidecar : clés, /pubkey, rotation | `../vidimus-main/.venv/bin/python vidimus-svc/test_keys.py` | 10 lignes `ok` |

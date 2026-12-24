@@ -1,7 +1,7 @@
 # Merge and publish — the exact sequence
 
-Every command here is **for you to run**. Already done on 24 Dec 2026: §1 (branches pushed) and §2a–2c (vidimus PR #3, #4 and
-#5 merged). **Start at §2d.** Nothing has been tagged, released or uploaded. Exact commits and open decisions:
+Every command here is **for you to run**. Already done on 24 Dec 2026: §1 (branches pushed) and §2a–2c (vidimus PR #3, #4,
+#5 and the governance PR #7 merged). **Start at §2d, not before 25 Dec 2026, 13:43 UTC** (24 h after the last push of PR #6 was verified). Nothing has been tagged, released or uploaded. Exact commits and open decisions:
 `docs/EXECUTION_REGISTER.md`. Read §0 before the first command.
 
 Environments, as you configured them: `pypi`, `testpypi` and `ghcr` all require `kabNath`, with
@@ -58,7 +58,7 @@ gh pr create --base main --head chore/release-tag-version-guard \
   --body "Adds the missing tag-versus-version comparison to release.yml. See docs/PROJECT1-RELEASE-PLAN.md section 4.4."
 gh pr merge --merge
 
-# 2d. NEXT: the library and research work, already open as PR #6 (CI 11/11 at f75710f). Governance branch first: register, D6 and D7.
+# 2d. NEXT: the library and research work, already open as PR #6 (CI and DCO green at 7463529). Re-read the diff first: register, D7.
 gh pr merge 6 --merge
 ```
 

@@ -23,7 +23,11 @@ Parent clauses, sub-clauses and cross-references in both directions can be opene
 
 `Clause` nodes in Neo4j are keyed by standard, not by organisation. Until this change, an organisation could read clauses ingested by another by naming the same specification (the MCP `clause` hint, or a model that guessed a clause id). `hasStandard()` in `lib/clients/qdrant.ts` now requires vectors owned by the organisation before any walk, hint or navigator read.
 
-Two organisations that ingest the same standard id still share one copy of the text. An ingestion that would change or prune clauses another organisation uses is refused before anything is written or embedded, unless the operator passes `--replace-shared`; the navigator then reports "text changed" on the older rows. The check and the write are not one transaction, so two ingestions of the same standard must not run at the same time. Separate copies per organisation would need every specification to be ingested again (paid embeddings), so that is left as a decision.
+Two organisations that ingest the same standard id still share one copy of the text. An ingestion that would change or prune clauses another organisation uses is refused before anything is written or embedded, unless the operator passes `--replace-shared`; the navigator then reports "text changed" on the older rows. A shared standard cannot be relabelled with another version either. The check and the write are not one transaction, so two ingestions of the same standard must not run at the same time. Separate copies per organisation would need every specification to be ingested again (paid embeddings), so that is left as a decision.
+
+## Version of the text
+
+Ingestion records the specification, version, release, parser and SHA-256 of the text on a `Standard` node. A run that names another version is refused (409) before any upload or paid call. Standards ingested before this change have no such record and are accepted as before: ingest them again to get the check, and the clauses that parser v2 recognises (`5.3.13.1a`, annexes).
 
 ## Limits
 
