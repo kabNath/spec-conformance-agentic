@@ -1,0 +1,4 @@
+# Documents and real manifests stay on the machine that is authorised to hold them.
+*
+!.gitignore
+!corpus.example.json

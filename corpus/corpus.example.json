@@ -1,0 +1,15 @@
+{
+  "version": "corpus-manifest-v1",
+  "documents": [
+    {
+      "file": "../examples/ts38331-extrait.txt",
+      "sha256": "d128813da99819a0fc7e4f1ee66b72cedd4bebdfa80c5ad7a6f77c600f1957d7",
+      "standardId": "lcpdemo", "spec": "LCP demo", "version": "1.0.0", "release": "Rel-0",
+      "rightsHolder": "The authors of this repository (an invented protocol, no 3GPP text)",
+      "basis": "own_document",
+      "evidence": "LICENSE of this repository",
+      "allowedUses": ["local_storage", "external_processing", "evaluation", "redistribution"],
+      "authorisedBy": "repository example, not a real authorisation", "authorisedOn": "2026-12-24", "expiresOn": null
+    }
+  ]
+}
