@@ -14,7 +14,8 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 | repo | branch | state |
 |---|---|---|
 | `kabNath/vidimus` | `main` `7e5aaa3` | PR #3 (rename to `vidimus-audit`), #4 (0.1.0a4) and #5 (tag/version guard) merged. No tag, nothing on PyPI from this work |
-| `kabNath/vidimus` | `feat/run-manifest` `27cc6b4` | pushed, **PR #6 open**, 40 commits ahead of `main` |
+| `kabNath/vidimus` | `feat/run-manifest` `f75710f` | pushed, **PR #6 open**, CI 11/11 (§5), 41 commits ahead of `main`, not independently reviewed |
+| `kabNath/vidimus` | `chore/solo-maintainer-governance` `490dbe7` | pushed, no pull request yet, **no CI run yet**; documents, Makefile, DCO check (§4, D6) |
 | `kabNath/spec-conformance-agentic` | `main` `e828cb4` | without any of the work below |
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `9bffbec` | **PR #5 open**; moves the pin (§4, D1) |
 | `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | pushed, no pull request yet; carries this register |
@@ -65,11 +66,14 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 
 | # | what | who |
 |---|---|---|
-| D1 | **The pin.** This branch needs a vidimus that contains PR #6. PR #5 here moves the pin to `0669555`, which does **not** (no `vidimus.audit.manifest`, `vidimus.metrics`, `vidimus.service`), and makes CI test the pin instead of `main`. So once PR #5 is merged, this branch stays red until the pin moves to a commit that contains PR #6, even after PR #6 is merged. PR #5 also conflicts with this branch in `.github/workflows/ci.yml`. Suggested: merge vidimus #6, then point PR #5's pin at that merge commit. | owner |
-| D2 | Merge vidimus PR #6, then the two pull requests here | owner |
-| D3 | Re-run the macOS jobs of vidimus PR #6: cancelled after 15 min without a runner, no step executed | owner |
+| D1 | **The pin.** This branch needs a vidimus that contains PR #6. PR #5 here moves the pin to `0669555`, which does **not** (no `vidimus.audit.manifest`, `vidimus.metrics`, `vidimus.service`), and makes CI test the pin instead of `main`. So once PR #5 is merged, this branch stays red until the pin moves to a commit that contains PR #6, even after PR #6 is merged. PR #5 also conflicts with this branch in `.github/workflows/ci.yml`. Plan: once PR #6 is merged and the CI of `main` has passed on it, and after the owner's authorisation, the pin moves to the **exact SHA of that merge commit**. Until then it stays at `f031962`. | owner |
+| D2 | Merge order: vidimus governance (D6), vidimus PR #6, then PR #5 here with the new pin, then this branch. Merge commits only | owner |
+| D3 | **Resolved.** The ARM64 job of vidimus PR #6 never got a `macos-15` runner. It now runs on `macos-26` (`f75710f`); the three macOS jobs ran and passed | – |
 | D4 | First Fly deployment, and there the check that a manifest survives a stop | owner |
 | D5 | One copy of each clause per organisation: needs every specification ingested again (paid embeddings). Until then a conflicting ingestion is refused | owner |
+| D6 | **Vidimus governance**: one maintainer, no independent review claimed, prospective DCO check, merge commits, private vulnerability reporting. Written, tested locally on Linux and pushed. To do by the owner: enable private reporting, open and merge the pull request, apply the GitHub settings (`docs/GITHUB_SETTINGS.md` there) | owner |
+| D7 | Before merging vidimus PR #6: paste its prepared description, add its changelog entry (new commit, so CI runs again and must be 11/11 again, plus the DCO check), wait 24 h after the last substantial cryptographic commit and re-read the diff | owner |
+| D8 | Found while preparing PR #6: `reconcile()` does not check that the expected manifest was signed before the completion, nor `status`, nor `committed_count`, and checks the signer only when given a trust list. Documented as limits, not fixed | open |
 | B4–B7, B10 | paid evaluation, licensed corpus, GPU run, production key: `PROJECT1-RELEASE-PLAN.md` §3 | owner |
 
 ## 5. CI
@@ -78,7 +82,10 @@ The research suite (`research/tests`) was **not** re-run: it trains small models
 |---|---|
 | spec-conformance `9cda831` | **red** (run 51487269997): `vidimus-svc` and the self-hosted stack failed; node build and backup restore passed |
 | vidimus `27cc6b4` (PR #6) | Linux and other jobs green, macOS cancelled (D3), "Build distribution" skipped (run 51541977946) |
+| vidimus `f75710f` (PR #6) | **green, 11 of 11 jobs ran and passed** (run 51563274501): lint and types; Ubuntu and Windows 3.10, 3.11, 3.12; macOS Intel 3.10, 3.12; macOS 26 ARM64 3.11; Build distribution |
+| vidimus `490dbe7` (governance) | **not run**: CI starts when the pull request is opened. Locally `make check` passed, and so did a rehearsed merge with PR #6 (no conflict, 411 tests) |
 | spec-conformance `d8abbb1` | **red as expected** (run 51560091838). Passed: node build with unit tests, backup restore. Failed: `vidimus-svc` at the preflight step, `selfhost`, `integration`. The same image build with vidimus `main` was reproduced locally and stops at `preflight.py`; the job logs themselves were not readable. All three pass locally with `VIDIMUS_REF=27cc6b4` |
+| spec-conformance `0b7e0ee` | **red as expected** (run 51560770094): the same two jobs passed, the same three failed |
 | later commits | GitHub Actions page of the branch; add a line here when the result changes |
 
 Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `preflight.py`, because CI resolves vidimus to
@@ -89,3 +96,4 @@ Expected while D1 is open: `vidimus-svc`, `selfhost` and `integration` stop at `
 | date | entry |
 |---|---|
 | 24 Dec 2026 | Register reconstructed. Sidecar image, CI install, deployment token, Terraform syntax repaired; A4 navigator; integration bench; manifests persistent on Fly (configuration and tests only); conflicting shared ingestion refused; Postgres readiness race fixed in Compose and in the backup test. |
+| 24 Dec 2026 | Vidimus: ARM64 runner moved to `macos-26`, PR #6 CI 11/11. Governance audited and rewritten on its own branch; description, risk analysis and changelog entry of PR #6 prepared there (`docs/pull-requests/0006-run-manifest.md`). Nothing merged, tagged or published; pin unchanged. |

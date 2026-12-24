@@ -58,7 +58,7 @@ gh pr create --base main --head chore/release-tag-version-guard \
   --body "Adds the missing tag-versus-version comparison to release.yml. See docs/PROJECT1-RELEASE-PLAN.md section 4.4."
 gh pr merge --merge
 
-# 2d. NEXT: the library and research work, already open as PR #6. Re-run its cancelled macOS jobs first.
+# 2d. NEXT: the library and research work, already open as PR #6 (CI 11/11 at f75710f). Governance branch first: register, D6 and D7.
 gh pr merge 6 --merge
 ```
 
