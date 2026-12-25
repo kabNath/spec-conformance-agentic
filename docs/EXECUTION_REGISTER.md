@@ -15,12 +15,12 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 
 | repo | branch | state |
 |---|---|---|
-| `kabNath/vidimus` | `main` `3f8018f` | PR #3, #4, #5 and the governance PR #7 merged. No tag, nothing on PyPI from this work. **CI not green** (§5): the ARM64 macOS job never got a runner |
+| `kabNath/vidimus` | `main` `3f8018f` | PR #3, #4, #5 and the governance PR #7 merged. No tag, nothing on PyPI from this work. **CI green, 11 of 11** (run 51589092152, read 25 Dec; §5) |
 | `kabNath/vidimus` | `feat/run-manifest` `7463529` | **PR #6 open**, corrections signed off and pushed by the owner, CI and DCO green, not independently reviewed. **Frozen**: 24 h of waiting (D7) |
 | `kabNath/spec-conformance-agentic` | `main` `e828cb4` | without any of the work below |
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `9bffbec` | **PR #5 open**; moves the pin (§4, D1) |
 | `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | pushed up to `2f40930`; the A2 commit of 25 Dec is **local only**, not pushed; no pull request yet; carries this register |
-| `kabNath/vidimus` | `feat/release-preparation` `7dbc8eb` | **local only**, from `7463529`: B9 key handling, retrospective attestation, B4 replication, export check, `docs/RELEASE_PREPARATION.md`. Not pushed |
+| `kabNath/vidimus` | `feat/release-preparation` `51c4851` | **local only**, two commits from `7463529`: B9 key handling, retrospective attestation, B4 replication, export check, B10 package tool and corrected card, `docs/RELEASE_PREPARATION.md`, `docs/B9_SIGNING_KEY_DECISION.md`. Not pushed |
 
 Production pin on this branch: `f031962` (0.1.0a3), **unchanged**.
 
@@ -69,7 +69,7 @@ from the receipts of the runs of 21–23 Dec (one RTX 4090, one seed), which are
 | **B7** Interpretability | run on the GPU. Probing **inconclusive** (277 training examples for 768 dimensions, 4 of 395 in the minority class); patching shows **no localisation** (4 prompt pairs, every layer recovers); ablation effects −0.20 to +3.24 nats | more, balanced examples or a reduced dimension; harder prompt pairs |
 | **B8** Inference and quantisation | run on the GPU: prefill 148,163 tokens/s at best, decoding 2.66 ms per token without a cache; nf4 3.88 times smaller, loss +0.034, prefill at 0.28 of the speed; bf16 twice smaller, +0.0006 | 4,080 tokens and no interval; effect on task accuracy not measured; cached decoding |
 | **B9** Experiment tracking and attestation | six historical records intact (hash and signature; two signing formats, both recognised). Retrospective statement prepared **unsigned**, over 39 files of B2–B8 and the export. Key handling fixed on `feat/release-preparation` | **identity and time not established for any record**; the statement is unsigned until the owner names a key (§4, D11) |
-| **B10** Preparation of the distribution on Hugging Face | started: §3.1 | **incomplete; publication blocked** |
+| **B10** Preparation of the distribution on Hugging Face | **package assembled locally** for the pretrained model (25 Dec), §3.1 | **not satisfied**: licence and checkpoints undecided (D12); publication blocked |
 
 **Gaps found in B9 on 24 Dec, and a third on 25 Dec.** (1) The signed record of the adaptation run covers an earlier `b4.json` with **four** variants, and an earlier `b5.json`; the final six-variant
 file is not the one it signs. Only the signed baseline recomputation of 23 Dec names the final file by hash. The original register calls the six variants "attested": that is not
@@ -87,20 +87,20 @@ Same subject and same two blockers. The difference: the original names the publi
 
 | part | state | missing |
 |---|---|---|
-| Model cards | generated for the pretrained model (22 Dec), limits first; corrections and figures listed in vidimus `docs/RELEASE_PREPARATION.md` §4 | the token count is the budget, badly formatted (`487965484.0000`; 487,882,752 were seen); the commit to check out is a placeholder (`a5a9ec4` in the signed record). No card for the adapted models |
+| Model cards | generated for the pretrained model (22 Dec), limits first; **corrected 25 Dec** in `cards.py` (tokens seen, real commit, `model-index`, licence provenance, no absolute path) and generated into the local package | no card for the adapted models, deliberately: their gates failed. (Was:) the token count is the budget, badly formatted (`487965484.0000`; 487,882,752 were seen); the commit to check out is a placeholder (`a5a9ec4` in the signed record). No card for the adapted models |
 | Licences | **checked 24–25 Dec.** The parquet files are byte-identical to `Salesforce/wikitext` at `b08601e`. The authors' 2016 page says CC BY-SA without a version. Wikimedia's terms of 2016 say CC BY-SA 3.0 and GFDL. CC BY-SA 3.0 adaptations may use a later version. **Proposal:** weights and tokenizer under CC BY-SA 4.0 with attribution (28,882 article titles in the training split) and a change notice; code under Apache-2.0; no GFDL | **owner's decision**, in writing. Not legal advice |
-| Metadata | language, library, dataset, task | machine-readable evaluation results, tokenizer and generation settings |
+| Metadata | language, library, dataset, task; **25 Dec:** `model-index`, `eval_results.json`, tokenizer and generation configuration. The tokenizer configuration declares the model's inputs: without it the fast tokenizer returns `token_type_ids`, which moved this model's logits by up to 9 | – |
 | Evaluation results | pretrained model: perplexity 31.85 on 291,643 test tokens; 6.3 % of the sampled test 13-grams occur in the training text | one run, so no interval between runs. The negative results of B3, B4 and B7 must be distributed with the rest |
 | Scientific limits | in the card and in the experiment report | B3 to B8, as in the table above |
 | **Authorised checkpoints** | **none.** Candidate: the SafeTensors export of the pretrained model. **Checked 24 Dec:** its 148 tensors are bit-identical to the checkpoint, and loaded by `transformers` alone it gives a test perplexity of 31.843 on the CPU, against 31.849 recorded on the GPU | owner's authorisation, file by file. Not candidates: raw training checkpoints (pickle files that also hold the optimiser), B3 and B4 weights (gates failed), anything derived from restricted text |
-| Reproducibility | scripts, seeds, data hashes and commit recorded | locked environment beside the card; a run from a clean checkout. Identical weights are not expected (performance mode) |
+| Reproducibility | scripts, seeds, data hashes and commit recorded; **25 Dec:** `REPRODUCIBILITY.md` with the commit, the data revision and the training run's `pip freeze`; the package itself rebuilds byte-identically | a run from a clean checkout (needs GPU time). Identical weights are not expected (performance mode) |
 | Provenance | signed records; unsigned retrospective statement | gaps 1–3 above; a signature by a key listed beforehand; a time proof if wanted |
 
 ### 3.2 What keeps Project 1 open
 
 | needs | items |
 |---|---|
-| nobody: software or writing | B10: the `cards.py` corrections, tokenizer and generation configuration files, the package assembly (after D12) |
+| nobody: software or writing | nothing that does not wait for a decision below |
 | the owner's decision | A1 (merges, pin), A3 (first deployment), B1 and B10 (licences), B10 (checkpoints), B9 (a key, D11), A2 (rules v3 for the open exposures), pushing the two local branches |
 | paid calls | A2 (live group), A4 (grounding with a real model), A7 |
 | GPU time and permission to train | B2, B3, B4, then B5; B7 and B8 for wider measurements |
@@ -112,7 +112,7 @@ Same subject and same two blockers. The difference: the original names the publi
 |---|---|---|
 | D1 | **The pin.** This branch needs a vidimus that contains PR #6. PR #5 here moves the pin to `0669555`, which does **not** (no `vidimus.audit.manifest`, `vidimus.metrics`, `vidimus.service`), and makes CI test the pin instead of `main`. So once PR #5 is merged, this branch stays red until the pin moves to a commit that contains PR #6, even after PR #6 is merged. PR #5 also conflicts with this branch in `.github/workflows/ci.yml`. Plan: once PR #6 is merged and the CI of `main` has passed on it, and after the owner's authorisation, the pin moves to the **exact SHA of that merge commit**. Until then it stays at `f031962`. | owner |
 | D2 | Merge order: vidimus governance (D6), vidimus PR #6, then PR #5 here with the new pin, then this branch. Merge commits only | owner |
-| D3 | **Resolved.** The ARM64 job of vidimus PR #6 never got a `macos-15` runner. It now runs on `macos-26` (`f75710f`); the three macOS jobs ran and passed | – |
+| D3 | **Resolved.** `main` also green since, 11 of 11 (run 51589092152). The ARM64 job of vidimus PR #6 never got a `macos-15` runner. It now runs on `macos-26` (`f75710f`); the three macOS jobs ran and passed | – |
 | D4 | First Fly deployment, and there the check that a manifest survives a stop | owner |
 | D5 | One copy of each clause per organisation: needs every specification ingested again (paid embeddings). Until then a conflicting ingestion is refused | owner |
 | D6 | **Done.** Vidimus governance merged by the owner (PR #7). The GitHub settings of `docs/GITHUB_SETTINGS.md` there were not verified: they are not visible without the owner's access | owner: confirm |
@@ -120,7 +120,7 @@ Same subject and same two blockers. The difference: the original names the publi
 | D8 | **Corrected, signed off, pushed, green in CI** (`6206b15`, `e2e806d`, `9697309`): `reconcile()` accepted a commitment signed after the run, a failed run, wrong counters and unknown signers. This branch needs those commits | – |
 | D9 | **13 npm advisories left (9 high, 4 moderate, 0 critical)**; each fix is a major version: LangChain 1.x, zod 4, Next 16, exceljs. Reading of this code: LangSmith is not configured; `unzipper` is only used to read a workbook, which only a test does; PostCSS runs at build time on our own CSS; the zod limits here are on strings, not on collections. Reachability was read, not proven | owner: accept, or plan the upgrades after the merge |
 | D10 | Specifications must be ingested again to benefit from parser v2 (paid embeddings) | owner |
-| D11 | **Signing key for B9.** Either create one persistent key, list it, and only then sign; or reuse an existing listed key (all five were created and listed by the runs themselves). Explain or retire `47c1fa5f…`. Optional time proof (RFC 3161, OpenTimestamps or a public commit of the hash; each sends only a hash). Nothing is signed until then | owner |
+| D11 | **Signing key for B9** (options: vidimus `docs/B9_SIGNING_KEY_DECISION.md`). The current list has five current keys and is **rejected** by `vidimus.audit.trust`; signing refuses it. Either create one persistent key, list and publish it, and only then sign (recommended); or reuse an existing listed key (all five were created and listed by the runs themselves). Explain or retire `47c1fa5f…`. Optional time proof (RFC 3161, OpenTimestamps or a public commit of the hash; each sends only a hash). Nothing is signed until then | owner |
 | D12 | **Licence and checkpoints for B10**: accept or change the CC BY-SA 4.0 proposal; authorise the export file by file | owner |
 | B4–B7, B10 | paid evaluation, licensed corpus, GPU run, production key: `PROJECT1-RELEASE-PLAN.md` §3 | owner |
 
@@ -132,7 +132,7 @@ Same subject and same two blockers. The difference: the original names the publi
 | vidimus `27cc6b4` (PR #6) | Linux and other jobs green, macOS cancelled (D3), "Build distribution" skipped (run 51541977946) |
 | vidimus `f75710f` (PR #6) | **green, 11 of 11 jobs ran and passed** (run 51563274501): lint and types; Ubuntu and Windows 3.10, 3.11, 3.12; macOS Intel 3.10, 3.12; macOS 26 ARM64 3.11; Build distribution |
 | vidimus `7463529` (PR #6) | **green, 12 of 12** (runs 51594718040 and 51594718047): lint and types; Ubuntu and Windows 3.10, 3.11, 3.12; macOS Intel 3.10, 3.12; macOS 26 ARM64 3.11; Build distribution; DCO |
-| vidimus `main` `3f8018f` | **red** (run 51589092152): the `macos-26` job was never given a hosted runner, so "Build distribution" was skipped. Every job that ran passed. Not validated until those jobs run: re-run them |
+| vidimus `main` `3f8018f` | **green, 11 of 11** (run 51589092152, re-run by the owner; read from the GitHub API on 25 Dec). An earlier reading of this run found the `macos-26` job without a runner |
 | spec-conformance `d8abbb1` | **red as expected** (run 51560091838). Passed: node build with unit tests, backup restore. Failed: `vidimus-svc` at the preflight step, `selfhost`, `integration`. The same image build with vidimus `main` was reproduced locally and stops at `preflight.py`; the job logs themselves were not readable. All three pass locally with `VIDIMUS_REF=27cc6b4` |
 | spec-conformance `0b7e0ee` | **red as expected** (run 51560770094): the same two jobs passed, the same three failed |
 | spec-conformance `03463ac` | **red as expected** (run 51585339636): node build and backup passed; `vidimus-svc`, `selfhost`, `integration` failed for lack of PR #6 in vidimus `main` |
@@ -152,3 +152,4 @@ Without the repository variable, and while D1 is open: `vidimus-svc`, `selfhost`
 | 24 Dec 2026 | Governance merged (PR #7); PR #6 signed off, pushed and green, left untouched. Here: runs of 12 requirements or more no longer fail, failed runs keep their verdicts, parser v2, stricter citation guard, document checks, telemetry really connected, paired statistics of the stored results, corpus admission check. §2 and §3 rewritten as A1–A8 and B1–B10. Nothing merged, tagged, published, deployed or trained; pin unchanged. |
 | 24 Dec 2026 | B10 defined by the owner and checked against the original register (revision 32). §3 corrected from the experiment receipts: B3 failed its gate, B7 and B8 ran on the GPU, the B4 baseline was recomputed; two attestation gaps recorded (B9). A2 brought back to its original criterion (30 cases). Project 1 stays open. Nothing published, deployed or trained. |
 | 25 Dec 2026 | A2: red-team set v4, 63 cases on four surfaces. The first sidecar run let 4 of 15 through; 3 fixed (run id, verdict values, confidence range). 10 exposures open, rules not changed. One test request reached OpenRouter with a fake key and was refused (401, no cost); network now blocked in that runner. B4 replicated exactly on the CPU, paired comparison computed. Export checked against the checkpoint. B9: key defect found and fixed in code, retrospective statement prepared unsigned, six historical records intact. Licences of the training data checked. **Committed locally in both repositories, nothing pushed**, nothing merged, tagged, published, deployed or trained; no key created; pin unchanged. |
+| 25 Dec 2026 | Local validation of `eace9e9` and of this commit, with vidimus `7463529` (the CI rule): types, lint, unit tests, vitest 124/124, sidecar suites with the red-team cases, Next.js build, application image, sidecar test and runtime images, integration 13/13, self-hosted network isolation, backup and restore, Fly configuration and manifest survival: all passed. Without `VIDIMUS_REF` the sidecar image stops at `preflight.py`, as expected while the pin lacks PR #6. Vidimus `feat/release-preparation`: B10 package assembled locally and rebuilt byte-identically; `cards.py` corrected; tokenizer defect (`token_type_ids`) found and avoided; 28,231 articles attributed; B9 key decision prepared, and the current trusted-key list found invalid for `vidimus.audit.trust`. Library suite 496 passed, 8 skipped; `ruff`, `format`, `mypy` clean. Vidimus `main` CI read as green, 11/11. Scans of both branches before push: no secret, no model or data file, no Signed-off-by. Nothing pushed, merged, tagged, published, deployed or trained; no key created or used; pin unchanged. B4, B9 and B10 stay open. |
