@@ -22,9 +22,9 @@ L'étage de test Docker, lui, utilise cette version publique épinglée (c'est v
 | Vérificateur navigateur (Node, sans navigateur) | `node verifier/test.mjs` | `all verifier tests passed` (42 lignes `ok`) |
 
 ## Intégration (services réels, Docker)
-`VIDIMUS_REF=<branche ou commit> npm run test:integration` démarre Postgres, Neo4j, Qdrant et le sidecar jetables, applique les migrations, puis lance `tests/integration`. Le modèle est un substitut : aucun appel payant. Résultat attendu : `13 passed`, puis `PASS`.
+`npm run test:integration` démarre Postgres, Neo4j, Qdrant et le sidecar jetables, applique les migrations, puis lance `tests/integration`. Le modèle est un substitut : aucun appel payant. Résultat attendu : `13 passed`, puis `PASS`.
 
-Persistance des manifestes sur Fly, sans compte ni déploiement : `python ops/fly/test_config.py`, puis `VIDIMUS_REF=<branche ou commit> scripts/test-fly-manifests.sh` (attendu : `PASS`).
+Persistance des manifestes sur Fly, sans compte ni déploiement : `python ops/fly/test_config.py`, puis `scripts/test-fly-manifests.sh` (attendu : `PASS`). Le sidecar est construit avec le commit épinglé dans `vidimus-svc/requirements.txt` ; `VIDIMUS_REF=<branche ou commit>` le remplace pour tester une autre version de vidimus.
 
 ## spec-conformance-agentic
 | Suite | Commande (depuis `spec-conformance-agentic/`) | Résultat attendu |

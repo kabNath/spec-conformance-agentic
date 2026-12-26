@@ -45,7 +45,7 @@ The sidecar signs and stores what a run commits to **before** its assessment. A 
 
 Tested without Fly: `python ops/fly/test_config.py` (files and script, against a fake `fly`) and `scripts/test-fly-manifests.sh` (the real image on a root-owned volume, container replaced between commit and completion). **Not tested: Fly itself.** At the first deployment, check a run after the sidecar has stopped once: its manifest must still be there.
 
-The sidecar needs a vidimus newer than the pin (docs/SELF_HOSTING.md). Until the pin moves, deploy with `VIDIMUS_REF=<commit> ops/fly/deploy.sh`; without it the script stops at the image build, before it creates anything.
+The sidecar is built from the vidimus commit pinned in `vidimus-svc/requirements.txt` (docs/SELF_HOSTING.md). Deploy with `ops/fly/deploy.sh` and no `VIDIMUS_REF`: that variable replaces the pin and is for testing another vidimus, not for production.
 
 ## Backups
 

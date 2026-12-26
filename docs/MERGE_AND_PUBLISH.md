@@ -65,8 +65,8 @@ gh pr merge 6 --merge
 **After each merge, check the pin is still reachable** — the sidecar's production pin must stay resolvable:
 
 ```bash
-git fetch origin && git merge-base --is-ancestor f031962 origin/main \
-  && echo "f031962 still an ancestor of main: ok" || echo "STOP: the pin is no longer reachable"
+git fetch origin && git merge-base --is-ancestor 51e80ec origin/main \
+  && echo "51e80ec still an ancestor of main: ok" || echo "STOP: the pin is no longer reachable"
 ```
 
 **Note the rename.** After PR #3 the distribution installs as `pip install vidimus-audit`; the import stays
@@ -74,10 +74,12 @@ git fetch origin && git merge-base --is-ancestor f031962 origin/main \
 
 ## 3. Spec conformance, only after step 2
 
-**Decide the pin first (register, D1).** PR #5 moves the pin to `0669555`, which has no `vidimus.audit.manifest`, and makes CI
-test the pin. Merged as it is, it leaves `feat/vidimus-dedup` red whatever vidimus `main` contains. The way out is to point
-PR #5's pin at the merge commit of vidimus PR #6 before merging it. It also conflicts with this branch in
-`.github/workflows/ci.yml`: keep this branch's nameless `pip install "git+https://…"` line and PR #5's resolver.
+**The pin (register, D1).** Vidimus PR #6 is merged as `51e80ec`. PR #5 (`fix/pypi-distribution-name`) now pins that
+commit (`3b12f60`) instead of `0669555`, which had no `vidimus.audit.manifest`, and makes CI test the pin.
+`feat/vidimus-dedup` contains PR #5 through a merge commit; its conflicts in `.github/workflows/ci.yml` and the resolver
+test were resolved by keeping this branch's nameless `pip install "git+https://…"` line, its preflight and Fly steps, and
+PR #5's resolver. Remove the repository variable `VIDIMUS_REF` (register, D1) before relying on CI: while it is set, it
+replaces the pin in every job.
 
 ```bash
 cd spec-conformance-agentic
@@ -169,5 +171,5 @@ python3 -m venv /tmp/pypi-check && /tmp/pypi-check/bin/pip install vidimus-audit
 /tmp/pypi-check/bin/python -c "import vidimus; print(vidimus.__version__)"
 ```
 
-Then, and only then, consider moving the sidecar's pin from `f031962` to the released version — §4.2 step 11
-of the release plan. Keep the old pin until the new one is demonstrably installable.
+Then, and only then, consider moving the sidecar's pin from the git commit `51e80ec` to the released version — §4.2 step 11
+of the release plan. Keep the git pin until the release is demonstrably installable.

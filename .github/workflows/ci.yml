@@ -26,6 +26,7 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           VIDIMUS_REF: ${{ vars.VIDIMUS_REF }}
+          VIDIMUS_MATCH_BRANCH: ${{ vars.VIDIMUS_MATCH_BRANCH }}
         run: echo "VIDIMUS_REF=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_ENV"
       - run: scripts/test-network-isolation.sh --live
 
@@ -43,6 +44,7 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           VIDIMUS_REF: ${{ vars.VIDIMUS_REF }}
+          VIDIMUS_MATCH_BRANCH: ${{ vars.VIDIMUS_MATCH_BRANCH }}
         run: echo "VIDIMUS_REF=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_ENV"
       - run: npm run test:integration
 
@@ -66,11 +68,12 @@ jobs:
       # needs no vidimus, so it runs whatever the ref below resolves to
       - name: Fly pilot — configuration and deploy script agree (fake fly; nothing is deployed)
         run: python ops/fly/test_config.py
-      - name: Resolve the vidimus ref (same branch name if it exists upstream, else main)
+      - name: Resolve the vidimus ref (the immutable commit pinned in requirements.txt)
         id: vref
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           VIDIMUS_REF: ${{ vars.VIDIMUS_REF }}
+          VIDIMUS_MATCH_BRANCH: ${{ vars.VIDIMUS_MATCH_BRANCH }}
         run: |
           bash .github/scripts/test-resolve-vidimus-ref.sh
           echo "ref=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_OUTPUT"
@@ -82,9 +85,9 @@ jobs:
           pip install -r /tmp/svc-requirements.txt -r /tmp/svc-dev.txt
           # no project name: the distribution is `vidimus` up to 0.1.0a3 and `vidimus-audit` after, and a wrong name makes pip fall back to PyPI
           pip install "git+https://github.com/kabNath/vidimus.git@${{ steps.vref.outputs.ref }}"
-      # First, so that a vidimus resolved to `main` while this branch depends on
-      # unmerged vidimus work reports the merge-order constraint by name
-      # instead of a ModuleNotFoundError deep inside main.py.
+      # First, so that a vidimus that lacks what the sidecar imports (a pin moved
+      # too far back, or an override naming an older ref) is reported by name
+      # instead of as a ModuleNotFoundError deep inside main.py.
       - name: Preflight — the resolved vidimus provides what the sidecar imports
         run: python vidimus-svc/preflight.py
       - name: Preflight list has not drifted from the sidecar's own imports

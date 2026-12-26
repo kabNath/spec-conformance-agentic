@@ -22,6 +22,8 @@ Branch state this file described when written (current state: the register, §1)
 The production pin `f031962` **is an ancestor of `vidimus/origin/main`**, so it
 stays resolvable; this was re-verified, not assumed.
 
+> Snapshot of that date. Since 26 Dec 2026 the pin is `51e80ec`, the merge commit of vidimus PR #6 (`docs/EXECUTION_REGISTER.md`, D1).
+
 ---
 
 ## 1. Importing the cumulative bundles

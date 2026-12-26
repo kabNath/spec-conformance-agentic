@@ -1,10 +1,9 @@
 """Check that the installed vidimus provides what this sidecar needs.
 
-WHY THIS EXISTS. The sidecar's vidimus version is resolved by CI from the
-branch name (.github/scripts/resolve-vidimus-ref.sh): the same branch name if
-it exists upstream, otherwise `main`. A spec-conformance branch whose vidimus
-work sits on a DIFFERENTLY NAMED branch therefore builds against `main`, and
-every import this sidecar added lands as a ModuleNotFoundError five frames
+WHY THIS EXISTS. CI builds the sidecar against the vidimus commit pinned in
+vidimus-svc/requirements.txt, unless an explicit override names another ref
+(.github/scripts/resolve-vidimus-ref.sh). If that commit predates something
+the sidecar imports, the import lands as a ModuleNotFoundError five frames
 deep inside main.py, which says nothing about why.
 
 This states it instead. It is the merge-order constraint made executable: the
