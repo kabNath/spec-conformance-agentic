@@ -27,7 +27,7 @@ jobs:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           VIDIMUS_REF: ${{ vars.VIDIMUS_REF }}
           VIDIMUS_MATCH_BRANCH: ${{ vars.VIDIMUS_MATCH_BRANCH }}
-        run: echo "VIDIMUS_REF=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_ENV"
+        run: bash .github/scripts/announce-vidimus-ref.sh "$GITHUB_ENV" VIDIMUS_REF
       - run: scripts/test-network-isolation.sh --live
 
   # Real Postgres, Neo4j, Qdrant and signing sidecar; the model provider is a stand-in, so nothing is paid (scripts/test-integration.sh).
@@ -45,7 +45,7 @@ jobs:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           VIDIMUS_REF: ${{ vars.VIDIMUS_REF }}
           VIDIMUS_MATCH_BRANCH: ${{ vars.VIDIMUS_MATCH_BRANCH }}
-        run: echo "VIDIMUS_REF=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_ENV"
+        run: bash .github/scripts/announce-vidimus-ref.sh "$GITHUB_ENV" VIDIMUS_REF
       - run: npm run test:integration
 
   # Backup -> restore round trip against a throw-away Postgres and an S3 fake (ops/backup/test-restore.sh).
@@ -76,7 +76,7 @@ jobs:
           VIDIMUS_MATCH_BRANCH: ${{ vars.VIDIMUS_MATCH_BRANCH }}
         run: |
           bash .github/scripts/test-resolve-vidimus-ref.sh
-          echo "ref=$(bash .github/scripts/resolve-vidimus-ref.sh)" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/announce-vidimus-ref.sh "$GITHUB_OUTPUT" ref
       - name: Install service deps + vidimus from the resolved ref
         run: |
           echo "vidimus ref: ${{ steps.vref.outputs.ref }}"
