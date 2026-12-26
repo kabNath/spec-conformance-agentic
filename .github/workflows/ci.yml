@@ -115,3 +115,7 @@ jobs:
         run: docker build -f vidimus-svc/Dockerfile --build-arg VIDIMUS_REF=${{ steps.vref.outputs.ref }} --target test -t vidimus-svc:test .
       - name: Build the runtime image (catches Dockerfile / dependency breakage)
         run: docker build -f vidimus-svc/Dockerfile --build-arg VIDIMUS_REF=${{ steps.vref.outputs.ref }} -t vidimus-svc:ci .
+      # The builds above take the Dockerfile's override path (the resolved ref as a build argument). This one is
+      # the production path: requirements.txt alone, no VIDIMUS_REF; it fails unless the image holds the pin.
+      - name: Build the test and runtime images from requirements.txt alone, and check the vidimus commit is the pin
+        run: bash .github/scripts/check-pinned-image.sh vidimus-svc:pinned
