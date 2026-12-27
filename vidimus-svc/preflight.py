@@ -96,15 +96,15 @@ def main() -> int:
     for n in result["missing_names"]:             # type: ignore[union-attr]
         print(f"  missing name    {n}")
     print(
-        "\nThis is almost always a MERGE-ORDER problem, not a broken install.\n"
-        "CI resolves the vidimus ref from the branch name and falls back to\n"
-        "`main` when no upstream branch of that name exists, so a sidecar that\n"
-        "depends on unmerged vidimus work builds against main and fails here.\n"
+        "\nThe installed vidimus is older than what the sidecar imports. CI and\n"
+        "the images install the commit pinned in vidimus-svc/requirements.txt,\n"
+        "unless VIDIMUS_REF (or VIDIMUS_MATCH_BRANCH) names another ref.\n"
         "\nResolve it in this order:\n"
-        "  1. merge the vidimus pull requests that add the modules above;\n"
-        "  2. then merge the spec-conformance branch that depends on them;\n"
-        "  3. or, to test before either is merged, install vidimus from the\n"
-        "     working branch:  pip install -e /path/to/vidimus\n"
+        "  1. check that no VIDIMUS_REF override names an older ref;\n"
+        "  2. merge the vidimus pull requests that add the modules above, and\n"
+        "     move the pin to the exact merge commit, with the owner's approval;\n"
+        "  3. or, to test before that, install vidimus from the working branch:\n"
+        "     pip install -e /path/to/vidimus\n"
         "\nDo not 'fix' this by deleting the imports: the sidecar needs them.\n"
     )
     return 1

@@ -19,9 +19,8 @@ Configuration
     VIDIMUS_AUTH_TOKEN_FILE   path to a file holding it (Docker/Fly secret)
     VIDIMUS_ALLOW_INSECURE=1  local development only: run with no auth
 
-Requires a Vidimus that provides vidimus.service.TokenPolicy. The pinned
-commit in requirements.txt predates it; this module is on a branch whose merge
-is gated on that pin moving.
+Requires a Vidimus that provides vidimus.service.TokenPolicy: the commit pinned
+in requirements.txt (51e80ec, the merge of vidimus PR #6) does.
 """
 
 from __future__ import annotations
