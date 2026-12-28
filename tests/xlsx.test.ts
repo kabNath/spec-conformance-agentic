@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { unzipSync, strFromU8 } from "fflate";
 import readXlsxFile from "read-excel-file/node";
-import { cellText, checkSheetName, columnName, writeXlsx, type XlsxColumn } from "../lib/xlsx";
+import { cellText, checkSheetName, columnName, writeXlsx, writeXlsxSheets, type XlsxColumn } from "../lib/xlsx";
 import { exportRow, type ExportInput } from "../lib/export-rows";
 import { EXPORT_COLUMNS, EXPORT_SHEET, exportWorkbook } from "../lib/export-workbook";
 
@@ -82,5 +82,33 @@ describe("the conformance export", () => {
     const row = exportRow(input);
     expect(sheet.data[1]).toEqual(EXPORT_COLUMNS.map((c) => (row as Record<string, string>)[c.key] || null));
     expect(sheet.data[1][0]).toBe("=cmd|' /C calc'!A0"); // text, not a formula
+  });
+});
+
+describe("several worksheets", () => {
+  it("each sheet reads back under its name, in order, with its own rows", async () => {
+    const sheets = await read(writeXlsxSheets([
+      { name: "First", columns: cols, rows: [{ a: "1", b: "2" }] },
+      { name: "Second", columns: [{ header: "K", key: "k" }], rows: [{ k: "=SUM(A1)" }] },
+    ]));
+    expect(sheets.map((x) => x.sheet)).toEqual(["First", "Second"]);
+    expect(sheets[0].data).toEqual([["A", "B"], ["1", "2"]]);
+    expect(sheets[1].data).toEqual([["K"], ["=SUM(A1)"]]);
+  });
+  it("one sheet through writeXlsxSheets is byte-identical to writeXlsx", () => {
+    const one = writeXlsx("D", cols, [{ a: "x" }]);
+    const many = writeXlsxSheets([{ name: "D", columns: cols, rows: [{ a: "x" }] }]);
+    expect(Buffer.from(one).equals(Buffer.from(many))).toBe(true);
+  });
+  it("refuses no sheet, duplicate names (case-insensitive) and invalid names", () => {
+    expect(() => writeXlsxSheets([])).toThrow();
+    expect(() => writeXlsxSheets([{ name: "Run", columns: cols, rows: [] }, { name: "run", columns: cols, rows: [] }])).toThrow(/unique/);
+    expect(() => writeXlsxSheets([{ name: "a/b", columns: cols, rows: [] }])).toThrow(/invalid/);
+  });
+  it("the export adds a Run sheet only when the run is given", async () => {
+    expect((await read(exportWorkbook([]))).map((x) => x.sheet)).toEqual([EXPORT_SHEET]);
+    const withRun = await read(exportWorkbook([], { status: "interrupted", partial: true, interruptionReason: "stale" }));
+    expect(withRun.map((x) => x.sheet)).toEqual([EXPORT_SHEET, "Run"]);
+    expect(withRun[1].data).toContainEqual(["Interruption", "stale"]);
   });
 });
