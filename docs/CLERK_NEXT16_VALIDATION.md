@@ -160,6 +160,20 @@ The four findings of the first check were fixed on this branch. What changed, an
   session (needs a Clerk instance: checklist items 2 and 9b).
 - **F4.** Comments said "Next.js 15" (`Dockerfile` line 1, `README.md`). **Fix:** now "Next.js 16".
 
+Standalone smoke test **after** the fixes (same method as section 3: `npm run build` with an invented production-format
+publishable key, `.next/standalone/server.js` bound to 127.0.0.1, invented secret key, no database, the Clerk host does
+not resolve):
+
+| request | status |
+|---|---|
+| `GET /dashboard`, `/runs/abc`, `/onboarding` | 307 → `/sign-in` |
+| `GET /runs/a.b`, `/runs/v1.2.3` (dotted page paths) | 307 → `/sign-in` (the gate now runs; was 500) |
+| `GET /api/runs/abc`, `/api/runs/abc/export`, `/api/runs/a.b/export`, `POST /api/runs` | 401 `application/json` `{"error":"Unauthenticated"}` (was 307) |
+| `GET /api/runs/abc/export` with `Accept: text/html`, `Sec-Fetch-Dest: document` | 401, no redirect |
+| `GET /api/mcp` | 405 (no Clerk involved) |
+| `GET /api/healthz` | 503 (no database) |
+| `GET /favicon.ico` | 404 from Next (no such file; the gate does not run on it) |
+
 Demo mode is unchanged: with `DEMO_MODE=1`, outside production and on `localhost`, the gate is skipped for pages and
 API routes alike, and `requireOrg()` returns the fixed demo tenant (tested in both middleware files and in
 `tests/tenant.test.ts`).
