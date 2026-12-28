@@ -15,7 +15,7 @@ So this store:
 * **refuses to overwrite** an expected manifest for a run that already has
   one, and returns a conflict instead. Re-committing a different expectation
   for the same run is exactly the failure to prevent;
-* is **idempotent** for a byte-identical re-commit, so a retried request after
+* is **idempotent** for a re-commit of the same content and key (signing time aside), so a retried request after
   a dropped connection is safe;
 * keeps the completion manifest in a separate file, written once, and refuses
   to accept one for a run with no expected manifest on disk.
@@ -160,10 +160,26 @@ class ManifestStore:
         finally:
             Path(tmp).unlink(missing_ok=True)
 
+    # Fields the service writes at signing time. A retried request is signed again, so these
+    # differ by the clock (whole seconds) even when the client sent exactly the same thing.
+    _SIGNING_TIME_FIELDS = frozenset({"created_at", "issued_at", "content_hash", "signature"})
+
+    @classmethod
+    def _same_commitment(cls, existing: dict, presented: dict) -> bool:
+        """True when two signed manifests commit to the same content with the same key.
+
+        Every field is compared except the signing time and what depends on it (content hash,
+        signature). The stored manifest is kept unchanged: the first signature stands.
+        """
+        def strip(m: dict) -> dict:
+            return {k: v for k, v in m.items() if k not in cls._SIGNING_TIME_FIELDS}
+        return strip(existing) == strip(presented)
+
     def commit_expected(self, run_id: str, manifest: dict) -> tuple[dict, bool]:
         """Write the expected manifest. Returns (stored, created).
 
-        A byte-identical re-commit is idempotent and returns created=False.
+        A re-commit of the same content with the same key is idempotent and returns the
+        stored manifest with created=False, even if it was signed again a second later.
         Anything else for an existing run raises ManifestConflict.
         """
         path = self._expected_path(run_id)
@@ -172,7 +188,7 @@ class ManifestStore:
         if self._write_exclusive(path, manifest):
             return manifest, True
         existing = json.loads(path.read_text())
-        if existing == manifest:
+        if self._same_commitment(existing, manifest):
             return existing, False          # idempotent re-commit, or a retry
         raise ManifestConflict(
             f"an expected manifest is already committed for run {run_id!r} "
@@ -194,7 +210,7 @@ class ManifestStore:
         if self._write_exclusive(path, manifest):
             return manifest, True
         existing = json.loads(path.read_text())
-        if existing == manifest:
+        if self._same_commitment(existing, manifest):
             return existing, False
         raise ManifestConflict(
             f"a completion manifest is already stored for run {run_id!r} "
