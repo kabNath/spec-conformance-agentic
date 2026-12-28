@@ -23,9 +23,9 @@
   },
   "dependencies": {
     "@clerk/nextjs": "^6.0.0",
-    "@langchain/core": "^0.3.0",
-    "@langchain/langgraph": "^0.2.0",
-    "@langchain/openai": "^0.3.0",
+    "@langchain/core": "^1.5.7",
+    "@langchain/langgraph": "^1.8.2",
+    "@langchain/openai": "^1.9.1",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@prisma/client": "^5.20.0",
     "@qdrant/js-client-rest": "^1.11.0",
@@ -37,7 +37,7 @@
     "pdf-parse": "^1.1.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
