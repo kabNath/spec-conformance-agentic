@@ -7,7 +7,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - run: npm ci || npm install
       - run: npx prisma generate
       - run: npm run typecheck
@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx prisma generate
       - name: Resolve the vidimus ref (same rule as the vidimus-svc job)
@@ -47,6 +47,26 @@ jobs:
           VIDIMUS_MATCH_BRANCH: ${{ vars.VIDIMUS_MATCH_BRANCH }}
         run: bash .github/scripts/announce-vidimus-ref.sh "$GITHUB_ENV" VIDIMUS_REF
       - run: npm run test:integration
+
+  # Terraform checked offline: no backend, no credentials, the AWS provider is mocked in `terraform test`.
+  terraform:
+    name: terraform (fmt, validate, security tests, offline)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test
 
   # Backup -> restore round trip against a throw-away Postgres and an S3 fake (ops/backup/test-restore.sh).
   backup-restore:

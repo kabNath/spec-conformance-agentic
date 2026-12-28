@@ -99,3 +99,58 @@ Recommendations, not changed. Each one changes a runtime and needs its own build
 - The real AWS behaviour of the Terraform configuration. No plan or apply was run.
 - The real Fly behaviour: volumes, `[[files]]` secrets, auto-stop and Flycast wake-up.
 - The compose stack was not started and no image was built, because no Docker file changed.
+
+## 6. Follow-up: fixes (decision D14, branch `fix/terraform-security`)
+
+Nothing was deployed. No `terraform plan` or `apply` was run against an account, and no credentials were used.
+
+### Terraform
+
+| Finding | Fix | Checked by |
+|---|---|---|
+| Deploy role assumable from any ref, no `aud` | `StringEquals` on `aud = sts.amazonaws.com` and an exact `sub`; default `ref:refs/heads/main` only (`github_deploy_refs`, `github_deploy_environments`); wildcards, pull request refs and a wildcard repository are rejected by validation | `terraform test` (5 runs) |
+| RDS public, no final snapshot | Private subnet group, own security group (5432 from the App Runner VPC connector only), not public, encrypted, 7-day backups (cannot be 0), deletion protection, final snapshot `<name>-pg-final`, logs to CloudWatch | `terraform test` (3 runs) |
+| No TLS settings on `DATABASE_URL` | `sslmode=require&sslaccept=strict`, and `sslcert=` from `db_tls_ca_path` | `terraform test` (2 runs) |
+| `VIDIMUS_URL` without a scheme (requests went to `<host>/attest`) | `https://<service_url>` | `terraform test` |
+| Secrets as plain App Runner env vars | Secrets Manager references (`runtime_environment_secrets`), one instance role per service that can read only its own secrets | `terraform test` (3 runs) |
+| Secrets in local state | Ephemeral variables and write-only arguments (`password_wo`, `secret_string_wo`): not in plan or state. Encrypted S3 backend with S3-native locking prepared, commented out | `terraform test`; backend not exercised |
+| No `required_version`, loose provider | `required_version >= 1.11, < 2`; AWS `>= 5.100, < 6`; lock file committed with hashes for five platforms | `init -lockfile=readonly` |
+| ECR images not scanned | `scan_on_push` | checkov |
+
+CI gains a `terraform` job: `fmt -check`, `init -backend=false -lockfile=readonly`, `validate`, `test`, all offline
+with a mocked provider. A mutation check (each property broken in turn in a copy of the configuration) made the
+tests fail every time.
+
+checkov 3.4.18 (run locally, not in CI): 27 passed / 17 failed before, 73 passed / 10 failed after. The ten left,
+and why they are not changed here:
+
+- ECR tag immutability (CKV_AWS_51): the deploy workflow pushes `:latest`. Needs versioned tags in `deploy.yml` first.
+- ECR KMS encryption (CKV_AWS_136): images are already encrypted with AES-256; a KMS key adds cost and key policy work.
+- RDS Multi-AZ, enhanced monitoring, Performance Insights (CKV_AWS_157/118/353): cost decisions for the owner.
+- RDS IAM authentication (CKV_AWS_161), query logging (CKV2_AWS_30): need app and parameter group changes.
+- Secret rotation (CKV2_AWS_57): needs rotation Lambdas and an app that rereads secrets.
+
+### Docker and compose
+
+- Node 20 to **Node 22 LTS** (`Dockerfile`, CI). typecheck, unit tests, vitest (124), lint, both image targets,
+  integration tests, and the live network-isolation test pass locally.
+- Backup image **alpine 3.20 to 3.24**. 3.25 no longer ships `postgresql16-client`. `ops/backup/test-restore.sh` passes.
+- **Qdrant pinned to v1.18.0** in compose, the integration tests and Fly. v1.18.0 matches the locked
+  `@qdrant/js-client-rest` 1.18.0. With server v1.21.0 the client warned that the versions are incompatible, and
+  client 1.21 drops the `search` method used in `lib/clients/qdrant.ts`. Integration tests pass on v1.18.0.
+
+### Remaining owner actions
+
+1. **State.** Create the state bucket, enable the backend in `infra/terraform/versions.tf`, then run
+   `terraform init -migrate-state` (steps in `infra/terraform/README.md`). Any state written by the old configuration
+   holds plaintext secrets. Rotate them all and delete the local state files.
+2. **Network.** The configuration now needs `vpc_id` and at least two private subnets with a NAT gateway.
+3. **RDS CA bundle.** Add it to the app image and set `db_tls_ca_path`. Otherwise `sslaccept=strict` cannot connect.
+4. **Real plan review.** Against an existing deployment the plan is large: the database moves subnet group and
+   security group, and the services get roles, a VPC connector and secret references. Read it line by line.
+5. **Deploy workflow.** It must run from `main`, or `deploy.yml` must use a protected environment listed in
+   `github_deploy_environments`.
+6. **Fly Qdrant.** v1.12.4 became v1.18.0. If a volume already holds data, upgrade one minor at a time or re-ingest.
+   A compose volume written by `latest` (v1.21) may have to be recreated, then re-ingested with `npm run ingest`.
+7. **Not verified anywhere:** real AWS behaviour (App Runner VPC egress, secret injection, RDS TLS with Prisma),
+   CI on GitHub runners for the new job, and the Node 22 image in production.

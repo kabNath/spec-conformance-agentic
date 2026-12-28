@@ -74,7 +74,7 @@ services:
     restart: unless-stopped
 
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.18.0   # same version in scripts/test-integration.sh and ops/fly/qdrant.fly.toml; matches @qdrant/js-client-rest 1.18
     <<: *internal_only
     volumes: ["qdrantdata:/qdrant/storage"]
     restart: unless-stopped
