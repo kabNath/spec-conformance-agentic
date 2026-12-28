@@ -40,7 +40,27 @@ export type ReviewReason =
   // Additive: this value is new, no stored value changes meaning, and rows written before it keep theirs.
   | "clause_content_altered";
 
-export type RunStatus = "queued" | "running" | "complete" | "failed";
+/** `interrupted`: the process executing the run stopped sending heartbeats (killed, restarted, timed out) and a sweep
+ *  recorded it (lib/run-recovery.ts). Not `failed`: nothing reported an error. Additive: no stored value changes meaning. */
+export type RunStatus = "queued" | "running" | "complete" | "failed" | "interrupted";
+
+/** Only a `complete` run holds every verdict it set out to make; the rows of any other run are partial results. */
+export const runIsPartial = (status: string) => status !== "complete";
+
+/** What the run page says above the matrix of a run that is not complete, or null for a complete run. */
+export function partialNotice(status: string, rows: number, interruption?: RunInterruption): string | null {
+  if (!runIsPartial(status)) return null;
+  const shown = `${rows} verdict${rows === 1 ? "" : "s"}`;
+  if (status === "interrupted")
+    return `Interrupted: partial results. The ${shown} below ${rows === 1 ? "was" : "were"} stored before the run stopped` +
+      `${interruption?.itemsExtracted != null ? `, out of ${interruption.itemsExtracted} extracted requirements` : ""}; the rest were never assessed.` +
+      `${interruption ? ` ${interruption.reason}` : ""} Start a new run to assess the whole document.`;
+  if (status === "failed") return `Failed: partial results. The ${shown} below ${rows === 1 ? "was" : "were"} made before the run stopped on an error.`;
+  return `In progress (${status}): the ${shown} below ${rows === 1 ? "is" : "are"} stored so far. If the process executing it stops, the run will be marked interrupted.`;
+}
+
+/** Why and when a run was recorded as interrupted (kept in its summary). */
+export interface RunInterruption { at: string; lastHeartbeatAt: string; staleAfterSeconds: number; reason: string; rowsStored: number; itemsExtracted: number | null }
 
 /* ── Citation: the addressable unit of evidence ─────────────────── */
 
@@ -162,6 +182,8 @@ export interface ConformanceRun {
   requirements: EvaluatedRequirement[];
 
   reviewThreshold: number;   // below ⇒ review.required
+  /** Present when status is `interrupted`. */
+  interruption?: RunInterruption;
   createdBy: string;
   createdAt: string;
   completedAt?: string;
