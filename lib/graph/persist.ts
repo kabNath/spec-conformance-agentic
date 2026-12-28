@@ -7,6 +7,7 @@ import { sha256Text } from "../trace";
 
 export type RowToPersist = EvaluatedRequirement & { rejectedQuoteText?: string };
 
+/** Stored as a run goes (lib/graph/pipeline.ts): a retry after a partial failure must not fail on rows already written. */
 export async function persistRows(prisma: Pick<PrismaClient, "evaluatedRequirement" | "rejectedQuote">, orgId: string, rows: RowToPersist[]): Promise<void> {
   if (!rows.length) return;
   await prisma.evaluatedRequirement.createMany({
@@ -17,11 +18,13 @@ export async function persistRows(prisma: Pick<PrismaClient, "evaluatedRequireme
       review: r.review as object, gapNote: r.gapNote, retrievalPath: r.retrievalPath as object, attestation: r.attestation as object,
       trace: r.trace as object | undefined, model: r.model, evaluatedAt: new Date(r.evaluatedAt),
     })),
+    skipDuplicates: true,
   });
   const rejected = rows.filter((r) => r.rejectedQuoteText);
   if (rejected.length) {
     await prisma.rejectedQuote.createMany({
       data: rejected.map((r) => ({ requirementId: r.id, orgId, text: r.rejectedQuoteText!, sha256: sha256Text(r.rejectedQuoteText!), length: r.rejectedQuoteText!.length })),
+      skipDuplicates: true,
     });
   }
 }

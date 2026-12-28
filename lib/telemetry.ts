@@ -28,6 +28,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomBytes } from "node:crypto";
+import { isProduction, transportProblem } from "./transport-policy";
 
 export const TELEMETRY_SCHEMA = "spec-conformance.telemetry.v1";
 
@@ -196,6 +197,9 @@ export async function emitSpan(
     // one produces a 401 per span; saying so once is more useful.
     return { sent: false, reason: "VIDIMUS_OTLP_TOKEN is unset" };
   }
+  // The bearer token must not cross a public network in clear (lib/transport-policy.ts). Not thrown: telemetry never fails a run.
+  const refused = isProduction() ? transportProblem("VIDIMUS_OTLP_ENDPOINT", endpoint) : null;
+  if (refused) return { sent: false, reason: refused };
   const spans = Array.isArray(span) ? span : [span];
   if (!spans.length) return { sent: false, reason: "no span" };
 

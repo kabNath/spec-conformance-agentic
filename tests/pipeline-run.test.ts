@@ -5,13 +5,21 @@ import { CLAUSES, fakeAttestResponse, STANDARD_META } from "./helpers/world";
 interface Accounting { extraction: Record<string, unknown>; scope: string[] }
 interface World { n: number; failAt: number; assessed: number; extractCalls: string[]; rows: unknown[]; replies: unknown;
   updates: { status: string; summary: { total: number; accounting: Accounting } }[]; completion: { verdict_ids: string[] } | null;
-  spans: { name: string; traceId: string; spanId: string; parentSpanId?: string; status: { code: number } }[]; posts: number }
-const w = vi.hoisted((): World => ({ n: 3, failAt: -1, assessed: 0, extractCalls: [], rows: [], updates: [], completion: null, spans: [], posts: 0, replies: null }));
+  spans: { name: string; traceId: string; spanId: string; parentSpanId?: string; status: { code: number } }[]; posts: number;
+  inserts: number; beats: { progress?: { stage: string; rowsStored: number; itemsExtracted?: number; expected?: { committed: boolean; itemCount: number } } }[];
+  aliveFor: number }
+const w = vi.hoisted((): World => ({ n: 3, failAt: -1, assessed: 0, extractCalls: [], rows: [], updates: [], completion: null, spans: [], posts: 0, replies: null, inserts: 0, beats: [], aliveFor: Infinity }));
 
 vi.mock("../lib/clients/prisma", () => ({ prisma: {
-  evaluatedRequirement: { createMany: async ({ data }: { data: Record<string, unknown>[] }) => { w.rows.push(...data); } },
+  evaluatedRequirement: { createMany: async ({ data }: { data: Record<string, unknown>[] }) => { w.inserts++; w.rows.push(...data); } },
   rejectedQuote: { createMany: async () => undefined },
-  conformanceRun: { update: async (u: Record<string, unknown>) => { w.updates.push(u.data as World["updates"][0]); } },
+  // Every write that touches a run is conditional on it being `running`: `aliveFor` heartbeats later, a sweep "marks it interrupted".
+  conformanceRun: { updateMany: async (u: { where: { status?: string }; data: Record<string, unknown> }) => {
+    expect(u.where.status).toBe("running");
+    if (!("status" in u.data)) { w.beats.push(u.data as World["beats"][0]); return { count: w.beats.length <= w.aliveFor ? 1 : 0 }; }
+    if (w.beats.length > w.aliveFor) return { count: 0 };
+    w.updates.push(u.data as World["updates"][0]); return { count: 1 };
+  } },
 } }));
 vi.mock("../lib/clients/neo4j", () => ({ getClause: async (_s: string, c: string) => CLAUSES[c] ?? null, neighbours: async () => [] }));
 vi.mock("../lib/clients/qdrant", () => ({ hasStandard: async () => true, searchClauses: async () => ["5.3.3"] }));
@@ -28,7 +36,7 @@ vi.mock("../lib/clients/openrouter", async (orig) => ({ ...(await orig<object>()
 const run = async (text = "doc") => (await import("../lib/graph/pipeline")).runConformance({ runId: "r1", orgId: "o1", standardId: "s", standardMeta: STANDARD_META, implDocText: text, implDocName: "i.txt" });
 
 beforeEach(() => {
-  Object.assign(w, { n: 3, failAt: -1, assessed: 0, extractCalls: [], rows: [], updates: [], completion: null, spans: [], posts: 0, replies: null });
+  Object.assign(w, { n: 3, failAt: -1, assessed: 0, extractCalls: [], rows: [], updates: [], completion: null, spans: [], posts: 0, replies: null, inserts: 0, beats: [], aliveFor: Infinity });
   for (const [k, v] of Object.entries({ VIDIMUS_AUTH_TOKEN: "fixture-token-not-a-secret-0123456789", VIDIMUS_URL: "http://svc.invalid", VIDIMUS_OTLP_ENDPOINT: "http://otlp.invalid", VIDIMUS_OTLP_TOKEN: "t", CORPUS_BASELINE_FILE: "" })) vi.stubEnv(k, v);
   for (const k of ["GAP_GUARD", "OPENROUTER_MODEL", "OPENROUTER_VERIFIER_MODEL", "EXTRACT_MAX_WINDOWS"]) vi.stubEnv(k, undefined);
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -64,6 +72,39 @@ describe("a run", () => {
   it("records what was used, not which variables are set", async () => {
     await run();
     expect(w.completion).toMatchObject({ status: "complete", calibration_version: "cal-test", guard_config: { gapGuard: "verifier" }, model_ids: { assessor: "anthropic/claude-sonnet-4.6", verifier: "unset" } });
+  });
+});
+
+describe("a run that can be killed", () => {
+  it("stores each verdict as soon as it is made, and says in its heartbeat how far it got", async () => {
+    w.n = 3;
+    await run();
+    expect(w.inserts).toBe(3); // one row per step, not one batch at the end
+    expect(w.rows).toHaveLength(3);
+    const committed = w.beats.find((b) => b.progress?.expected);
+    expect(committed?.progress).toMatchObject({ stage: "committed", rowsStored: 0, itemsExtracted: 3, expected: { committed: true, itemCount: 3 } });
+    expect(w.beats.map((b) => b.progress?.rowsStored).filter((n) => n !== undefined)).toEqual(expect.arrayContaining([1, 2, 3]));
+    expect(w.beats.at(-1)?.progress?.stage).toBe("storing");
+  });
+  it("records whether the expected manifest was committed before any assessment, even when the sidecar was down", async () => {
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (new URL(url).pathname === "/manifest/expected") throw new Error("connect ECONNREFUSED");
+      return real(url, init);
+    });
+    await run();
+    expect(w.beats.find((b) => b.progress?.expected)?.progress?.expected).toMatchObject({ committed: false, itemCount: 3 });
+  });
+  it("declared interrupted while it runs: it stops paying, keeps its verdicts, sends no completion and keeps the interrupted record", async () => {
+    w.n = 5; w.aliveFor = 4; // start, extract, commit, first verdict; the 5th heartbeat finds the row no longer running
+    await expect(run()).rejects.toThrow("recorded as interrupted while it was still executing");
+    expect(w.assessed).toBeLessThan(5);
+    expect(w.rows.length).toBeGreaterThanOrEqual(1);
+    expect(w.completion).toBeNull(); // the interrupted record says no completion was sent: it stays true
+    expect(w.updates).toEqual([]); // neither `failed` nor `complete` overwrites `interrupted`
+    // The step that was in flight when the run stopped is not cancelled (a model call cannot be taken back); it finishes in
+    // the background and its result is dropped. Let it end here so it does not run inside the next test.
+    await new Promise((r) => setTimeout(r, 100));
   });
 });
 

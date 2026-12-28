@@ -2,12 +2,14 @@
 // navigator walks: (:Clause)-[:CHILD]->(:Clause) and (:Clause)-[:XREF]->(:Clause).
 import neo4j, { type Driver } from "neo4j-driver";
 import { navigatorList } from "../evidence-text";
+import { assertTransport } from "../transport-policy";
 
 // Lazily construct the driver on first use (not at import) so `next build` and
 // other tooling can load this module without NEO4J_* env vars set. Cached on
 // globalThis so hot-reload / repeated calls reuse a single driver.
 const g = globalThis as unknown as { neo4j?: Driver };
 export function driver(): Driver {
+  if (!g.neo4j) assertTransport("NEO4J_URI", process.env.NEO4J_URI); // production: neo4j+s:// unless private (lib/transport-policy.ts)
   return (g.neo4j ??= neo4j.driver(
     process.env.NEO4J_URI!,
     neo4j.auth.basic(process.env.NEO4J_USER!, process.env.NEO4J_PASSWORD!),

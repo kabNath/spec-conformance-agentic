@@ -1,11 +1,13 @@
 // Qdrant — vector store for the VECTOR FALLBACK only (primary retrieval is the
 // vectorless Neo4j graph-walk). One collection per deployment, filtered by orgId.
 import { QdrantClient } from "@qdrant/js-client-rest";
+import { assertTransport } from "../transport-policy";
 
 // Lazily construct the client on first use (not at import) so `next build` and
 // other tooling can load this module without QDRANT_URL set.
 let _qdrant: QdrantClient | null = null;
 export function qdrant(): QdrantClient {
+  if (!_qdrant) assertTransport("QDRANT_URL", process.env.QDRANT_URL); // the API key must not cross a public network in clear
   return (_qdrant ??= new QdrantClient({
     url: process.env.QDRANT_URL!,
     apiKey: process.env.QDRANT_API_KEY || undefined,

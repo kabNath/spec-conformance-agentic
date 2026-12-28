@@ -1,4 +1,4 @@
-// Minimal .xlsx writer for the conformance export: one worksheet, text cells only, a bold header row, column widths.
+// Minimal .xlsx writer for the conformance export: one or more worksheets, text cells only, a bold header row, column widths.
 // It replaces exceljs, which pulled unzipper 0.10 and uuid 8 (npm advisories, docs/NPM_ADVISORIES.md) for a feature
 // this application never used (reading workbooks). The only dependency is fflate (zip), which has none.
 //
@@ -66,28 +66,41 @@ const STYLES = `${XML_HEAD}<styleSheet xmlns="${NS_MAIN}">`
   + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
   + "</styleSheet>";
 
+export type XlsxSheet = { name: string; columns: XlsxColumn[]; rows: XlsxRow[] };
+
 /** One worksheet, header row in bold, every cell a text cell. Returns the bytes of the .xlsx file. */
 export function writeXlsx(sheetName: string, columns: XlsxColumn[], rows: XlsxRow[]): Uint8Array {
-  checkSheetName(sheetName);
+  return writeXlsxSheets([{ name: sheetName, columns, rows }]);
+}
+
+/** Several worksheets, in order; each has its header row in bold and only text cells. */
+export function writeXlsxSheets(sheets: XlsxSheet[]): Uint8Array {
+  if (sheets.length === 0) throw new Error("a workbook needs at least one worksheet");
+  const names = sheets.map((sh) => checkSheetName(sh.name));
+  if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) throw new Error("worksheet names must be unique (case-insensitive)");
+  const n = sheets.length;
+  const sheetOverrides = sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
+  const sheetEntries = sheets.map((sh, i) => `<sheet name="${attr(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("");
+  const sheetRels = sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("");
   const files: Record<string, string> = {
     "[Content_Types].xml": `${XML_HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
       + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
       + '<Default Extension="xml" ContentType="application/xml"/>'
       + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-      + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      + sheetOverrides
       + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
       + "</Types>",
     "_rels/.rels": `${XML_HEAD}<Relationships xmlns="${NS_PKG_REL}">`
       + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
       + "</Relationships>",
-    "xl/workbook.xml": `${XML_HEAD}<workbook xmlns="${NS_MAIN}" xmlns:r="${NS_REL}"><sheets><sheet name="${attr(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    "xl/workbook.xml": `${XML_HEAD}<workbook xmlns="${NS_MAIN}" xmlns:r="${NS_REL}"><sheets>${sheetEntries}</sheets></workbook>`,
     "xl/_rels/workbook.xml.rels": `${XML_HEAD}<Relationships xmlns="${NS_PKG_REL}">`
-      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-      + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      + sheetRels
+      + `<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
       + "</Relationships>",
     "xl/styles.xml": STYLES,
-    "xl/worksheets/sheet1.xml": sheetXml(columns, rows),
   };
+  sheets.forEach((sh, i) => { files[`xl/worksheets/sheet${i + 1}.xml`] = sheetXml(sh.columns, sh.rows); });
   // A fixed timestamp keeps the output byte-identical for the same input (fflate's default is "now").
   const mtime = new Date(Date.UTC(1980, 0, 1, 12));
   return zipSync(Object.fromEntries(Object.entries(files).map(([name, xml]) => [name, [strToU8(xml), { level: 6, mtime }]])));

@@ -46,10 +46,16 @@ check("the other columns are unchanged", committed.req === "The terminal shall d
   check("a cell within the limit is left exactly as it is", fitCell("x".repeat(EXCEL_CELL_MAX)) === "x".repeat(EXCEL_CELL_MAX) && exportRow(row({})).req === "The terminal shall do X.");
   const emoji = fitCell("😀".repeat(EXCEL_CELL_MAX));
   check("a cut never leaves half of a surrogate pair", !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(emoji) && emoji.length <= EXCEL_CELL_MAX);
-  const wb3 = new ExcelJS.Workbook(); const ws3 = wb3.addWorksheet("t");
-  ws3.columns = [{ header: "Notes", key: "notes" }]; ws3.addRow(huge);
-  const wb4 = new ExcelJS.Workbook(); await wb4.xlsx.load(await wb3.xlsx.writeBuffer() as unknown as ArrayBuffer);
-  check("xlsx round trip: the cut cell reads back whole", String(wb4.getWorksheet("t")!.getRow(2).getCell(1).value) === huge.notes);
+  const [cut] = await readXlsxFile(Buffer.from(writeXlsx("t", [{ header: "Notes", key: "notes" }], [huge])));
+  check("xlsx round trip: the cut cell reads back whole", String(cut.data[1][0]) === huge.notes);
+  // the "Run" sheet of a partial run travels with the matrix
+  const { exportWorkbook } = await import("../lib/export-workbook");
+  const sheets = await readXlsxFile(Buffer.from(exportWorkbook([exportRow(row({}))], { status: "interrupted", partial: true, interruptionReason: "heartbeat stale" })));
+  const runSheet = sheets.find((x: { sheet: string }) => x.sheet === "Run");
+  const runText = runSheet ? runSheet.data.map((r: unknown[]) => r.join("=")).join(" | ") : "";
+  check("a partial run's export has a Run sheet saying so", sheets.length === 2 && runText.includes("Status=interrupted") && runText.includes("Partial results=") && runText.includes("Interruption=heartbeat stale"), runText);
+  const complete = await readXlsxFile(Buffer.from(exportWorkbook([exportRow(row({}))], { status: "complete", partial: false })));
+  check("a complete run's Run sheet has no partial notice", !complete[1].data.some((r: unknown[]) => r[0] === "Partial results"));
   if (failed) { console.error(`${failed} export test(s) failed`); process.exit(1); }
   console.log("all export tests passed");
 })();

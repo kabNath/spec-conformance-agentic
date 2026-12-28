@@ -42,15 +42,22 @@ model ConformanceRun {
   org             Organization           @relation(fields: [orgId], references: [id], onDelete: Cascade)
   name            String
   targetRelease   String?
-  status          String                 @default("queued") // queued|running|complete|failed
+  /// queued|running|complete|failed|interrupted. `interrupted`: the process stopped sending heartbeats while the run was
+  /// `running` (killed, restarted, timed out); set by lib/run-recovery.ts, never by the run itself. Terminal, like the others.
+  status          String                 @default("queued")
   reviewThreshold Float                  @default(0.75)
   summary         Json?
   createdBy       String? // Clerk user id
   createdAt       DateTime               @default(now())
   completedAt     DateTime?
+  /// Last sign of life of the process executing a `running` run (lib/run-recovery.ts).
+  heartbeatAt     DateTime?
+  /// Where a running run is: stage, rows stored, items extracted, expected-manifest outcome. Read to describe an interruption.
+  progress        Json?
   requirements    EvaluatedRequirement[]
 
   @@index([orgId])
+  @@index([status, heartbeatAt])
 }
 
 model EvaluatedRequirement {
