@@ -3,7 +3,11 @@ app = "sca-nk-qdrant"
 primary_region = "nrt"
 
 [build]
-  image = "qdrant/qdrant:v1.12.4"
+  # Same version as docker-compose.yml and scripts/test-integration.sh (the integration tests run against it), and the
+  # same minor as @qdrant/js-client-rest. Not yet deployed when this was set. If a qdrantdata volume already holds data
+  # from an older version, either move up one minor version per deploy, or destroy the volume and rebuild the content
+  # with `npm run ingest`.
+  image = "qdrant/qdrant:v1.18.0"
 
 [env]
   QDRANT__SERVICE__HTTP_PORT = "6333"
