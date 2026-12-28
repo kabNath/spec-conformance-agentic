@@ -37,6 +37,9 @@ check("a missing clause: the judged text is still shown", text(html(body({ cited
 check("a neighbour is labelled as not cited", text(html(body({ view: { ...v, clause: "5.3.5", isCited: false, window: null, excerpt: null } }))).includes("not cited by this verdict"));
 check("no citation: says that there is no evidence", text(html(body({ cited: null, view: null }))).includes("no evidence to show"));
 check("an older row: falls back to the stored path", text(html(body({ retrieval: null, path: ["5.3", "5.3.3"] }))).includes("Clauses opened: 5.3 → 5.3.3"));
+const many = text(html(body({ view: { ...v, xrefsIn: [{ clause: "4.1", title: "Defs", normative: null }], omitted: { children: 0, xrefsOut: 0, xrefsIn: 250 } } })));
+check("a cut list gives the full count and says how many are not listed", many.includes("Referred to by (251)") && many.includes("250 more not listed"), many);
+check("an uncut list says nothing about omissions", !t.includes("more not listed"));
 check("a caller hint is not presented as a search", text(html(body({ retrieval: hintedRetrieval("5.3.3") }))).includes("nothing was searched"));
 
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }

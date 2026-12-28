@@ -208,6 +208,22 @@ describe("evidence navigator", () => {
   });
 });
 
+describe("navigator on a damaged graph", () => {
+  it("lists each neighbour once and never the clause itself, even with a cycle and duplicate edges", async () => {
+    const sid = STD + "cyc", s = neo.driver().session();
+    try {
+      await s.run(`CREATE (a:Clause {standardId:$sid, clause:"1", title:"A", text:"a"}), (b:Clause {standardId:$sid, clause:"1.1", title:"B", text:"b"}),
+        (c:Clause {standardId:$sid, clause:"1.1.1", title:"C", text:"c"}),
+        (a)-[:CHILD]->(b), (b)-[:CHILD]->(c), (c)-[:CHILD]->(a), (a)-[:CHILD]->(c), (c)-[:XREF]->(b), (c)-[:XREF]->(b), (a)-[:XREF]->(c)`, { sid });
+      const ctx = (await neo.clauseContext(sid, "1.1.1"))!;
+      expect(ctx.ancestors.map((x) => x.clause)).toEqual(["1", "1.1"]); // the cycle used to list 1.1.1 as its own ancestor, and 1 twice
+      expect(ctx.xrefsOut.map((x) => x.clause)).toEqual(["1.1"]);
+      expect(ctx.children.map((x) => x.clause)).toEqual(["1"]);
+      expect(ctx.omitted).toEqual({ children: 0, xrefsOut: 0, xrefsIn: 0 });
+    } finally { await s.run("MATCH (c:Clause {standardId:$sid}) DETACH DELETE c", { sid }); await s.close(); }
+  });
+});
+
 describe("another organisation", () => {
   it("cannot open the row, nor read the clauses by naming the standard in its own row", async () => {
     const row = await rowLike("starts timer T901");

@@ -1,6 +1,7 @@
 // Neo4j — the clause cross-reference GRAPH. This is the substrate the vectorless
 // navigator walks: (:Clause)-[:CHILD]->(:Clause) and (:Clause)-[:XREF]->(:Clause).
 import neo4j, { type Driver } from "neo4j-driver";
+import { navigatorList } from "../evidence-text";
 
 // Lazily construct the driver on first use (not at import) so `next build` and
 // other tooling can load this module without NEO4J_* env vars set. Cached on
@@ -38,9 +39,11 @@ export async function standardInfo(standardId: string): Promise<StandardInfo | n
 }
 
 export interface ClauseRef { clause: string; title: string; normative: string | null }
-export interface ClauseContext { node: ClauseNode; ancestors: ClauseRef[]; children: ClauseRef[]; xrefsOut: ClauseRef[]; xrefsIn: ClauseRef[] }
-
-const bySection = (a: ClauseRef, b: ClauseRef) => a.clause.localeCompare(b.clause, "en", { numeric: true });
+export interface ClauseContext {
+  node: ClauseNode; ancestors: ClauseRef[]; children: ClauseRef[]; xrefsOut: ClauseRef[]; xrefsIn: ClauseRef[];
+  /** How many neighbours each list left out (lib/evidence-text.ts, NAV_LIST_MAX). */
+  omitted?: { children: number; xrefsOut: number; xrefsIn: number };
+}
 
 /** A clause with everything one step away from it, for the evidence navigator. Null if the clause is not in the graph. */
 export async function clauseContext(standardId: string, clause: string): Promise<ClauseContext | null> {
@@ -59,8 +62,11 @@ export async function clauseContext(standardId: string, clause: string): Promise
     );
     const rec = r.records[0];
     if (!rec) return null;
-    const list = (k: string) => (rec.get(k) as ClauseRef[]).sort(bySection);
-    return { node: rec.get("node") as ClauseNode, ancestors: list("ancestors"), children: list("children"), xrefsOut: list("xrefsOut"), xrefsIn: list("xrefsIn") };
+    const node = rec.get("node") as ClauseNode;
+    const list = (k: string) => navigatorList(node.clause, rec.get(k) as ClauseRef[]);
+    const [ancestors, children, xrefsOut, xrefsIn] = ["ancestors", "children", "xrefsOut", "xrefsIn"].map(list);
+    return { node, ancestors: ancestors.list, children: children.list, xrefsOut: xrefsOut.list, xrefsIn: xrefsIn.list,
+      omitted: { children: children.omitted, xrefsOut: xrefsOut.omitted, xrefsIn: xrefsIn.omitted } };
   } finally { await session.close(); }
 }
 
