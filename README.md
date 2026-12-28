@@ -80,9 +80,11 @@ requires AWS credentials: run `terraform apply`, then add the GitHub secrets.
 
     # 1. Provision AWS (ECR, App Runner x2, RDS, GitHub OIDC role); point at
     #    managed Qdrant Cloud / Neo4j Aura endpoints.
+    #    Read infra/terraform/README.md first (state backend, private subnets
+    #    with a NAT gateway, secrets passed as TF_VAR_* environment variables).
     cd infra/terraform
-    cp terraform.tfvars.example terraform.tfvars   # fill in the values
-    terraform init && terraform apply
+    cp terraform.tfvars.example terraform.tfvars   # non-secret values only
+    terraform init && terraform plan               # review the plan, then apply
     #    -> outputs: app_url, ecr repos, github_deploy_role_arn, db_address
 
     # 2. In GitHub repo settings add:
@@ -92,7 +94,8 @@ requires AWS credentials: run `terraform apply`, then add the GitHub secrets.
 
     # 3. Run the deploy workflow manually (deploy.yml, workflow_dispatch): it
     #    builds and pushes both images to ECR and starts App Runner. The app is
-    #    then live at app_url.
+    #    then live at app_url. Run it from main: the deploy role trusts only
+    #    refs/heads/main unless github_deploy_refs/environments say otherwise.
 
 End-to-end deploy: OIDC (no long-lived keys), ECR, App Runner, RDS, no stubs.
 `terraform apply` and the GitHub secrets require an AWS account.
