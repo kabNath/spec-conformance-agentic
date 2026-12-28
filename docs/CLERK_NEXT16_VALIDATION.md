@@ -135,8 +135,8 @@ The four findings of the first check were fixed on this branch. What changed, an
   `401` with `{"error":"Unauthenticated"}` (JSON, no `Location`). Pages keep the redirect to `/sign-in`. **Tested:** the
   real `clerkMiddleware` returns 401 JSON for GET/POST/DELETE on every `/api/runs*` route, for a forged bearer token, for
   a development-format key (no handshake) and for a request sent with `Accept: text/html`; pages still get 307.
-  Side effect to know: the "Export .xlsx" link is a plain `<a href>`; with an expired session it now shows the 401 JSON
-  instead of the sign-in page (checklist item 9).
+  The UI turns these JSON answers into a readable notice with a sign-in or onboarding link; the "Export .xlsx" link,
+  which showed the 401 JSON body, is now a button that fetches the file (section 5.1, checklist items 6 to 9).
 - **F2. Page paths containing a dot skipped the gate.** The matcher excluded every path containing a dot. **Fix:** the
   first matcher entry now skips only static asset extensions, in the style Clerk recommends
   (`[^?]*\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)`), still a static
@@ -157,7 +157,7 @@ The four findings of the first check were fixed on this branch. What changed, an
   redirect first. **Tested:** with a mocked `auth`, every `/api/runs*` route gives 403 JSON and every protected page
   307 → `/onboarding`; `requireOrg()` throws `TenantError` 401/403; each route handler returns 401/403 JSON without
   touching the database, the graph, the vector store, uploads or the pipeline. Not tested end to end with a real Clerk
-  session (needs a Clerk instance: checklist items 2 and 9b).
+  session (needs a Clerk instance: checklist items 2 and 9).
 - **F4.** Comments said "Next.js 15" (`Dockerfile` line 1, `README.md`). **Fix:** now "Next.js 16".
 
 Standalone smoke test **after** the fixes (same method as section 3: `npm run build` with an invented production-format
@@ -178,29 +178,103 @@ Demo mode is unchanged: with `DEMO_MODE=1`, outside production and on `localhost
 API routes alike, and `requireOrg()` returns the fixed demo tenant (tested in both middleware files and in
 `tests/tenant.test.ts`).
 
-## 5. Checklist of real verifications (owner's Clerk development instance and/or a deployment)
+## 5. Checklist of real verifications (owner's Clerk development instance)
 
-Prerequisites, by the owner: a Clerk **development** instance with Organizations enabled; its publishable key passed at
-**build** time and its secret key at run time; the app reachable on an origin allowed by the instance (for a dev
-instance, `http://localhost:3000` works). Use a local build (`npm run build && npm start`) for items 1 to 9; items 10 and
-11 need a deployment. Two test users (A, B) and two organisations (Org1 with A as member, Org2 with B; then A invited
-to Org2) are enough. Record for each item: date, commit, pass/fail, and a note.
+Everything in this section needs a signed-in Clerk session, which cannot be produced offline (a session token is signed
+by a Clerk instance). It is written to be run by the owner, on the owner's own Clerk **development** instance, on a
+local machine. No Clerk account, instance or key was created for this work, and none is needed by anything in 5.1.
 
-| # | action | expected result |
+### 5.1 Already verified locally, without Clerk (no action needed)
+
+| what | how | result |
 |---|---|---|
-| 1 | Open `/dashboard` in a private window | redirect to the Clerk handshake (dev instance) then to `/sign-in`; the sign-in widget renders (no infinite redirect, no 500) |
-| 2 | Sign up / sign in as A (no organisation yet) | lands on `/onboarding` with `<CreateOrganization>`; `/dashboard` and `/runs/new` redirect to `/onboarding` (no loop); in the browser console, `fetch("/api/runs/x")` gives 403 JSON `{"error":"No active organization selected"}` |
-| 3 | Create Org1 | redirect to `/dashboard`; Sidebar shows Org1 in the `OrganizationSwitcher`; `/settings` shows Org1's id or slug and A's user id |
-| 4 | Create a run, open it, download the export (`/api/runs/<id>/export`) | 200; `.xlsx` opens in Excel/LibreOffice; evidence panel loads (`/api/runs/<id>/evidence/<row>`) |
-| 5 | Session refresh: keep the run page open for more than 2 minutes (Clerk session tokens last 60 s), then export again and navigate | 200 each time, no redirect to `/sign-in`, no handshake loop (watch the browser network tab: `__session` is refreshed) |
-| 6 | Organisation switch: invite A to Org2, accept, switch to Org2 in the `OrganizationSwitcher` | dashboard lists only Org2's runs; opening Org1's run URL or `/api/runs/<org1-run>/export` gives 404; switching back shows Org1's runs again |
-| 7 | Cross-tenant: as B (Org2 only), request A's run id on `/runs/<id>`, `/api/runs/<id>`, `/api/runs/<id>/export`, `/api/runs/<id>/evidence/<row>` | 404 each time; no data from Org1 in the response |
-| 8 | Sign out with the `UserButton` | back to a public page; `/dashboard` then redirects to `/sign-in` and `/api/runs/<id>` answers 401 JSON (no redirect); the browser Back button does not show protected data after a reload |
-| 9 | Session expiry on an API call: sign out in another tab, then (a) start a run creation and open the evidence panel from the first tab, (b) as a signed-in user, leave the active organisation (or delete it) in another tab and repeat | (a) 401 JSON, no redirect, the UI shows an error rather than a JSON parse failure; (b) 403 JSON. The "Export .xlsx" link is a plain link: with an expired session it shows the 401 JSON body; record whether that is acceptable or the link should send to `/sign-in` |
-| 10 | API keys: `npm run api-key:create -- <Org1 id>` against the deployment database; call `/api/v1/...` and `/api/mcp` with and without the key | with the key: 200 and only Org1's data; without a key or with a wrong one: 401; no Clerk cookie is needed or used |
-| 11 | Deployed image (Fly or Docker): build with `--build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=<dev publishable key>`, run with `CLERK_SECRET_KEY` as a secret; repeat items 1, 3, 4, 8 on the deployed origin | same results; add the deployed origin to the instance's allowed origins / redirect URLs first |
-| 12 | Clerk dashboard: no webhook endpoint is configured for this app | nothing to verify: the repository has no Clerk webhook route (searched: no `webhook`/`svix` code). If one is added later, test signature verification and replay |
-| 13 | After a future `middleware.ts` → `proxy.ts` rename: re-run `npx vitest run tests/middleware*.test.ts tests/tenant.test.ts tests/api-tenant-status.test.ts`, then items 1, 4, 5, 8; also open `/runs/a.b` signed out | same results as above; `/runs/a.b` redirects to `/sign-in` (the gate runs on dotted page paths) |
+| API routes keep JSON 401/403 when the session has expired or no organisation is active | `tests/middleware.test.ts`, `tests/middleware-auth.test.ts`, `tests/tenant.test.ts`, `tests/api-tenant-status.test.ts` (section 2) | pass |
+| The UI turns a 401 into "Your session has expired. Sign in again to continue." with a "Sign in again" link to `/sign-in?redirect_url=<current path and query>`, and the no-organisation 403 into "No organisation is selected." with a "Choose an organisation" link to `/onboarding`; any other 403 keeps its own message; `redirect_url` is only ever a same-origin path (`//host`, backslashes, control characters and absolute URLs are refused) | `lib/session-problem.ts`, `components/SessionNotice.tsx`; `tests/session-problem.test.ts` (vitest) | pass |
+| "Export .xlsx" is a button that fetches the file: download under the server's file name, busy state, notice on 401/403, short message on another error | `app/(app)/runs/[id]/ExportButton.tsx`, `lib/export-download.ts`; `tests/export-download.test.ts` (vitest, mocked fetch) and `tests/browser/evidence-navigator.spec.ts` (Playwright, real component in the harness) | pass |
+| Evidence navigator: the notice instead of "Try again" on 401 and on the no-organisation 403; the "Sign in again" link followed from the keyboard lands on `/sign-in` with the right `redirect_url` (a stand-in page in the harness, not Clerk) | `tests/browser/evidence-navigator.spec.ts` | pass |
+| New run (`POST /api/runs`): the notice on 401/403; a non-JSON body or a network failure no longer throws | `app/(app)/runs/new/NewRunClient.tsx` (shares the tested helper); **no browser test** (the page needs the Next router) | read and type-checked only |
+| The seed of 5.3 inserts cleanly into a database migrated with `prisma migrate deploy`, twice (idempotent); the run page component renders its rows; the export workbook is written; the evidence of each row answers 200 for its organisation and 404 for the other | throw-away Postgres 16 container, `docs/clerk-check-seed.sql`, invented organisation ids | pass |
+| The sign-in page honours `redirect_url` | `<SignIn fallbackRedirectUrl="/dashboard" />` replaces the deprecated `afterSignInUrl` (Clerk: a `redirect_url` query parameter wins over a fallback, not over a force redirect) | read only: **item 6 below verifies it** |
+
+### 5.2 One-time setup in the Clerk dashboard (owner)
+
+Labels are those of the Clerk dashboard at the time of writing; they may differ slightly.
+
+1. Sign in at `https://dashboard.clerk.com`, **Create application**, name it for example `spec-conformance-dev`, sign-in
+   option **Email** (with password or email code). A new application starts on its **Development** instance: check
+   that the instance selector at the top shows *Development*.
+2. **Configure → Organization management → Settings** (or **Organizations**): turn on **Enable organizations**. Keep
+   "Allow users to create organizations" on (the app's `/onboarding` page uses `<CreateOrganization>`).
+3. **Users → Create user** twice: user A and user B (email + password). In a development instance an address of the
+   form `name+clerk_test@example.com` accepts the verification code `424242`, so no real mailbox is needed.
+4. **Organizations → Create organization**: `Org2`, with B as its admin. (Org1 is created by A through the app in item 3.)
+5. **Configure → API keys** (or **API Keys**): copy the **Publishable key** (`pk_test_…`) and the **Secret key**
+   (`sk_test_…`) into a file `.env.local` at the root of the checkout (template below). Never commit it: check with
+   `git check-ignore -v .env.local` (expected: `.gitignore:16:.env.*` followed by `.env.local`) and `git status --short` (it must not
+   appear). The Docker build context excludes it too (`.dockerignore`).
+6. Nothing else: for a development instance `http://localhost:3000` is accepted without adding an origin, and the app
+   needs no webhook (item 13).
+
+`.env.local` for this checklist (only Postgres is needed: the seeded rows have no citation, so neither Neo4j, Qdrant,
+the sidecar nor a model is called). Leave `OPENROUTER_API_KEY` **unset**, so that no paid call can happen even if a run
+is started by mistake:
+
+```
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...   # from step 5
+CLERK_SECRET_KEY=sk_test_...                    # from step 5
+DATABASE_URL=postgresql://postgres:clerkcheck@127.0.0.1:5432/conformance
+```
+
+### 5.3 Local start against the instance (owner, on the commit under test)
+
+```
+# a throw-away database on 127.0.0.1 only
+docker run -d --name sca-clerk-pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=clerkcheck -e POSTGRES_DB=conformance postgres:16-alpine
+set -a; . ./.env.local; set +a                       # the Prisma CLI does not read .env.local by itself
+npx prisma migrate deploy
+npx prisma generate && npm run build                 # the publishable key is inlined now (section 3): rebuild after changing it
+npm start                                            # http://localhost:3000 ; the warning '"next start" does not work with "output: standalone"' is expected and harmless here
+```
+
+After item 3 (Org1 exists), copy the two organisation ids (`org_…`, in **Organizations** in the dashboard, or on the
+app's `/settings` page) and insert the synthetic runs (no model call; not conformance results):
+
+```
+docker exec -i sca-clerk-pg psql -v ON_ERROR_STOP=1 -U postgres -d conformance -v org1=<Org1 id> -v org2=<Org2 id> < docs/clerk-check-seed.sql
+```
+
+It creates `clerk-check-run-org1` (rows `clerk-check-row-org1` and `clerk-check-row-org1-b`; the second one's text starts
+with `=1+1` and has two lines) and `clerk-check-run-org2` (row `clerk-check-row-org2`). At the end:
+`docker rm -fv sca-clerk-pg`, then delete `.env.local` or keep it outside any commit.
+
+Browser: a private window, with the developer tools open on the **Console** and **Network** tabs. "Console:" below means
+typing the line in the console of the app's tab.
+
+### 5.4 Items (owner fills the last column: date, commit, pass/fail, note)
+
+| # | steps | expected result | observed |
+|---|---|---|---|
+| 1 | Signed out, open `http://localhost:3000/dashboard` | redirect through the Clerk handshake (development instance) to `/sign-in`; the sign-in widget renders; no infinite redirect, no 500 | |
+| 2 | Sign in as A (no organisation yet). Then open `/dashboard` and `/runs/new`. Console: `await fetch("/api/runs/x").then(async r => [r.status, await r.text()])` | lands on `/onboarding` with the "Create your organization" form; `/dashboard` and `/runs/new` redirect to `/onboarding` (no loop); the fetch gives `[403, '{"error":"No active organization selected"}']` | |
+| 3 | On `/onboarding`, create `Org1`. Then open `/settings`. Then run the seed command of 5.3 | redirect to `/dashboard`; the sidebar's organisation switcher shows Org1; `/settings` shows Org1's id and A's user id; the seed prints three `INSERT` lines and no error | |
+| 4 | Open `/runs/clerk-check-run-org1`. Click each row: the evidence navigator answers. Click **Export .xlsx** (also once with the keyboard: Tab to it, Enter). Open the file in **Microsoft Excel** (and LibreOffice if available) | the matrix shows the two synthetic rows; the navigator shows "no evidence to show" for each (no error); the button shows "Exporting…" briefly, then a file `Clerk_check_Org1_conformance.xlsx` is downloaded; Excel opens it **without a repair prompt**; sheets `Conformance matrix` and `Run`; bold header row; column widths applied; the `=1+1 …` cell shows that text, not `2`; the two-line cell shows two lines | |
+| 5 | Session refresh: keep `/runs/clerk-check-run-org1` open for more than 2 minutes (session tokens last 60 s), then click **Export .xlsx** again and click a row | the export downloads and the row loads; no redirect to `/sign-in`; in the Network tab, no handshake loop | |
+| 6 | **Expired session, export (new UI).** On `/runs/clerk-check-run-org1`, console: `document.cookie = "__session=; Max-Age=0; path=/"`, then **immediately** click **Export .xlsx** (Clerk recreates the cookie within about a minute; if the export downloads, repeat faster). Console, right after the same cookie deletion: `await fetch(location.pathname.replace("/runs/", "/api/runs/") + "/export").then(async r => [r.status, await r.text()])`. Then click the **Sign in again** link | under the button: "Your session has expired. Sign in again to continue." and a link **Sign in again** whose address is `/sign-in?redirect_url=%2Fruns%2Fclerk-check-run-org1`; no download, no JSON shown as a page; the fetch gives `[401, '{"error":"Unauthenticated"}']`; the link opens `/sign-in`, and after signing in (or at once, A being still signed in for Clerk) the browser is back on `/runs/clerk-check-run-org1`, **not** on `/dashboard` | |
+| 7 | **Expired session, evidence and new run (new UI).** (a) On the run page, delete the cookie as in 6, then immediately click the other row. (b) Open `/runs/new`, choose any two small `.txt` files, delete the cookie as in 6, then immediately click **Run conformance check** | (a) the evidence navigator shows the same notice with **Sign in again** (no "Try again"), link `redirect_url=%2Fruns%2Fclerk-check-run-org1`; (b) under the form, the same notice, link `redirect_url=%2Fruns%2Fnew`; no run is created (`/dashboard` lists no new run) and the Network tab shows `POST /api/runs` → 401. If Clerk recreated the cookie first, the run starts and then fails, since no model key is configured (no paid call is possible): repeat faster | |
+| 8 | **Real sign-out in another tab.** Keep `/runs/clerk-check-run-org1` open in tab 1; in tab 2, sign out with the user button. Back in tab 1, click **Export .xlsx** | either tab 1 moves to `/sign-in` by itself (Clerk notices the sign-out), or the button shows the expired-session notice; record which. Never a JSON page, never a download. Sign in again: back on the run page (if the notice was used) | |
+| 9 | **No active organisation (new UI).** On `/runs/clerk-check-run-org1`, console: `await window.Clerk.setActive({ organization: null })`, then click **Export .xlsx**. Console: `await fetch("/api/runs/clerk-check-run-org1").then(async r => [r.status, await r.text()])`. Then reselect Org1 in the switcher | either the page moves to `/onboarding` by itself, or the button shows "No organisation is selected." with a link **Choose an organisation** to `/onboarding`; record which. The fetch gives `[403, '{"error":"No active organization selected"}']`. Note: `/onboarding` only offers to create an organisation (`<CreateOrganization>`), not to pick an existing one; the sidebar switcher does that once an organisation is active again | |
+| 10 | **Organisation switch.** In the dashboard, **Organizations → Org2 → Members**: add A. In the app, switch to Org2 with the sidebar switcher. Open `/runs/clerk-check-run-org1`. Console: `await fetch("/api/runs/clerk-check-run-org1/export").then(r => r.status)` and `await fetch("/api/runs/clerk-check-run-org1/evidence/clerk-check-row-org1").then(r => r.status)`. Switch back to Org1 | `/dashboard` lists only `Clerk check Org2`; the Org1 run page redirects to `/dashboard`; both fetches give `404`; after switching back, `Clerk check Org1` is listed again | |
+| 11 | **Cross-tenant.** Sign out, sign in as B (Org2 only). Open `/runs/clerk-check-run-org1`; console: the same two fetches as in 10, plus `await fetch("/api/runs/clerk-check-run-org1").then(r => r.status)` | the page redirects to `/dashboard`, which lists only `Clerk check Org2`; each fetch gives `404`; nothing from Org1 appears | |
+| 12 | **Sign out.** Sign out with the user button; open `/dashboard`; console: `await fetch("/api/runs/clerk-check-run-org1").then(async r => [r.status, r.headers.get("location"), await r.text()])`; press Back, then reload | back on a public page; `/dashboard` redirects to `/sign-in`; the fetch gives `[401, null, '{"error":"Unauthenticated"}']` (no redirect); after the reload no protected data is shown | |
+| 13 | Clerk dashboard: **Webhooks** | nothing to configure: the repository has no Clerk webhook route (no `webhook`/`svix` code). If one is added later, test signature verification and replay | |
+| 14 | **Docker image** (same instance; stop `npm start` first). `docker build --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" -t sca-web:clerk-check .` then `docker run --rm --name sca-clerk-web --network host -e HOSTNAME=127.0.0.1 -e PORT=3000 -e CLERK_SECRET_KEY -e DATABASE_URL sca-web:clerk-check` (in the shell where `.env.local` was loaded, 5.3). Repeat items 1, 4, 6 and 12 | same results as on the local build. `--network host` lets the container reach the database on 127.0.0.1 (Linux engine; Docker Desktop needs host networking turned on in its settings); `HOSTNAME=127.0.0.1` keeps the server off other interfaces. At the end: `docker rmi sca-web:clerk-check` | |
+
+Optional, outside this checklist: API keys (`npm run api-key:create -- <Org1 id>`, then `/api/v1/...` and `/api/mcp`
+with and without the key: 200 with only Org1's data, 401 without) do not involve Clerk and are covered by
+`tests/api` and `tests/mcp`; a deployment (Fly) needs the deployed origin added to the instance first and is not part of
+this branch. After a future `middleware.ts` → `proxy.ts` rename: re-run
+`npx vitest run tests/middleware*.test.ts tests/tenant.test.ts tests/api-tenant-status.test.ts`, then items 1, 4, 5, 6
+and 12, and open `/runs/a.b` signed out (expected: redirect to `/sign-in`).
 
 What this checklist does not cover: Clerk production-instance specifics (custom domain, satellite domains, production
 OAuth credentials), which only matter when the owner moves to a production instance.
