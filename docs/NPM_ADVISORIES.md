@@ -176,3 +176,19 @@ the earlier state; it is updated separately.
 5. CI uses Node 20: keep it at ≥ 20.19 (vite 7) and consider moving CI and the Docker base image to Node 22.
 6. Re-run `npm audit` regularly (or enable Dependabot alerts on the repository): the count went from 13 in the earlier note
    to 27 on the day of this review.
+
+## Compatibility of the xlsx writer with real readers (28 Dec 2026, local)
+
+Three workbooks written by `lib/xlsx.ts` were opened by independent readers: hostile values in one sheet (formula-like text,
+leading zeros, `TRUE`, CRLF, markup, a literal `_x0041_`, accents, CJK, an emoji, a control character, a 32,767-character
+cell), a two-sheet workbook, and the export of an interrupted run (`Conformance matrix` and `Run` sheets).
+
+| reader | version | result |
+|---|---|---|
+| LibreOffice Calc, headless (Debian bookworm container) | 7.4.7.2 | every sheet opened and exported; values read as text (the formula-like cell exports its text, not a computed value); `_x0041_` shown literally; accents, CJK and emoji intact; the 32,767-character cell whole; the control character removed |
+| openpyxl | 3.1.5 | both sheets, bold header, every cell a string, 32,767-character cell whole; it shows the protected literal as `_x005F_x0041_` because openpyxl does not decode the OOXML escape (Excel and LibreOffice do) |
+| python-calamine | latest on PyPI, 28 Dec | every sheet and row read |
+| read-excel-file (tests), exceljs 4.4.0 (earlier check) | – | as in the sections above |
+
+**Not checked:** Microsoft Excel (not available here), Google Sheets, Apple Numbers. Opening the export in Excel stays an item
+of the manual checklist in `docs/CLERK_NEXT16_VALIDATION.md`.
