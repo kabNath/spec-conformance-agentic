@@ -16,15 +16,16 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 | repo | branch | state |
 |---|---|---|
 | `kabNath/vidimus` | `main` `51e80ec` | PR #3, #4, #5, the governance PR #7 and **PR #6 merged** (merge commit `51e80ec`, 26 Dec 2026 08:40 UTC, by the owner; parents `3f8018f` and `7463529`, same tree as `7463529`). No tag, nothing on PyPI from this work. **CI green, 11 of 11** (run 51923139024, read from the GitHub API; §5) |
-| `kabNath/spec-conformance-agentic` | `main` `198c25f` | **PR #5 and PR #6 merged** by the owner: the pin `51e80ec` and the work of `feat/vidimus-dedup`. CI green, 5 of 5 (run 52237928430, read from the GitHub API) |
+| `kabNath/spec-conformance-agentic` | `main` `09e361e` | **PR #14, #7, #8, #9, #10, #11 and #12 merged** on 28 Dec 2026 (merge commits, by Claude Code with the owner's authorisation, each pinned to its validated head; §1.1). **CI of `main` green after every merge**, last run 52284653437, 7 of 7 (§5). Pin unchanged, `51e80ec` |
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `3b12f60` | **PR #5 merged** into `main` (`8921e4f`); `3b12f60` (pin `0669555` → `51e80ec`) pushed on 26 Dec with the owner's authorisation. **CI green, 4 of 4**, on the re-run of the pull-request run; the push run's single attempt stays red (§5, D1) |
 | `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | **merged** into `main` through PR #6 (`198c25f`); last head `1578359`, CI green, 5 of 5, on the pin, including the build from `requirements.txt` alone (run 52234459914) |
-| `kabNath/spec-conformance-agentic` | `docs/register-release-preparation` | **local only**: this register, `docs/SCIENTIFIC_STATUS.md`, `docs/PROTOCOLS_REMAINING.md`, corrections to `eval/BENCHMARK-V3.md` (§1.1) |
+| `kabNath/spec-conformance-agentic` | `docs/register-release-preparation` | **local only, superseded and kept**: replaced by `docs/register-public` (merged through PR #12), whose wording of unpublished Vidimus security fixes is generic |
+| `kabNath/spec-conformance-agentic` | `chore/npm-advisories` `6dac873` | **PR #13 open, not merged**: waits for the owner's Clerk checklist (`docs/CLERK_NEXT16_VALIDATION.md` §5). CI green 12/12; merges cleanly with `main` `09e361e` |
 | `kabNath/vidimus` | `feat/release-preparation` `a6de69c` | **superseded, kept**: split on 28 Dec into `feat/b9-signing-keys` and `feat/b4-b10-release-tools` (§1.1). Backed up as the local branch `backup/release-preparation-a6de69c` and as a verified bundle in the repository's `.git/backups/`. Not pushed |
 
 Production pin on this branch: **`51e80ec`** (vidimus-audit 0.1.0a4, the merge commit of vidimus PR #6), moved on 26 Dec 2026 with the owner's authorisation, through PR #5's branch. Previously `f031962` (0.1.0a3). Pushed on 26 Dec; **CI tests it** (run 51929684306, §5).
 
-### 1.1 Branches of 28 Dec, awaiting the owner's review and merge
+### 1.1 Branches of 28 Dec: Spec Conformance merged except PR #13; Vidimus awaiting the owner's sign-off
 
 "Local checks" ran on 28 Dec on a developer machine. **Spec Conformance**: the branches below were pushed on 28 Dec (no pull
 request, no merge); the CI of each pushed commit is in the table. **Vidimus**: nothing pushed, no CI. Vidimus branches need the
@@ -46,7 +47,7 @@ order; every merge is a merge commit.
 Superseded and kept: `feat/release-preparation` `a6de69c`, backed up as `backup/release-preparation-a6de69c` and as a verified bundle
 in the repository's `.git/backups/`.
 
-**Spec Conformance** (`main` = `198c25f`)
+**Spec Conformance** (`main` was `198c25f`; now `09e361e`, see the merge table below)
 
 | # | branch | tip | content | local checks (branch alone) |
 |---|---|---|---|---|
@@ -57,6 +58,31 @@ in the repository's `.git/backups/`.
 | 5 | `feat/human-validation-kit` | `80cd6aa` | protocol and offline tooling for the human validation of the 65 expected requirements; merge of 3 to resolve the lint script | vitest 281 after the merge |
 | 6 | `docs/register-public` | this branch (one commit on `main`; replaces the local `docs/register-release-preparation`, whose wording of unpublished Vidimus security fixes was too detailed for a public repository) | register, `docs/SCIENTIFIC_STATUS.md`, `docs/PROTOCOLS_REMAINING.md`, corrections to `eval/BENCHMARK-V3.md` | – |
 | 7 | `chore/npm-advisories` | see the pull request | npm advisories 27 → **0** (vitest 4, LangChain 1.x with zod 4, Next 16, exceljs replaced by a minimal `.xlsx` writer on fflate); **D15** offline Clerk tests and `docs/CLERK_NEXT16_VALIDATION.md`; merges of 4 and 5 with the export conflict resolved (several worksheets; the `Run` sheet of interrupted runs kept) | `npm audit` 0; vitest 366; browser 8/8; integration 20/20; build |
+
+**Merged on 28 Dec 2026** (owner's authorisation; merge commits only; before each merge `origin/main` was merged into the branch with a
+merge commit, its CI re-run, and the merge pinned to that validated head with `--match-head-commit`; no rebase, no force-push):
+
+| order | PR | branch | validated head | checks on that head | merge commit | `main` CI after the merge |
+|---|---|---|---|---|---|---|
+| 0 | #14 | `fix/manifest-retry-idempotent` | `6dd5d68` | 10/10 | `581a944` | run 52276987325, 5/5 |
+| a | #7 | `ci/maintenance` | `b287b02` | 10/10 | `26c1219` | run 52279524001, 5/5 |
+| b | #8 | `fix/terraform-security` | `1d0a2c3` | 12/12 | `b684d78` | run 52280579696, 6/6 |
+| c | #9 | `feat/module-hardening` | `5427ffb` | 12/12 | `eb633f0` | run 52281498904, 6/6 |
+| d | #10 | `test/navigator-browser` | `4f4aa38` | 14/14 | `dd47151` | run 52282450469, 7/7 |
+| e | #11 | `feat/human-validation-kit` | `65dcff3` | 14/14 | `1a0dcb7` | run 52283607702, 7/7 |
+| f | #12 | `docs/register-public` | `7959eda` | 14/14 | `09e361e` | run 52284653437, 7/7 |
+| g | #13 | `chore/npm-advisories` | `6dac873` | 12/12 | **not merged** (Clerk checklist) | – |
+
+"Checks" counts the `push` and `pull_request` jobs of the workflow `ci`; none was skipped or cancelled.
+
+**PR #14** fixed a defect found by the `pull_request` CI of #8 and #11: the sidecar signs a manifest with the time in whole seconds,
+so a retry of the same request that crossed a second boundary was refused with 409. A retry is now idempotent when only the signing
+time and what depends on it differ; the signer must be the same and the first signed manifest is kept. Tested for integrity,
+signer, eleven content changes, completion manifests and concurrency, with mutation checks.
+
+**Regression check of `main` `09e361e`** (28 Dec, local): `tsc`, lint, unit, vitest 284, build, browser 8/8, `terraform fmt`,
+`validate` and `test` 13/13, the 14 sidecar suites against the pinned Vidimus, integration 20/20. `npm audit`: 27 (3 critical,
+10 high, 14 moderate) until PR #13 is merged. `main` with PR #13 merged locally: vitest 482, build, `npm audit` 0, browser 14/14.
 
 **CI of the pushed Spec Conformance commits** (28 Dec, workflow `ci`, all jobs `success`): `ci/maintenance` `57cdb8f` run
 52261231651, 5/5; `fix/terraform-security` `6fd11be` run 52261237316, 6/6 (including the new offline Terraform job);
@@ -208,6 +234,8 @@ Same subject and same two blockers. The difference: the original names the publi
 | spec-conformance `3b12f60` (PR #5) | **pull-request run 51927101809 green, 4 of 4, at attempt 2** (re-run by the owner after removing the variables; the owner reports `51e80ec` in the logs, not readable here). Push run 51927092403: red, single attempt, not re-run. First attempts **red**: `vidimus-svc` fails at the step "Resolve the vidimus ref" (exit code 1, read from the public annotations; the log needs admin rights); node, self-hosted stack, backup and restore pass. Cause inferred and reproduced locally: a non-empty `VIDIMUS_REF` or `VIDIMUS_MATCH_BRANCH` in the job (D1) |
 | spec-conformance `990936e` | **green, 5 of 5** (run 51927095683): node, `vidimus-svc`, self-hosted stack, integration, backup and restore. **Does not establish the pin**: which vidimus ref the jobs resolved is not readable from outside, and the PR #5 run of the same minute points to a variable still set (D1) |
 | spec-conformance `1c1aa31` | **green, 5 of 5, on the pin** (run 51929684306): node, `vidimus-svc`, self-hosted stack, integration, backup and restore. Annotations of `vidimus-svc`, `selfhost` and `integration`: `51e80ecc0bd97a2ee957e3e76c9ad7a4dada03e7 — the pin of vidimus-svc/requirements.txt`, no warning; read from the public check-runs API |
+| spec-conformance `main` `581a944` … `09e361e` | **green after each of the seven merges of 28 Dec** (runs 52276987325, 52279524001, 52280579696, 52281498904, 52282450469, 52283607702, 52284653437; 5 to 7 jobs, all `success`, read from the GitHub API); §1.1 |
+| spec-conformance PR #8 and #11, `pull_request` runs of 28 Dec 10:16 | **red, 1 job each** (`vidimus-svc`: "an identical re-commit is idempotent"); the `push` runs of the same commits were green. Cause: a defect on `main`, fixed by PR #14; not re-run, the branches were updated instead |
 | later commits | GitHub Actions page of the branch; add a line here when the result changes |
 
 This branch, pushed with PR #5's resolver, resolves vidimus to the pin `51e80ec` unless `VIDIMUS_REF` or `VIDIMUS_MATCH_BRANCH` is set in the job. Since `1c1aa31` each job that uses vidimus states the ref in an annotation; run 51929684306 is the first shown to test the pin.
@@ -231,3 +259,4 @@ This branch, pushed with PR #5's resolver, resolves vidimus to the pin `51e80ec`
 | 28 Dec 2026 | Module review on `feat/module-hardening` (local, not pushed): seven focused fixes with tests, no paid call, stand-in model and embedder, invented text. Search over several specs ranked as one list and embedded once; navigator replies and extraction section labels validated; optional keyword and hybrid seeds (reciprocal rank fusion, Lucene-safe query; default stays vector, quality not measured); navigator lists de-duplicated and bounded; Excel cell limit; spans for the manifest commitment and store. vitest 124 → 157, integration 13 → 16, unit tests, lint, types and build pass. No CI run. Details and what remains: `docs/MODULE_REVIEW_2026-12.md`. |
 | 28 Dec 2026 | Vidimus `feat/release-preparation` backed up and split into `feat/b9-signing-keys` and `feat/b4-b10-release-tools`, nothing lost (§1.1). New local branches: a dedicated vidimus security branch (findings fixed with tests; behaviour changes; details withheld until published), `test/contract-and-coverage` (contract tests, coverage 85 %), `ci/maintenance` in both repos; spec-conformance `chore/npm-advisories` (27 → 3) and `feat/module-hardening`. Audit of 61 claimed results against their receipts: 45 verified, 9 reported only, 6 mismatches (corrected, none changes a gate or a result), 1 without stored evidence (A4 browser checks). B3 and B4 stay failed, B5 blocked by B4's gate, B7 inconclusive. Protocols of the remaining experiments in `docs/PROTOCOLS_REMAINING.md`. No push, no CI run on these branches, no training, no paid call, no key created |
 | 28 Dec 2026 | Owner approved D14–D18 and further independent work. Done on local branches (§1.1): Terraform security fixes (offline tests, no apply); Clerk under Next 16 tested offline, real checklist for the owner; npm advisories 27 → 0 (exceljs replaced); research tests in a separate CI workflow; security hardening and interrupted-run reports (Vidimus, details withheld until published) and interrupted runs, transport policy (Spec Conformance); human validation kit for the 65 requirements (no annotation); B6 cases and DPLL against an exhaustive reference (six fixes, five change verdicts); A4 browser tests (the 13 historical checks stay unevidenced; their files preserved outside the repository). Evidence search of the 9 results reported only: 3 now verified, 7 partial (the A4 browser checks included), none missing outright; totals 48 verified, 7 partial, 6 mismatches (corrected). Budget estimates updated (D17). Both repositories' branches merged together locally in the proposed order and checked; three cross-branch defects fixed. D11 and D12 remain the owner's. No push, no CI run on these branches, no training, no paid call, no key created or used |
+| 28 Dec 2026 | Seven Spec Conformance pull requests opened (#7–#13) with the owner's authorisation, after a scan for secrets, private paths and unpublished vulnerability details. The `pull_request` CI of #8 and #11 found an intermittent sidecar failure; cause a real defect on `main` (a retried manifest commit across a second boundary refused with 409); fixed and tested in PR #14, merged. #14, #7, #8, #9, #10, #11, #12 merged in this order by merge commit, each after `origin/main` was merged into it and its CI re-run, each pinned to its validated head; `main` CI green after every merge; regression check of `09e361e` passed (§1.1). PR #13 stays open until the owner's Clerk checklist. Vidimus: nothing pushed; sign-off script prepared and dry-run in a throwaway clone; a further security fix added to the dedicated security branch (details withheld under vidimus `SECURITY.md`); the pin is unchanged. |
