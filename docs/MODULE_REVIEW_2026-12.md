@@ -66,8 +66,6 @@ services of `scripts/test-integration.sh`, never a real model). "CI": a GitHub A
 | gap | module | what it needs |
 |---|---|---|
 | Quality of keyword and hybrid seeds compared with vector seeds | retrieval | a licensed specification (B1) and paid calls for the agent and the assessor (A7); keep `vector` as default until then |
-| A zip whose central directory understates its unpacked size still reaches `mammoth` (zip bomb) | document reading | a streaming unzip with a byte budget, or reading `.docx` in a worker with a memory limit; no paid call needed |
-| No page limit on `pdf-parse`: a very long PDF is parsed whole inside the request | document reading | a page budget that is announced like the 12,000-character limit; no paid call needed |
 | A killed run is marked `interrupted` with its stored verdicts (D18), but it is not resumed, its missing completion manifest is never sent, and its spans are lost (they are only sent at the end of a run) | pipeline, telemetry | a queue or worker (register §2); a decision on deployment (D4) |
 | Fly's 6PN encryption between hosts, on which the plaintext Flycast connections rely | deployment | Fly's statement; check at the first deployment |
 | The full-text index is created lazily and fills in the background: the first keyword queries after creation on a large graph may return fewer clauses | keyword seeds | create it at ingestion time in a deployment that enables `keyword` or `hybrid` |
@@ -90,3 +88,14 @@ Before D18:
 `npx tsc --noEmit`, `npm run lint`, `npm run test:unit`, `npx vitest run` (157 passed, 17 files; 124 before this branch),
 `npx prisma generate && npm run build`, `npm run test:integration` (migrations match the schema, trace database checks, 16
 integration tests passed; 13 before this branch).
+
+## Fixed on 28 Dec: resource budgets of document reading
+
+- **`.docx`:** besides the sizes its central directory declares, every entry is now inflated (output discarded) against a byte
+  budget before `mammoth` reads the file (`zipInflatesWithin`, env `MAX_DOCX_UNPACKED_MB`, default 300). A file that unpacks to
+  more is refused with 413; an archive that cannot be walked is refused with 422.
+- **PDF:** at most `MAX_PDF_PAGES` pages are parsed (default 500); a longer PDF is refused with 413 and the message gives its page
+  count and the limit, instead of being read whole inside the request.
+- Tests (`tests/document.test.ts`): a real deflated archive whose directory claims 10 bytes per entry is refused at a 1 MB budget
+  and accepted at 4 MB; a damaged entry is refused; a real three-page PDF (fixture made with matplotlib, metadata removed) is read,
+  refused at a two-page limit with its page count, and read at three. Removing either check makes its test fail.
