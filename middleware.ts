@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { demoEnabled } from "./lib/demo";
+import { NO_ACTIVE_ORG_ERROR } from "./lib/session-problem";
 
 const isProtectedPage = createRouteMatcher(["/dashboard(.*)", "/runs(.*)", "/onboarding(.*)", "/settings(.*)"]);
 // Session-authenticated API routes: answered with a JSON status, never with a redirect to an HTML page.
@@ -14,7 +15,7 @@ export default clerkMiddleware(async (auth, req) => {
     const { userId, orgId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
     // The organisation is the tenant: without an active one there is no data scope (lib/tenant.ts).
-    if (!orgId) return NextResponse.json({ error: "No active organization selected" }, { status: 403 });
+    if (!orgId) return NextResponse.json({ error: NO_ACTIVE_ORG_ERROR }, { status: 403 });
     return;
   }
   if (isProtectedPage(req)) {

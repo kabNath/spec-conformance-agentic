@@ -208,6 +208,14 @@ test.describe("session expired or no organisation", () => {
     expect(new URL(page.url()).pathname).toBe("/onboarding");
   });
 
+  test("evidence navigator, a 403 for another reason: its own message and Try again, not the organisation notice", async ({ page }) => {
+    await page.goto("/?row=row-403-standard");
+    const alert = navigator(page).getByRole("alert");
+    await expect(alert).toContainText("This organisation has not ingested the standard, so its clauses cannot be shown.");
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(alert.getByRole("link")).toHaveCount(0);
+  });
+
   test("export button, 401 and 403: the notice instead of a download", async ({ page }) => {
     let downloads = 0;
     page.on("download", () => downloads++);

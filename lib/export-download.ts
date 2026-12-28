@@ -35,7 +35,8 @@ export async function fetchExport(runId: string, runName: string, returnPath: st
   } catch {
     return { kind: "error", message: "The export could not be downloaded. Check your connection and try again." };
   }
-  const problem = sessionProblem(res.status, returnPath);
+  const body = res.status === 403 ? await res.clone().json().catch(() => null) : null;
+  const problem = sessionProblem(res.status, returnPath, body);
   if (problem) return { kind: "session", problem };
   if (!res.ok) return { kind: "error", message: `The export could not be downloaded (${res.status}).` };
   return { kind: "file", blob: await res.blob(), filename: exportFilename(res.headers.get("content-disposition"), runName) };

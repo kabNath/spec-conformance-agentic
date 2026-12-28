@@ -23,6 +23,10 @@ describe("fetchExport", () => {
     expect(out).toEqual({ kind: "session", problem: expect.objectContaining({ status: 403, href: "/onboarding" }) });
   });
 
+  it("a 403 for another reason: a short message, not the organisation notice", async () => {
+    expect(await fetchExport("r1", "R", "/", answer(403, "Forbidden"))).toEqual({ kind: "error", message: "The export could not be downloaded (403)." });
+  });
+
   it("another error status: a short message with the status, whatever the body", async () => {
     expect(await fetchExport("r1", "R", "/", answer(404, "Not found"))).toEqual({ kind: "error", message: "The export could not be downloaded (404)." });
     expect(await fetchExport("r1", "R", "/", answer(500, "<html>oops</html>"))).toEqual({ kind: "error", message: "The export could not be downloaded (500)." });

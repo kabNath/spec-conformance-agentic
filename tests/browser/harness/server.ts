@@ -79,6 +79,8 @@ async function main() {
     const m = /^\/api\/runs\/([^/]+)\/evidence\/([^/]+)$/.exec(url.pathname);
     if (m && m[2] === "row-401") return authError(401);
     if (m && m[2] === "row-403") return authError(403);
+    // a 403 that is not about the organisation selection (lib/evidence.ts: the standard is not ingested)
+    if (m && m[2] === "row-403-standard") return send(403, "application/json", JSON.stringify({ error: "This organisation has not ingested the standard, so its clauses cannot be shown" }));
     if (m) {
       const r = await readEvidence(deps, { orgId: "org-synthetic", runId: decodeURIComponent(m[1]), rowId: decodeURIComponent(m[2]), clause: url.searchParams.get("clause") });
       return send(r.status, "application/json", JSON.stringify(r.status === 200 ? r.body : { error: r.error }));

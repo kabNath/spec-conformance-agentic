@@ -1,8 +1,13 @@
 // What the UI tells the user when an authenticated API route answers 401 or 403 (middleware.ts, lib/tenant-error.ts).
 // The API keeps its JSON 401/403 answers; the client turns them into a message with a way out:
 //   401 → the session has expired: sign in again, then come back to the page the user was on;
-//   403 → no active organisation: choose one on /onboarding.
-// Any other status gives null: the caller keeps its own message.
+//   403 with the body {"error": NO_ACTIVE_ORG_ERROR} → no active organisation: choose one on /onboarding.
+// Any other answer gives null, including a 403 for another reason (the evidence route answers 403 when the organisation has
+// not ingested the standard): the caller keeps its own message.
+// Client-safe: no server import, so that client components can use it.
+
+/** The error of the 403 that the gate (middleware.ts) and requireOrg() (lib/tenant.ts) give without an active organisation. */
+export const NO_ACTIVE_ORG_ERROR = "No active organization selected";
 
 export interface SessionProblem {
   status: 401 | 403;
@@ -37,12 +42,15 @@ export function signInHref(returnPath: unknown): string {
   return p ? `/sign-in?redirect_url=${encodeURIComponent(p)}` : "/sign-in";
 }
 
-/** The message and link for a 401 or 403 answer; null for any other status. `returnPath` is the current path and query. */
-export function sessionProblem(status: number, returnPath: unknown): SessionProblem | null {
+/**
+ * The message and link for a 401, or for a 403 whose parsed JSON body is the no-organisation error; null otherwise.
+ * `returnPath` is the current path and query.
+ */
+export function sessionProblem(status: number, returnPath: unknown, body?: unknown): SessionProblem | null {
   if (status === 401) {
     return { status, message: "Your session has expired. Sign in again to continue.", href: signInHref(returnPath), linkLabel: "Sign in again" };
   }
-  if (status === 403) {
+  if (status === 403 && (body as { error?: unknown } | null | undefined)?.error === NO_ACTIVE_ORG_ERROR) {
     return { status, message: "No organisation is selected.", href: "/onboarding", linkLabel: "Choose an organisation" };
   }
   return null;

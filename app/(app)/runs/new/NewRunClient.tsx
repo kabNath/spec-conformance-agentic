@@ -32,7 +32,7 @@ export default function NewRunClient() {
     // the body may be empty or not JSON (a proxy error page, for instance): never let parsing throw
     const json = (await res.json().catch(() => null)) as { error?: unknown; runId?: unknown } | null;
     setBusy(false);
-    const p = sessionProblem(res.status, currentPath());
+    const p = sessionProblem(res.status, currentPath(), json);
     if (p) { setProblem(p); return; }
     if (!res.ok || typeof json?.runId !== "string") {
       setErr(typeof json?.error === "string" ? json.error : `Run failed (${res.status})`); return;

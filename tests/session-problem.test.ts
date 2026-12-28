@@ -1,6 +1,6 @@
 // The message and link shown when an authenticated API route answers 401 or 403 (lib/session-problem.ts).
 import { describe, expect, it } from "vitest";
-import { safeReturnPath, sessionProblem, signInHref } from "../lib/session-problem";
+import { NO_ACTIVE_ORG_ERROR, safeReturnPath, sessionProblem, signInHref } from "../lib/session-problem";
 
 describe("sessionProblem", () => {
   it("401: the session has expired, sign in again and come back to the current page", () => {
@@ -12,10 +12,18 @@ describe("sessionProblem", () => {
     });
   });
 
-  it("403: no organisation is selected, choose one on /onboarding", () => {
-    expect(sessionProblem(403, "/runs/abc")).toEqual({
+  it("403 with the no-organisation error: choose one on /onboarding", () => {
+    expect(NO_ACTIVE_ORG_ERROR).toBe("No active organization selected");   // the body of middleware.ts and lib/tenant.ts
+    expect(sessionProblem(403, "/runs/abc", { error: NO_ACTIVE_ORG_ERROR })).toEqual({
       status: 403, message: "No organisation is selected.", href: "/onboarding", linkLabel: "Choose an organisation",
     });
+  });
+
+  it("a 403 for another reason (or without a JSON body) gives null: it is not about the organisation selection", () => {
+    expect(sessionProblem(403, "/runs/abc", { error: "This organisation has not ingested the standard, so its clauses cannot be shown" })).toBeNull();
+    expect(sessionProblem(403, "/runs/abc", null)).toBeNull();
+    expect(sessionProblem(403, "/runs/abc")).toBeNull();
+    expect(sessionProblem(403, "/runs/abc", "No active organization selected")).toBeNull();
   });
 
   it("any other status gives null: the caller keeps its own message", () => {

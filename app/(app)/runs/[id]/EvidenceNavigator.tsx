@@ -23,7 +23,7 @@ export default function EvidenceNavigator({ runId, rowId }: { runId: string; row
         const res = await fetch(`/api/runs/${encodeURIComponent(runId)}/evidence/${encodeURIComponent(rowId)}${q}`, { signal: ctl.signal });
         const data = await res.json().catch(() => null);
         if (ctl.signal.aborted) return;
-        const p = sessionProblem(res.status, currentPath());
+        const p = sessionProblem(res.status, currentPath(), data);
         if (p) setProblem(p);
         else if (!res.ok || !data) setError(data?.error ?? `The evidence could not be loaded (${res.status})`);
         else setBody(data as EvidenceBody);
