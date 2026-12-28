@@ -16,8 +16,9 @@ vulnerable function was found in the code; it does not mean that the package is 
 | after `npm audit fix` (lockfile only) | 2 | 9 | 5 | 0 | 16 |
 | after vitest 4 | 0 | 9 | 4 | 0 | 13 |
 | after LangChain 1.x + zod 4 | 0 | 3 | 2 | 0 | 5 |
-| after Next 16 (end of this branch) | 0 | 2 | 1 | 0 | 3 |
-| end of this branch, `npm audit --omit=dev` | 0 | 2 | 1 | 0 | 3 |
+| after Next 16 | 0 | 2 | 1 | 0 | 3 |
+| after replacing exceljs (end of this branch) | 0 | 0 | 0 | 0 | 0 |
+| end of this branch, `npm audit --omit=dev` | 0 | 0 | 0 | 0 | 0 |
 
 `npm audit` counts *packages*, not advisories: one package entry can carry several advisories, and a package that is only
 affected through a dependency (e.g. `@langchain/core` via `langsmith`) is counted too. Earlier notes gave 13 alerts; the
@@ -45,9 +46,9 @@ Severity is npm's. "Fix" is what npm proposed; "major" means outside the range d
 | uuid 9.0.1 / 10.0.0 (LangChain side) | moderate | GHSA-w5hq-g745-h8pq (no bounds check in v3/v5/v6 when `buf` is passed) | @langchain/* → uuid | No: LangChain calls `v4()`/`v5(name, ns)` without a `buf` argument | LangChain 1.x | **fixed** (no longer in the LangChain tree) |
 | postcss 8.4.31 (nested in next) | high | GHSA-qx2v-qp2m-jg93, GHSA-6g55-p6wh-862q, GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849 (stringify XSS, `sourceMappingURL` file reads) | next → postcss (pinned exactly by next 15) | No: Next runs it at build time on this repository's own CSS; no request reaches it. The top-level postcss (8.5.35, Tailwind) was already patched | next 16 (major) | **fixed** (next 16.5.3 ships postcss 8.5.23) |
 | next 15.5.31 | moderate | via postcss | direct | as postcss | 16.5.3 (major) | **fixed** |
-| exceljs 4.4.0 | high | via unzipper, uuid | direct | see the two rows below | "3.4.0" (a *downgrade*, not a fix) | **remains** |
-| unzipper 0.10.14 | high | GHSA-2756-j7rr-9464 (Zip Slip on extraction) | exceljs → unzipper | No: only exceljs's streaming `WorkbookReader` loads it, and it uses `unzip.Parse` (in-memory stream, no file written). This app only *writes* workbooks (`app/api/runs/[id]/export`); the test that reads one back uses `xlsx.load` (JSZip), not unzipper | none inside exceljs's range (`^0.10.11`); fixed in 0.12.5 | **remains** |
-| uuid 8.3.2 (exceljs side) | moderate | GHSA-w5hq-g745-h8pq | exceljs → uuid | No: exceljs only calls `v4()` without `buf` | none inside exceljs's range (`^8.3.0`); fixed in 11.1.1 | **remains** |
+| exceljs 4.4.0 | high | via unzipper, uuid | direct | see the two rows below | "3.4.0" (a *downgrade*, not a fix) | **removed** (replaced by `lib/xlsx.ts` on fflate, step 5) |
+| unzipper 0.10.14 | high | GHSA-2756-j7rr-9464 (Zip Slip on extraction) | exceljs → unzipper | No: only exceljs's streaming `WorkbookReader` loads it, and it uses `unzip.Parse` (in-memory stream, no file written). This app only *writes* workbooks (`app/api/runs/[id]/export`); the test that reads one back uses `xlsx.load` (JSZip), not unzipper | none inside exceljs's range (`^0.10.11`); fixed in 0.12.5 | **removed** with exceljs |
+| uuid 8.3.2 (exceljs side) | moderate | GHSA-w5hq-g745-h8pq | exceljs → uuid | No: exceljs only calls `v4()` without `buf` | none inside exceljs's range (`^8.3.0`); fixed in 11.1.1 | **removed** with exceljs |
 
 ## What was changed
 
@@ -72,7 +73,12 @@ Each step is a separate commit on `chore/npm-advisories`, so any of them can be 
    Node resolve it at run time, and the standalone output traces it into `.next/standalone/node_modules`. The build
    also rewrote `next-env.d.ts` and `tsconfig.json` (`jsx: react-jsx`, `.next/dev/types`), as Next 16 does on first
    build. `middleware.ts` was **kept as is**: Next 16 deprecates the `middleware` name in favour of `proxy` but still
-   runs it; renaming the authentication gate is a separate change that deserves its own review.
+   runs it; renaming the authentication gate is a separate change that deserves its own review. What was verified
+   about Clerk under Next 16, and what still needs a real Clerk instance: `docs/CLERK_NEXT16_VALIDATION.md`.
+5. **exceljs replaced by a minimal writer (`lib/xlsx.ts`) on fflate.** See "Alternatives to exceljs" below. Removes
+   exceljs and 74 packages from the lockfile, among them `unzipper` 0.10.14 and `uuid` 8.3.2; `npm audit` then reports
+   0 vulnerabilities, with and without `--omit=dev`. Nothing was suppressed or overridden: no `overrides`, no
+   `audit-level`, no `.npmrc` change.
 
 ## Checks run (on this branch, locally)
 
@@ -92,25 +98,73 @@ All with Node 22.24 / npm 10.9 unless noted. "Run" means run here; nothing in th
 The smoke test compares the two builds; it does not exercise a real Clerk sign-in (no Clerk instance, and `/` and
 `/sign-in` time out in *both* builds because Clerk tries to reach its frontend API with the placeholder key).
 
-## What remains, and why
+### Checks after the Clerk tests and step 5
 
-**exceljs 4.4.0 → unzipper 0.10.14 (high) and uuid 8.3.2 (moderate).** exceljs 4.4.0 is the latest release and declares
-`unzipper ^0.10.11` and `uuid ^8.3.0`; no exceljs release depends on fixed versions. `npm audit fix --force` would
-*downgrade* exceljs to 3.4.0, which is not a fix. An `overrides` entry (unzipper 0.12.5, uuid 11) would leave the
-ranges exceljs declares, so it was not applied under the rule of this review (only semver-compatible overrides). By
-reading, neither vulnerable function is called by this application (see the table).
+| check | after the Clerk tests (`test(auth)` commit) | after step 5 (exceljs replaced) |
+|---|---|---|
+| `npx tsc --noEmit` | pass | pass |
+| `npm run lint` | pass | pass (and `npx eslint` on the three new/changed non-linted files: pass) |
+| `npm run test:unit` | pass | pass (`scripts/test-export.ts` round trip now writes with `lib/xlsx.ts` and reads with read-excel-file) |
+| `npx vitest run` | 17 files, 187 tests pass | 18 files, 205 tests pass |
+| `npx prisma generate && npm run build` | pass | pass |
+| `npm audit` / `npm audit --omit=dev` | 3 (2 high, 1 moderate) / 3 | **0 / 0** |
+| `npm run test:integration` | not run | pass: migrations match the schema, trace DB tests pass, 13/13 stack tests (the export route itself is not part of it) |
+
+Read-back of a generated export by two more readers, run locally from the scratch area, **not** part of the
+repository's tests: exceljs 4.4.0 and openpyxl 3.1.5 both open it, see the sheet name, the bold header, the column
+width, every cell as a string (a cell holding `=HYPERLINK(...)` or `+1+1` is a string, not a formula) and a
+32,767-character cell whole. Neither decodes the OOXML `_xHHHH_` escape, so a literal `_x0041_` in a cell shows as
+`_x005F_x0041_` in them, while Excel (per ECMA-376) shows `_x0041_`; exceljs as a writer did not protect it at all
+(Excel would have shown `A`). Not checked: opening the file in Microsoft Excel and LibreOffice (neither is installed
+here). That is item 4 of the manual checklist in `docs/CLERK_NEXT16_VALIDATION.md`.
+
+## Alternatives to exceljs
+
+What the application uses: `app/api/runs/[id]/export/route.ts` writes one worksheet ("Conformance matrix"), seven
+text columns with widths, a bold header row, one text row per evaluated requirement. Nothing reads a workbook, except
+the round-trip test. Every cell value is a string built by `lib/export-rows.ts`.
+
+Audits below were run in throw-away directories (`npm i <package>` then `npm audit`), 2026-12-28.
+
+| option | licence, maintenance | `npm audit` | install footprint | fit for this export | Excel compatibility and safety | verdict |
+|---|---|---|---|---|---|---|
+| keep exceljs 4.4.0 | MIT; last release 4.4.0, package last modified 2024-12 | 3 (2 high, 1 moderate): unzipper, uuid | 169 packages, 54 MB | full | strings written as strings; strips XML-invalid characters | the advisories stay, or need `overrides` outside its declared ranges |
+| exceljs + `overrides` (unzipper 0.12.5, uuid 11) | as above | would be 0 | as above | full | untested combination for exceljs's reader | not chosen: leaves the ranges exceljs declares; the reader is the code that uses unzipper |
+| **minimal writer on fflate** (`lib/xlsx.ts`, chosen) | fflate: MIT, 0.8.4, modified 2026-12, no dependency; writer: ~90 lines in this repository | **0** | 1 package, 0.9 MB (bundled into the server chunks by the build) | exactly what is used: one sheet, text cells, bold header, widths | every cell is an inline string, so no formula or number is ever written; XML escaping, CR/LF normalised, XML-invalid characters removed, lone surrogates replaced; literal `_xHHHH_` protected; output byte-identical for the same input | **chosen**: smallest attack surface, no advisory, behaviour fully tested here; cost: the OOXML parts are ours to maintain (they are fixed by ECMA-376 and only used for this export) |
+| write-excel-file 4.1.23 | MIT, single maintainer, very active (modified 2026-12) | 0 | 39 packages, 16 MB (fflate + archiver-node and its stream stack) | good: widths, bold, sheet name | handles `_xHHHH_` escaping and XML sanitising | good second choice; more transitive code than the need justifies |
+| SheetJS `xlsx` from the npm registry (0.18.5) | Apache-2.0; the registry copy is no longer updated | 1 high (GHSA-4r6h-8v6p-xvw6 prototype pollution, GHSA-5pgg-2g8v-p4x9 ReDoS) | 9 packages, 14 MB | no cell styles in the community edition | | rejected: known advisories |
+| SheetJS 0.20.3 from its CDN tarball | Apache-2.0, maintained by SheetJS | 0, but **npm audit cannot see it** (not a registry package, so future advisories would not be reported) | 1 package, 8 MB | widths yes; bold header not in the community edition (documented as a paid feature; not re-tested here) | mature reader/writer | rejected: invisible to `npm audit`, and loses the bold header |
+| CSV instead of xlsx | n/a | n/a | none | loses widths, bold, multi-line cells open badly | **formula injection becomes real**: Excel evaluates a CSV cell starting with `=`, `+`, `-`, `@`; each would need prefixing, which alters the text | rejected for the main export; could be offered in addition |
+
+Consequences of the change:
+
+- `exceljs` is gone from `dependencies`; `fflate` is added. `read-excel-file` 9.3.32 (MIT, 0 advisories, 7 packages) is
+  added as a **dev** dependency only, to read workbooks back in tests with code that is not ours.
+- The route now calls `exportWorkbook()` (`lib/export-workbook.ts`), which holds the sheet name and the seven columns
+  that were inline in the route; same headers, same widths, same order.
+- Differences in the file a user downloads: cells are inline strings instead of shared strings (both are standard
+  OOXML); no `docProps` (author, dates) parts; XML-invalid control characters are removed, as exceljs
+  did; CRLF is stored as LF (XML parsers already folded it). Not verified in Excel itself (see above).
+- **Integration with `feat/module-hardening`**: that branch adds Excel's 32,767-character limit (`fitCell` in
+  `lib/export-rows.ts`) and extends the exceljs round trip in `scripts/test-export.ts` (`wb3`/`wb4`). Whichever branch is
+  merged second gets a conflict in `scripts/test-export.ts`; resolve it by keeping `fitCell` and its checks and writing
+  the "cut cell reads back whole" check with `writeXlsx` + `readXlsxFile` instead of `ExcelJS` (the pattern is the
+  first round trip in the same file). `lib/xlsx.ts` does not cut cells itself: the limit stays in `lib/export-rows.ts`.
+
+## What remains
+
+`npm audit` reports no vulnerability on this branch. The register (`docs/EXECUTION_REGISTER.md`, D9) still describes
+the earlier state; it is updated separately.
 
 ## Recommended next steps
 
-1. Before merging the Next 16 commit, sign in once on a deployment with a real Clerk instance (development keys are
-   enough) and open `/dashboard`, a run and an export: the local smoke test cannot cover a signed-in session.
+1. Before merging the Next 16 commit, run the checklist of `docs/CLERK_NEXT16_VALIDATION.md` (section 5) with a real
+   Clerk development instance: the offline tests cannot cover a signed-in session.
 2. Plan React 19: Next 16 prints that React 18 support is deprecated and will be removed in Next 17.
 3. Rename `middleware.ts` to `proxy.ts` (`npx @next/codemod middleware-to-proxy`) in a dedicated, reviewed change; in Next
    16 a proxy runs on the Node runtime, which changes how the gate is executed.
-4. exceljs: either replace it for the export (the route only writes one sheet; a small writer on JSZip, already a dev
-   dependency, or another maintained library), or, if it stays, add `overrides` for `unzipper` 0.12.5 and `uuid` 11
-   *with* a test that loads and writes a workbook through both code paths, and accept that this leaves exceljs's
-   declared ranges.
+4. Open one export produced by this branch in Microsoft Excel and in LibreOffice (no repair prompt, bold header,
+   widths, a multi-line cell, a cell starting with `=` shown as text). Done for exceljs and openpyxl only.
 5. CI uses Node 20: keep it at ≥ 20.19 (vite 7) and consider moving CI and the Docker base image to Node 22.
 6. Re-run `npm audit` regularly (or enable Dependabot alerts on the repository): the count went from 13 in the earlier note
    to 27 on the day of this review.
