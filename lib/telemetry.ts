@@ -248,11 +248,17 @@ export async function traced<T>(
   fn: () => Promise<T>,
   /** Attributes known only once the result is. */
   after?: (out: T) => SpanAttributes,
+  /**
+   * For operations that degrade instead of throwing: a short, fixed label (never a message) when the result is a failure in
+   * all but name. The span is then marked as an error, and the result is still returned unchanged.
+   */
+  degraded?: (out: T) => string | undefined,
 ): Promise<T> {
   const startedAt = Date.now();
   try {
     const out = await fn();
-    record({ ...meta, attributes: { ...meta.attributes, ...after?.(out) }, startedAt, endedAt: Date.now() });
+    const error = degraded?.(out);
+    record({ ...meta, attributes: { ...meta.attributes, ...after?.(out) }, startedAt, endedAt: Date.now(), ...(error ? { error } : {}) });
     return out;
   } catch (e) {
     // The class of the error, never its message: a JSON error quotes the reply it could not parse, which is document content.
