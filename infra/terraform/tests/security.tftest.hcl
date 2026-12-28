@@ -115,6 +115,10 @@ run "database_is_private_encrypted_and_recoverable" {
     error_message = "Automated backups must be on."
   }
   assert {
+    condition     = contains(aws_db_instance.pg.enabled_cloudwatch_logs_exports, "postgresql")
+    error_message = "Postgres logs must be exported to CloudWatch."
+  }
+  assert {
     condition     = aws_db_instance.pg.vpc_security_group_ids == toset([aws_security_group.pg.id])
     error_message = "RDS must use its own security group, not the VPC default."
   }

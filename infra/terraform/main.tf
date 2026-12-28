@@ -98,6 +98,7 @@ resource "aws_db_instance" "pg" {
   skip_final_snapshot                 = false
   final_snapshot_identifier           = "${var.name}-pg-final"
   auto_minor_version_upgrade          = true
+  enabled_cloudwatch_logs_exports     = ["postgresql", "upgrade"]
   iam_database_authentication_enabled = false
 }
 
