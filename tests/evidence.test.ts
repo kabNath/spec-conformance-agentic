@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { evidenceState, readEvidence, type EvidenceDeps } from "../lib/evidence";
-import { locateExcerpt, segments } from "../lib/evidence-text";
+import { NAV_LIST_MAX, locateExcerpt, navigatorList, segments } from "../lib/evidence-text";
 import { clauseDigest } from "../lib/corpus-integrity";
 import type { ClauseContext } from "../lib/clients/neo4j";
 import type { ClauseCitation } from "../lib/conformance-contract";
@@ -102,5 +102,38 @@ describe("readEvidence", () => {
   it("a row without citation shows the search only", async () => {
     deps.row = async () => ({ source: { documentId: "lcp100" }, citations: [], trace: null, retrievalPath: null });
     expect(await readEvidence(deps, at)).toEqual({ status: 200, body: { cited: null, view: null, retrieval: null, path: [] } });
+  });
+});
+
+describe("navigatorList", () => {
+  const ref = (clause: string) => ({ clause, title: `t${clause}`, normative: null });
+  it("keeps one entry per clause, never the viewed clause, in section order", () => {
+    const r = navigatorList("5.3", [ref("5.10"), ref("5.2"), ref("5.3"), ref("5.2"), ref("A.1"), ref("5.9")]);
+    expect(r.list.map((x) => x.clause)).toEqual(["5.2", "5.9", "5.10", "A.1"]);
+    expect(r.omitted).toBe(0);
+  });
+  it("is bounded and says how many were left out", () => {
+    const many = Array.from({ length: NAV_LIST_MAX + 37 }, (_, i) => ref(`7.${i + 1}`));
+    const r = navigatorList("1", many);
+    expect(r.list).toHaveLength(NAV_LIST_MAX);
+    expect(r.omitted).toBe(37);
+    expect(r.list[0].clause).toBe("7.1");
+    expect(navigatorList("1", many, 0)).toMatchObject({ list: [], omitted: NAV_LIST_MAX + 37 });
+  });
+  it("drops malformed entries instead of failing the view", () => {
+    expect(navigatorList("1", [null as never, { title: "x" } as never, ref("2")]).list.map((x) => x.clause)).toEqual(["2"]);
+  });
+});
+
+describe("readEvidence passes the omitted counts through", () => {
+  it("only when the graph reported them", async () => {
+    const deps = (c: ClauseContext): EvidenceDeps => ({
+      row: async () => ({ source: { documentId: "s" }, citations: [cite()], trace: {}, retrievalPath: [] }),
+      hasStandard: async () => true, clause: async () => c,
+    });
+    const r = await readEvidence(deps({ ...ctx("5.3.5", TEXT), omitted: { children: 0, xrefsOut: 0, xrefsIn: 12 } }), { orgId: "o", runId: "r", rowId: "w" });
+    expect(r.status === 200 && r.body.view?.omitted).toEqual({ children: 0, xrefsOut: 0, xrefsIn: 12 });
+    const old = await readEvidence(deps(ctx("5.3.5", TEXT)), { orgId: "o", runId: "r", rowId: "w" });
+    expect(old.status === 200 && old.body.view).not.toHaveProperty("omitted");
   });
 });

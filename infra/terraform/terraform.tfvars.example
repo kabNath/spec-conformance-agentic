@@ -1,12 +1,23 @@
-db_password           = "change-me-strong"
+# Non-secret settings only. Secrets are ephemeral variables: pass them as environment variables (below), never in
+# this file. Terraform does not store them in the plan or the state.
+vpc_id                = "vpc-..."
+private_subnet_ids    = ["subnet-...", "subnet-..."]   # private, two AZs, default route to a NAT gateway
 clerk_publishable_key = "pk_live_..."
-clerk_secret_key      = "sk_live_..."
-openrouter_api_key    = "sk-or-..."
 qdrant_url            = "https://xxx.cloud.qdrant.io:6333"   # Qdrant Cloud
-qdrant_api_key        = "..."
-neo4j_uri             = "neo4j+s://xxx.databases.neo4j.io"    # Neo4j Aura
-neo4j_password        = "..."
-vidimus_auth_token    = "..."   # openssl rand -hex 32
-vidimus_signing_key_pem = "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"   # Ed25519
-cloudinary_url        = "cloudinary://key:secret@cloud"
-github_repo           = "kabNath/spec-conformance-agentic"
+neo4j_uri             = "neo4j+s://xxx.databases.neo4j.io"   # Neo4j Aura
+github_repo           = "<owner>/<repository>"
+# github_deploy_refs         = ["refs/heads/main"]        # default
+# github_deploy_environments = ["production"]             # if deploy.yml gets `environment: production`
+# qdrant_api_key_enabled     = true
+# cloudinary_enabled         = true
+
+# Secrets, in the shell that runs plan/apply (read them from your password manager, do not type them into history):
+#   export TF_VAR_db_password=...
+#   export TF_VAR_clerk_secret_key=sk_live_...
+#   export TF_VAR_openrouter_api_key=sk-or-...
+#   export TF_VAR_neo4j_password=...
+#   export TF_VAR_vidimus_auth_token=...            # openssl rand -hex 32
+#   export TF_VAR_vidimus_signing_key_pem="$(cat <path-to-sidecar-key.pem>)"   # Ed25519, PKCS#8
+#   export TF_VAR_qdrant_api_key=...                # if qdrant_api_key_enabled
+#   export TF_VAR_cloudinary_url=cloudinary://...   # if cloudinary_enabled
+# To change a secret later: export the new value and increase secrets_version (or db_password_version).

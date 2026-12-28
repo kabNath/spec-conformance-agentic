@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { authenticate, generateApiKey, hashApiKey } from "../../mcp/auth";
 import { handleMcpHttp } from "../../mcp/http";
-import { ORG_A, ORG_B, connect, makeFakes, text, type Fakes } from "./fakes";
+import { ORG_A, ORG_B, SCORES, connect, makeFakes, text, type Fakes } from "./fakes";
+import { makeOps } from "../../mcp/operations";
+import type { SpecInfo } from "../../mcp/deps";
 
 let f: Fakes;
 beforeEach(() => { f = makeFakes(); });
@@ -177,5 +179,45 @@ describe("streamable HTTP transport", () => {
     const res = await (await handleMcpHttp(rpc("tools/call", { name: "search_spec", arguments: { query: "session set-up" } }, f.keyB), f)).json();
     expect(res.result.structuredContent.hits.map((h: { spec_id: string }) => h.spec_id)).toEqual(["xyz200", "xyz200"]); // org B only searches ITS spec
     expect(f.calls.rows.at(-1)!.orgId).toBe(ORG_B);
+  });
+});
+
+describe("search over several specs", () => {
+  const LCP: SpecInfo = { id: "lcp100", spec: "LCP 100", version: "1.0.0", release: "Rel-0", name: "a" };
+  const XYZ: SpecInfo = { id: "xyz200", spec: "XYZ 200", version: "2.0.0", release: "Rel-1", name: "b" };
+  const ops = () => makeOps(f, { orgId: ORG_A, apiKeyId: "key-a" });
+  beforeEach(() => { f.specs.list = async () => [LCP, XYZ]; for (const k of Object.keys(SCORES)) delete SCORES[k]; });
+
+  it("ranks every spec's hits together instead of returning the first spec's whatever their score", async () => {
+    SCORES.lcp100 = [["5.3.3", 0.31], ["5.3.5", 0.30]];
+    SCORES.xyz200 = [["5.3.3", 0.92], ["5.3.5", 0.88]];
+    const { out } = await ops().searchSpec({ query: "session set-up", top_k: 3 });
+    expect((out.hits as { spec_id: string; clause: string }[]).map((h) => `${h.spec_id}:${h.clause}`))
+      .toEqual(["xyz200:5.3.3", "xyz200:5.3.5", "lcp100:5.3.3"]);
+  });
+  it("searches once for all specs (one query embedding), and not at all when the organisation has none", async () => {
+    await ops().searchSpec({ query: "session set-up", top_k: 5 });
+    expect(f.searchCalls).toBe(1);
+    f.specs.list = async () => [];
+    expect((await ops().searchSpec({ query: "session set-up", top_k: 5 })).out).toEqual({ hits: [] });
+    expect(f.searchCalls).toBe(1);
+  });
+  it("does not trust the index's order, its length, or a spec the caller did not ask for", async () => {
+    f.search = async () => [
+      { specId: "lcp100", score: 0.2, citation: (await import("./fakes")).citation("5.3.5") },
+      { specId: "zzz999", score: 0.99, citation: (await import("./fakes")).citation("5.3.3") }, // not one of this organisation's specs
+      { specId: "xyz200", score: 0.7, citation: (await import("./fakes")).citation("5.3.3", XYZ) },
+      { specId: "lcp100", score: Number.NaN, citation: (await import("./fakes")).citation("5.3.3") },
+    ];
+    const { out } = await ops().searchSpec({ query: "session set-up", top_k: 1 });
+    expect((out.hits as { spec_id: string }[]).map((h) => h.spec_id)).toEqual(["xyz200"]);
+  });
+  it("restricts the search to the spec named, and refuses one the organisation did not ingest", async () => {
+    let asked: string[] = [];
+    const real = f.search;
+    f.search = async (o, specs, q, k) => { asked = specs.map((s) => s.id); return real(o, specs, q, k); };
+    await ops().searchSpec({ query: "session set-up", spec_id: "xyz200", top_k: 5 });
+    expect(asked).toEqual(["xyz200"]);
+    await expect(ops().searchSpec({ query: "session set-up", spec_id: "nope1", top_k: 5 })).rejects.toMatchObject({ code: "spec_not_found" });
   });
 });

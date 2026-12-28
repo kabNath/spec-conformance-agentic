@@ -97,6 +97,46 @@ describe("ingestion", () => {
   });
 });
 
+describe("search over several standards", () => {
+  it("returns one ranking across standards, scoped to the organisation", async () => {
+    const STD2 = STD + "k";
+    await ingest({ ...input(["7\tTimers", "General.", "7.1\tKeep-alive", "The terminal shall send a KeepAlive message every thirty seconds while the link is idle."].join("\n")), standardId: STD2 });
+    const { createRealDeps } = await import("../../mcp/real-deps");
+    const specs = [{ id: STD, ...STANDARD_META, name: "a" }, { id: STD2, ...STANDARD_META, name: "b" }];
+    const hits = await createRealDeps().search(ORG, specs, "KeepAlive message idle link", 3);
+    expect(hits[0]).toMatchObject({ specId: STD2, citation: { clause: "7.1" } }); // the second standard's hit is not pushed out by the first's
+    expect(hits.map((h) => h.score)).toEqual([...hits.map((h) => h.score)].sort((a, b) => b - a));
+    expect(hits.length).toBeLessThanOrEqual(3);
+    expect(await createRealDeps().search(OTHER, specs, "KeepAlive message idle link", 3)).toEqual([]);
+    expect(await (await import("../../lib/clients/qdrant")).searchClausesAcross(ORG, [], embedLocal("x"))).toEqual([]);
+  });
+});
+
+describe("keyword seeds on the real full-text index", () => {
+  it("ranks clauses of one standard, survives hostile text, and feeds a hybrid retrieval", async () => {
+    const { keywordQuery } = await import("../../lib/fusion");
+    await neo.ensureClauseFulltextIndex();
+    const s = neo.driver().session();
+    try { await s.run("CALL db.awaitIndexes(60)"); } finally { await s.close(); }
+    expect((await neo.keywordClauses(STD, keywordQuery("SessionUpdateComplete message order")!))[0]).toBe("5.3.5");
+    expect(await neo.keywordClauses(STD, keywordQuery("KeepAlive idle")!)).toEqual([]); // that clause belongs to another standard
+    for (const hostile of ['title:x* AND NOT (y~2 OR "z', "} RETURN 1 //", "\\ / [a TO z] ^9 ?"]) {
+      const q = keywordQuery(hostile);
+      if (q) await expect(neo.keywordClauses(STD, q)).resolves.toBeInstanceOf(Array);
+    }
+    const { retrieveForRequirement } = await import("../../lib/graph/nodes/retrieve");
+    process.env.RETRIEVAL_SEEDS = "hybrid";
+    try {
+      const r = await retrieveForRequirement({ requirement: "The terminal answers a SessionUpdate with a SessionUpdateComplete message.", orgId: ORG, standardId: STD, standardMeta: STANDARD_META });
+      expect(r.retrieval?.fusion?.mode).toBe("hybrid");
+      expect(r.retrieval?.fusion?.keyword[0]).toContain("5.3.5");
+      expect(r.citations).toHaveLength(1);
+      const other = await retrieveForRequirement({ requirement: "SessionUpdateComplete", orgId: OTHER, standardId: STD, standardMeta: STANDARD_META });
+      expect(other.retrieval).toMatchObject({ stopped: "standard_not_ingested" }); // the shared graph is not searched for an organisation that did not ingest it
+    } finally { delete process.env.RETRIEVAL_SEEDS; }
+  });
+});
+
 describe("a conformance run", () => {
   it("completes, is reconciled by the sidecar, and stores every row", async () => {
     runId = (await prisma.conformanceRun.create({ data: { orgId: ORG, name: "it run", status: "running" } })).id;
@@ -165,6 +205,22 @@ describe("evidence navigator", () => {
     expect(body.view).toMatchObject({ window: null, excerpt: null });
     await ingest(input(spec()));
     expect((await evidence(row.id)).body.cited.state).toBe("unchanged");
+  });
+});
+
+describe("navigator on a damaged graph", () => {
+  it("lists each neighbour once and never the clause itself, even with a cycle and duplicate edges", async () => {
+    const sid = STD + "cyc", s = neo.driver().session();
+    try {
+      await s.run(`CREATE (a:Clause {standardId:$sid, clause:"1", title:"A", text:"a"}), (b:Clause {standardId:$sid, clause:"1.1", title:"B", text:"b"}),
+        (c:Clause {standardId:$sid, clause:"1.1.1", title:"C", text:"c"}),
+        (a)-[:CHILD]->(b), (b)-[:CHILD]->(c), (c)-[:CHILD]->(a), (a)-[:CHILD]->(c), (c)-[:XREF]->(b), (c)-[:XREF]->(b), (a)-[:XREF]->(c)`, { sid });
+      const ctx = (await neo.clauseContext(sid, "1.1.1"))!;
+      expect(ctx.ancestors.map((x) => x.clause)).toEqual(["1", "1.1"]); // the cycle used to list 1.1.1 as its own ancestor, and 1 twice
+      expect(ctx.xrefsOut.map((x) => x.clause)).toEqual(["1.1"]);
+      expect(ctx.children.map((x) => x.clause)).toEqual(["1"]);
+      expect(ctx.omitted).toEqual({ children: 0, xrefsOut: 0, xrefsIn: 0 });
+    } finally { await s.run("MATCH (c:Clause {standardId:$sid}) DETACH DELETE c", { sid }); await s.close(); }
   });
 });
 

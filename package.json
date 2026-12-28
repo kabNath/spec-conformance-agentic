@@ -16,9 +16,10 @@
     "ingest": "tsx --env-file=.env.local scripts/ingest.ts",
     "test": "vitest run",
     "test:integration": "bash scripts/test-integration.sh",
+    "test:browser": "playwright test",
     "mcp": "tsx mcp/main.ts",
     "api-key:create": "tsx --env-file=.env.local scripts/create-api-key.ts",
-    "lint": "eslint mcp api tests examples/mcp lib/evaluate-requirement.ts lib/usage.ts scripts/create-api-key.ts scripts/cost-report.ts",
+    "lint": "eslint mcp api tests examples/mcp lib/evaluate-requirement.ts lib/usage.ts scripts/create-api-key.ts scripts/cost-report.ts lib/human-validation.ts lib/human-validation-form.ts scripts/hv-package.ts scripts/hv-validate.ts scripts/hv-report.ts lib/transport-policy.ts lib/run-recovery.ts instrumentation.ts",
     "cost-report": "tsx --env-file=.env.local scripts/cost-report.ts"
   },
   "dependencies": {
@@ -41,6 +42,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^20.14.0",
     "@types/pdf-parse": "^1.1.4",
     "@types/react": "^18.3.3",

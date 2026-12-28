@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { DocumentError, documentText, zipUnpackedBytes } from "../lib/document";
+import { DocumentError, documentText, zipInflatesWithin, zipUnpackedBytes } from "../lib/document";
 import { storageId } from "../lib/clients/cloudinary";
 
 const status = (name: string, b: Buffer | string) => documentText(name, Buffer.from(b as string)).then(() => 200, (e) => (e instanceof DocumentError ? e.status : String(e)));
@@ -11,7 +13,7 @@ const zip = (size: number) => {
 };
 
 describe("uploaded documents", () => {
-  afterEach(() => { delete process.env.MAX_UPLOAD_MB; });
+  afterEach(() => { delete process.env.MAX_UPLOAD_MB; delete process.env.MAX_DOCX_UNPACKED_MB; delete process.env.MAX_PDF_PAGES; });
   it("reads text and removes the characters PostgreSQL refuses", async () => {
     expect(await documentText("a.txt", Buffer.from("R1\u0000 é\tx\n"))).toBe("R1 é\tx\n");
   });
@@ -37,6 +39,53 @@ describe("uploaded documents", () => {
     expect(await status("a.docx", zip(4_000_000_000))).toBe(413);
     process.env.MAX_UPLOAD_MB = "0.001";
     expect(await status("a.txt", "x".repeat(2000))).toBe(413);
+  });
+});
+
+/** Three pages, one line of text each ("Page N text."), made with matplotlib's PDF backend, metadata removed. */
+const threePages = () => readFileSync(join(__dirname, "fixtures/documents/three-pages.pdf"));
+
+/** A real deflated .docx-like zip whose central directory understates the unpacked size of its big entry. */
+const bomb = async (bytes: number) => {
+  const JSZip = (await import("jszip")).default, z = new JSZip();
+  z.file("word/document.xml", "a".repeat(bytes));
+  const b = await z.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  const eocd = b.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));
+  let at = b.readUInt32LE(eocd + 16);
+  for (let n = b.readUInt16LE(eocd + 10); n > 0; n--) {
+    b.writeUInt32LE(10, at + 24); // claims 10 bytes
+    at += 46 + b.readUInt16LE(at + 28) + b.readUInt16LE(at + 30) + b.readUInt16LE(at + 32);
+  }
+  return b;
+};
+
+describe("resource budgets of document reading", () => {
+  afterEach(() => { delete process.env.MAX_DOCX_UNPACKED_MB; delete process.env.MAX_PDF_PAGES; });
+  it("measures what a zip really unpacks to, not what its directory claims", async () => {
+    const b = await bomb(3 * 1024 * 1024);
+    expect(zipUnpackedBytes(b)).toBeLessThan(100); // every entry claims 10 bytes
+    expect(zipInflatesWithin(b, 1024 * 1024)).toBe(false);
+    expect(zipInflatesWithin(b, 4 * 1024 * 1024)).toBe(true);
+    process.env.MAX_DOCX_UNPACKED_MB = "1";
+    expect(await status("bomb.docx", b)).toBe(413);
+  });
+  it("a damaged entry is refused as unreadable, not passed on", async () => {
+    const b = await bomb(1000);
+    const eocd = b.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));
+    const local = b.readUInt32LE(b.readUInt32LE(eocd + 16) + 42);
+    b.writeUInt32LE(0, local); // break the local header signature
+    expect(zipInflatesWithin(b, 1024 * 1024)).toBeNull();
+    expect(await status("broken.docx", b)).toBe(422);
+  });
+  it("reads a PDF within the page budget and refuses a longer one, saying how long it is", async () => {
+    expect((await documentText("a.pdf", threePages())).replace(/\s+/g, " ")).toContain("Page 3 text.");
+    process.env.MAX_PDF_PAGES = "2";
+    const err = await documentText("long.pdf", threePages()).catch((e) => e);
+    expect(err).toBeInstanceOf(DocumentError);
+    expect(err.status).toBe(413);
+    expect(err.message).toContain("3 pages; at most 2");
+    process.env.MAX_PDF_PAGES = "3";
+    expect(await status("a.pdf", threePages())).toBe(200);
   });
 });
 

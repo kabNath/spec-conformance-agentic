@@ -3,11 +3,13 @@ import { requireOrg } from "@/lib/tenant";
 import { prisma } from "@/lib/clients/prisma";
 import MatrixClient from "./MatrixClient";
 import Accounting, { type AccountingView } from "./Accounting";
-import type { ConformanceRun, EvaluatedRequirement } from "@/lib/conformance-contract";
+import type { ConformanceRun, EvaluatedRequirement, RunInterruption } from "@/lib/conformance-contract";
+import { recoverBeforeRead } from "@/lib/run-recovery";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { orgId } = await requireOrg();
   const { id } = await params;
+  await recoverBeforeRead(prisma, orgId); // a run left `running` by a process that stopped is shown as `interrupted`
   const run = await prisma.conformanceRun.findFirst({ where: { id, orgId } });
   if (!run) redirect("/dashboard");
   const rows = await prisma.evaluatedRequirement.findMany({ where: { runId: run.id, orgId }, orderBy: { evaluatedAt: "asc" } });
@@ -29,7 +31,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const data: ConformanceRun = {
     id: run.id, tenantId: run.orgId, name: run.name, targetRelease: run.targetRelease ?? "", status: run.status as ConformanceRun["status"],
     assets: [], summary: (run.summary as unknown as ConformanceRun["summary"]) ?? { total: 0, conformant: 0, gaps: 0, insufficientEvidence: 0, needsReview: 0 },
-    requirements, reviewThreshold: run.reviewThreshold, createdBy: run.createdBy ?? "", createdAt: run.createdAt.toISOString(), completedAt: run.completedAt?.toISOString(),
+    requirements, reviewThreshold: run.reviewThreshold,
+    interruption: (run.summary as { interrupted?: RunInterruption } | null)?.interrupted, createdBy: run.createdBy ?? "", createdAt: run.createdAt.toISOString(), completedAt: run.completedAt?.toISOString(),
   };
   // The accounting is stored inside the run summary by runConformance, so a
   // reader of this page gets the completeness claim with the verdict counts

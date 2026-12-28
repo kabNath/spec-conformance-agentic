@@ -1,0 +1,67 @@
+// Test-only server for the browser tests of the evidence navigator (tests/browser/). Not part of the application build:
+// Next.js builds app/ only, and nothing here is imported from app/, components/ or lib/.
+//
+// It serves the real client component (app/(app)/runs/[id]/EvidenceNavigator.tsx, bundled with esbuild in development mode so
+// that React reports duplicate keys) and answers its fetch with the real server function readEvidence() over a synthetic graph
+// (graph.ts). No Clerk, no database, no network: it listens on 127.0.0.1 only.
+// Run: npx tsx tests/browser/harness/server.ts   (PORT, default 4317)
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import postcss from "postcss";
+import tailwindcss from "tailwindcss";
+import autoprefixer from "autoprefixer";
+import { readEvidence } from "../../../lib/evidence";
+import { deps } from "./graph";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "../../..");
+const port = Number(process.env.PORT ?? 4317);
+
+async function bundle(): Promise<string> {
+  const r = await build({
+    entryPoints: [path.join(here, "client.tsx")], bundle: true, write: false, format: "esm", platform: "browser", target: "es2022",
+    jsx: "automatic", tsconfig: path.join(root, "tsconfig.json"), sourcemap: "inline", logLevel: "warning",
+    define: { "process.env.NODE_ENV": '"development"' },
+  });
+  return r.outputFiles[0].text;
+}
+
+async function styles(): Promise<string> {
+  const from = path.join(root, "app/globals.css");
+  const cwd = process.cwd();
+  process.chdir(root); // tailwind.config.ts content globs are relative to the repository root
+  try {
+    const out = await postcss([tailwindcss({ config: path.join(root, "tailwind.config.ts") }), autoprefixer()]).process(await readFile(from, "utf8"), { from });
+    return out.css;
+  } finally { process.chdir(cwd); }
+}
+
+const page = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evidence navigator test harness</title><link rel="stylesheet" href="/app.css"></head>
+<body><main class="p-6 max-w-5xl"><h1 class="sr-only">Evidence navigator test harness</h1><div id="root"></div></main>
+<script type="module" src="/app.js"></script></body></html>`;
+
+async function main() {
+  const [js, css] = await Promise.all([bundle(), styles()]);
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
+    const send = (status: number, type: string, body: string) => { res.writeHead(status, { "content-type": type, "cache-control": "no-store" }); res.end(body); };
+    if (req.method !== "GET") return send(405, "text/plain", "method not allowed");
+    if (url.pathname === "/") return send(200, "text/html; charset=utf-8", page);
+    if (url.pathname === "/app.js") return send(200, "text/javascript; charset=utf-8", js);
+    if (url.pathname === "/app.css") return send(200, "text/css; charset=utf-8", css);
+    if (url.pathname === "/healthz") return send(200, "text/plain", "ok");
+    const m = /^\/api\/runs\/([^/]+)\/evidence\/([^/]+)$/.exec(url.pathname);
+    if (m) {
+      const r = await readEvidence(deps, { orgId: "org-synthetic", runId: decodeURIComponent(m[1]), rowId: decodeURIComponent(m[2]), clause: url.searchParams.get("clause") });
+      return send(r.status, "application/json", JSON.stringify(r.status === 200 ? r.body : { error: r.error }));
+    }
+    send(404, "text/plain", "not found");
+  });
+  server.listen(port, "127.0.0.1", () => console.log(`evidence navigator harness on http://127.0.0.1:${port}`));
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
