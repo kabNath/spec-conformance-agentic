@@ -32,12 +32,13 @@ check("the other columns are unchanged", committed.req === "The terminal shall d
 
 // real workbook round trip: what a user opening the file reads
 (async () => {
-  const ExcelJS = (await import("exceljs")).default;
-  const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet("t");
-  ws.columns = [{ header: "Confidence / review reason", key: "conf" }];
-  for (const r of [row({}), row({ verdict: "insufficient_evidence", review: { required: true, reason: "gap_off_subject" } }), row({ attestation: undefined })]) ws.addRow(exportRow(r));
-  const wb2 = new ExcelJS.Workbook(); await wb2.xlsx.load(await wb.xlsx.writeBuffer() as unknown as ArrayBuffer);
-  const cells = [2, 3, 4].map((i) => String(wb2.getWorksheet("t")!.getRow(i).getCell(1).value));
+  // written by lib/xlsx.ts, read back by read-excel-file (another implementation, dev dependency)
+  const { writeXlsx } = await import("../lib/xlsx");
+  const readXlsxFile = (await import("read-excel-file/node")).default;
+  const bytes = writeXlsx("t", [{ header: "Confidence / review reason", key: "conf" }],
+    [row({}), row({ verdict: "insufficient_evidence", review: { required: true, reason: "gap_off_subject" } }), row({ attestation: undefined })].map(exportRow));
+  const [sheet] = await readXlsxFile(Buffer.from(bytes));
+  const cells = [1, 2, 3].map((i) => String(sheet.data[i][0]));
   check("xlsx round trip: the three cells read back as expected", cells[0].includes("94%") && cells[1] === reviewReasonText("gap_off_subject") && cells[2].includes("not calibrated"), cells.join(" | "));
   if (failed) { console.error(`${failed} export test(s) failed`); process.exit(1); }
   console.log("all export tests passed");
