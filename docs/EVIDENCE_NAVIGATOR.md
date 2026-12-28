@@ -33,6 +33,7 @@ Ingestion records the specification, version, release, parser and SHA-256 of the
 
 - "Text unchanged" compares the clause with what was judged. It does not say that the ingested text is the official one, nor that the verdict is right.
 - The search record (`trace.retrieval`) exists only for rows evaluated from now on. Older rows show the stored path.
+- Each neighbour list (sub-clauses, references, referred to by) shows one entry per clause, never the viewed clause itself, and at most 200 entries in section order; the panel gives the full count and says how many are not listed (`view.omitted`). Ancestors are de-duplicated the same way.
 - The model may still open a real clause that it was not offered. This is shown, not blocked: blocking it would change retrieval behaviour, which cannot be re-evaluated without paid calls.
 
 ## Code

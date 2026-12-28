@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const w = vi.hoisted(() => ({ has: true, info: null as null | { spec: string; version: string; release: string }, uploads: 0, ran: 0, fail: null as Error | null }));
 vi.mock("../lib/tenant", () => ({ requireOrg: async () => ({ orgId: "o1", userId: "u" }) }));
-vi.mock("../lib/clients/prisma", () => ({ prisma: { organization: { upsert: async () => 0 }, asset: { create: async () => 0 }, conformanceRun: { create: async () => ({ id: "r1" }), update: async () => 0 } } }));
+vi.mock("../lib/clients/prisma", () => ({ prisma: { organization: { upsert: async () => 0 }, asset: { create: async () => 0 }, conformanceRun: { create: async () => ({ id: "r1" }), update: async () => 0, updateMany: async () => ({ count: 1 }) } } }));
 vi.mock("../lib/clients/qdrant", () => ({ hasStandard: async () => w.has }));
 vi.mock("../lib/clients/neo4j", () => ({ standardInfo: async () => w.info }));
 vi.mock("../lib/clients/cloudinary", () => ({ uploadDoc: async () => { w.uploads++; return null; } }));

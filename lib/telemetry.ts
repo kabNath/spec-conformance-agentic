@@ -28,6 +28,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomBytes } from "node:crypto";
+import { isProduction, transportProblem } from "./transport-policy";
 
 export const TELEMETRY_SCHEMA = "spec-conformance.telemetry.v1";
 
@@ -196,6 +197,9 @@ export async function emitSpan(
     // one produces a 401 per span; saying so once is more useful.
     return { sent: false, reason: "VIDIMUS_OTLP_TOKEN is unset" };
   }
+  // The bearer token must not cross a public network in clear (lib/transport-policy.ts). Not thrown: telemetry never fails a run.
+  const refused = isProduction() ? transportProblem("VIDIMUS_OTLP_ENDPOINT", endpoint) : null;
+  if (refused) return { sent: false, reason: refused };
   const spans = Array.isArray(span) ? span : [span];
   if (!spans.length) return { sent: false, reason: "no span" };
 
@@ -248,11 +252,17 @@ export async function traced<T>(
   fn: () => Promise<T>,
   /** Attributes known only once the result is. */
   after?: (out: T) => SpanAttributes,
+  /**
+   * For operations that degrade instead of throwing: a short, fixed label (never a message) when the result is a failure in
+   * all but name. The span is then marked as an error, and the result is still returned unchanged.
+   */
+  degraded?: (out: T) => string | undefined,
 ): Promise<T> {
   const startedAt = Date.now();
   try {
     const out = await fn();
-    record({ ...meta, attributes: { ...meta.attributes, ...after?.(out) }, startedAt, endedAt: Date.now() });
+    const error = degraded?.(out);
+    record({ ...meta, attributes: { ...meta.attributes, ...after?.(out) }, startedAt, endedAt: Date.now(), ...(error ? { error } : {}) });
     return out;
   } catch (e) {
     // The class of the error, never its message: a JSON error quotes the reply it could not parse, which is document content.

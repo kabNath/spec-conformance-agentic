@@ -18,6 +18,7 @@ import {
 } from "./manifest";
 import { gapGuard } from "./judge";
 import { assessorModel, verifierModel } from "../clients/openrouter";
+import { heartbeat, heartbeatIntervalMs, type RunProgress } from "../run-recovery";
 
 // compile = assess + verify + build one matrix row + advance the cursor
 // (the per-requirement logic lives in lib/evaluate-requirement.ts, shared with the MCP server).
@@ -45,7 +46,9 @@ function hasMore(s: ConformanceStateT): "retrieve" | typeof END {
 // assessor call can only restate the verdicts the run produced, and no edge
 // reaches `retrieve` without passing through here.
 async function commitNode(s: ConformanceStateT) {
-  const accounting = await commitExpected({
+  // commitExpected does not throw when the sidecar is down: the run goes on without a commitment. The span is where an
+  // operator sees it; the run's own record says it too (accounting.expected.unavailable).
+  const accounting = await traced({ runId: s.runId, orgId: s.orgId, name: "conformance.commit" }, () => commitExpected({
     runId: s.runId,
     orgId: s.orgId,
     implDocText: s.implDocText,
@@ -57,7 +60,7 @@ async function commitNode(s: ConformanceStateT) {
       standardId: s.standardId,
       maxWindows: extractMaxWindows(),
     },
-  });
+  }), (a) => ({ "manifest.committed": a.committed, "items": a.itemIds.length }), (a) => (a.committed ? undefined : "ManifestNotCommitted"));
   return { expectedManifest: accounting };
 }
 
@@ -93,35 +96,110 @@ export function runConformance(input: RunInput): Promise<RunSummary> {
     (s) => ({ "items": s.total, "conformant": s.conformant, "gaps": s.gaps, "needs_review": s.needsReview }));
 }
 
+/** The run row is no longer `running`: a sweep declared it interrupted (lib/run-recovery.ts). Nothing more is paid for. */
+export class RunNoLongerRunning extends RunError {}
+
+function progressOf(s: ConformanceStateT | undefined, rowsStored: number, stage?: RunProgress["stage"]): RunProgress {
+  const e = s?.expectedManifest;
+  return {
+    stage: stage ?? (s?.rows?.length ? "assessing" : e ? "committed" : s?.requirements?.length ? "extracted" : "started"),
+    rowsStored,
+    ...(s?.requirements ? { itemsExtracted: s.requirements.length } : {}),
+    ...(e ? { expected: { committed: e.committed, manifestSha256: e.manifestSha256, itemCount: e.itemIds.length, assessmentStartedAt: e.assessmentStartedAt } } : {}),
+  };
+}
+
 async function execute(input: RunInput): Promise<RunSummary> {
   const startedAt = new Date().toISOString();
   let final: ConformanceStateT | undefined;
   let failure: unknown;
+  let stored = 0; // rows already in Postgres
+  let lost = false; // the row stopped being `running` under us
+  const abort = new AbortController(); // no further step is scheduled once the run stops (the one in flight finishes, unused)
+  // A heartbeat on a timer as well as on every step: one step (a long extraction, a slow provider) can outlast the stale delay.
+  const timer = setInterval(() => {
+    heartbeat(prisma, input.runId).then((ok) => { if (!ok) lost = true; }, (e) => console.error(`[run ${input.runId}] heartbeat failed:`, e));
+  }, heartbeatIntervalMs());
+  timer.unref?.();
   try {
     // Streamed, not invoked: `invoke` returns nothing at all when a node throws, and the verdicts already made were lost.
     const states = await buildGraph().stream({
       runId: input.runId, orgId: input.orgId, standardId: input.standardId,
       standardMeta: input.standardMeta, implDocText: input.implDocText,
       implDocName: input.implDocName, reviewThreshold: input.reviewThreshold ?? 0.75,
-    }, { streamMode: "values", recursionLimit: RECURSION_LIMIT });
-    for await (const s of states) final = s as ConformanceStateT;
+    }, { streamMode: "values", recursionLimit: RECURSION_LIMIT, signal: abort.signal });
+    for await (const s of states) {
+      final = s as ConformanceStateT;
+      // Each verdict is stored as soon as it exists: a process killed later keeps it (the sweep labels the run partial).
+      const rows = final.rows ?? [];
+      if (rows.length > stored) { await persistRows(prisma, input.orgId, rows.slice(stored)); stored = rows.length; }
+      if (lost || !(await heartbeat(prisma, input.runId, progressOf(final, stored)))) {
+        lost = true;
+        abort.abort();
+        throw new RunNoLongerRunning(`The run was recorded as interrupted while it was still executing (no heartbeat for longer than RUN_STALE_AFTER_SECONDS). It stopped after ${stored} verdict(s); they are kept.`);
+      }
+    }
   } catch (e) { failure = e ?? new Error("unknown failure"); }
+  finally { clearInterval(timer); abort.abort(); } // whatever ended the loop (a failed write too), nothing more is scheduled
 
   const rows: RowToPersist[] = final?.rows ?? [];
+  if (failure instanceof RunNoLongerRunning) {
+    // Recorded as interrupted: keep the verdicts made, write nothing else (no `failed`, no completion manifest).
+    try { await persistRows(prisma, input.orgId, rows.slice(stored)); }
+    catch (e) { console.error(`[run ${input.runId}] verdicts of an interrupted run could not be stored:`, e); }
+    throw failure;
+  }
   if (failure) {
     // Recording a failure must not hide it: whatever goes wrong here, the first error is the one reported.
-    try { await store(input, final, rows, startedAt, true); }
+    try { await store(input, final, rows, stored, startedAt, true); }
     catch (e) { console.error(`[run ${input.runId}] the failed run could not be recorded:`, e); }
     if (failure instanceof RunError) throw failure;
     const total = final?.requirements?.length ?? 0;
     throw new RunError(total ? `The run stopped after ${rows.length} of ${total} requirements. The verdicts already made are kept.` : "The run stopped before any requirement was extracted.",
       { cause: failure });
   }
-  return store(input, final!, rows, startedAt, false);
+  return store(input, final!, rows, stored, startedAt, false);
 }
 
-async function store(input: RunInput, final: ConformanceStateT | undefined, rows: RowToPersist[], startedAt: string, failed: boolean): Promise<RunSummary> {
-  await persistRows(prisma, input.orgId, rows);
+/** What the store span says about the accounting: booleans only, never a message (they name hosts). */
+export function accountingAttributes(a: RunAccounting): Record<string, boolean> {
+  return {
+    "manifest.expected_committed": !!a.expected?.committed,
+    "manifest.completion_committed": !!a.completion?.committed,
+    "manifest.reconciled": !!a.reconciliation,
+    "manifest.reconciliation_complete": !!a.reconciliation?.complete,
+  };
+}
+
+/**
+ * Why a stored run is degraded, as a fixed label, or undefined. A commitment that was made but could not be completed or
+ * reconciled is a sidecar failure the run swallowed (it is RECONCILABLE LATER); a run that never committed was already
+ * reported by the commit span. A reconciliation that ran and found gaps is a result, not an operational failure.
+ */
+export function accountingDegraded(a: RunAccounting): string | undefined {
+  if (!a.expected?.committed) return undefined;
+  if (!a.completion?.committed) return "CompletionNotCommitted";
+  if (!a.reconciliation) return "ReconciliationUnavailable";
+  return undefined;
+}
+
+function store(input: RunInput, final: ConformanceStateT | undefined, rows: RowToPersist[], stored: number, startedAt: string, failed: boolean): Promise<RunSummary> {
+  let acc: RunAccounting | undefined;
+  return traced({ runId: input.runId, orgId: input.orgId, name: "conformance.store", attributes: { "rows": rows.length, "run.failed": failed } },
+    () => storeRun(input, final, rows, stored, startedAt, failed, (a) => { acc = a; }),
+    () => (acc ? accountingAttributes(acc) : {}), () => (acc ? accountingDegraded(acc) : undefined));
+}
+
+async function storeRun(input: RunInput, final: ConformanceStateT | undefined, rows: RowToPersist[], stored: number, startedAt: string, failed: boolean,
+  seen: (a: RunAccounting) => void): Promise<RunSummary> {
+  await persistRows(prisma, input.orgId, rows.slice(stored));
+
+  // A run recorded as interrupted stays so: its record says no completion manifest was sent, and sending one now would make
+  // that record false. Its stored verdicts remain visible, labelled partial.
+  if (!(await heartbeat(prisma, input.runId, progressOf(final, rows.length, "storing")))) {
+    console.error(`[run ${input.runId}] recorded as interrupted before it could be stored: no completion manifest is sent, the ${rows.length} verdict(s) are kept`);
+    throw new RunNoLongerRunning(`The run was recorded as interrupted before it finished. Its ${rows.length} verdict(s) are kept as partial results.`);
+  }
 
   // Completion and reconciliation, after every verdict exists and before the
   // run is reported complete. A run marked complete whose manifests were never
@@ -145,6 +223,7 @@ async function store(input: RunInput, final: ConformanceStateT | undefined, rows
 
   // The run-level integrity claim, aggregated from the per-row traces, goes into the same accounting
   // object as the completeness claim so neither can be read without the other.
+  seen(accounting);
   accounting.integrity = summarizeRunIntegrity(
     rows as unknown as { trace?: { integrity?: { status: string } } }[],
   );
@@ -162,8 +241,9 @@ async function store(input: RunInput, final: ConformanceStateT | undefined, rows
     insufficientEvidence: rows.filter((r) => r.verdict === "insufficient_evidence" && !r.review.required).length,
     needsReview: rows.filter((r) => r.review.required).length,
   };
-  await prisma.conformanceRun.update({
-    where: { id: input.runId },
+  // Conditional, like every write that ends a run: a sweep that declared the run interrupted in the meantime keeps its record.
+  const ended = await prisma.conformanceRun.updateMany({
+    where: { id: input.runId, status: "running" },
     data: {
       status: failed ? "failed" : "complete",
       // The accounting travels with the summary so a reader of the run cannot
@@ -173,5 +253,6 @@ async function store(input: RunInput, final: ConformanceStateT | undefined, rows
       completedAt: new Date(),
     },
   });
+  if (ended.count !== 1) console.error(`[run ${input.runId}] finished after it was recorded as interrupted: the interrupted record is kept`);
   return summary;
 }

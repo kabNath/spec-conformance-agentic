@@ -19,9 +19,25 @@ What runs: the app (the only published port, 3000), the signing sidecar, Postgre
 
 **Run manifests** (what their report establishes, and the clock setting: `vidimus-svc/KEYS.md`) are kept in the `vidimusmanifests` volume. Losing it loses the commitments made before each run. Elsewhere, set `VIDIMUS_MANIFEST_REQUIRE_MOUNT=1` so that the sidecar refuses to start without a volume there. AWS App Runner (`infra/terraform`) has no persistent volume, so it cannot keep them: do not use it for a pilot as it stands.
 
-**Limits to know.** A run is executed inside the upload request: if the process is killed, the run stays "running" and keeps nothing. A failure of a provider, by contrast, keeps the verdicts already made and signs a manifest that says `failed`. `MAX_UPLOAD_MB` and `EXTRACT_MAX_WINDOWS` are explained in `.env.example`.
+**Limits to know.** A run is executed inside the upload request; there is no queue. Each verdict is stored as soon as it is made and the run refreshes a heartbeat (`heartbeatAt`) on every step and at least once a minute. If the process is killed (restart, deployment, crash, time limit), the run stops beating; once its heartbeat is older than `RUN_STALE_AFTER_SECONDS` (default 600) it is marked **`interrupted`** the next time runs are read, or when the server starts (`lib/run-recovery.ts`). `interrupted` is its own status, neither `failed` nor `complete`: the run page and the export say that the verdicts shown are partial, and, if the run had committed its expected manifest, that the application never sent the completion manifest, so the run is not reconciled. An interrupted run is not resumed: start a new one. A failure of a provider, by contrast, keeps the verdicts already made and signs a manifest that says `failed`. `MAX_UPLOAD_MB` and `EXTRACT_MAX_WINDOWS` are explained in `.env.example`.
 
 **Spans.** With `VIDIMUS_OTLP_ENDPOINT` and `VIDIMUS_OTLP_TOKEN` set, each run sends one request with its steps (names, durations, counts, error class; no document content). Point it at vidimus' `secure_otlp_receiver`, not at a receiver without authentication.
+
+## Transport security
+
+With `NODE_ENV=production`, the app refuses an outbound connection that would cross a public network without verified TLS (`lib/transport-policy.ts`). It checks `VIDIMUS_URL`, `VIDIMUS_OTLP_ENDPOINT`, `QDRANT_URL`, `NEO4J_URI` and `DATABASE_URL`: all of them at start-up (`instrumentation.ts`, `mcp/main.ts`), and each again before its client connects. The model provider (OpenRouter) and Cloudinary are always reached over `https`: their addresses are fixed in the code or the SDK.
+
+| variable | accepted for a public host | refused for a public host |
+|---|---|---|
+| `VIDIMUS_URL`, `VIDIMUS_OTLP_ENDPOINT`, `QDRANT_URL` | `https://` | `http://`, or no scheme at all |
+| `NEO4J_URI` | `neo4j+s://`, `bolt+s://` | `bolt://`, `neo4j://`, and `+ssc` (encrypted, certificate not verified) |
+| `DATABASE_URL` | `?sslmode=require&sslaccept=strict` | no `sslmode`, `sslmode=prefer`, or `sslmode=require` alone (Prisma then accepts any certificate) |
+
+Plaintext stays accepted for hosts on a private network: `localhost` and `127.0.0.0/8`, private addresses (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), Fly private names (`*.flycast`, `*.internal`) and single-label names such as the Compose service names (`postgres`, `vidimus`, `qdrant`, `neo4j`). This is a judgement about the network, not a proof: a single-label name resolves through the host's DNS search list, and a private address is only as private as the network it is on. The Compose stack of this file runs on a Docker network with `internal: true`; the Fly pilot uses Flycast addresses (`docs/FLY_PILOT.md`, "Transport security").
+
+To accept plaintext to a public host anyway, name the variable: `TRANSPORT_PLAINTEXT_ALLOWED=QDRANT_URL`. The exception is logged at every start. Outside production nothing is refused (development and the integration tests use plaintext on `127.0.0.1`).
+
+What happens when the check fails: measured with `next start` on 28 Dec 2026, the server starts but answers 500 to every request, `/api/healthz` included, and logs the list of refused variables (never a password: messages name the variable, the scheme and the host). A health check therefore fails and the deployment does not go live. The MCP stdio server exits with the same list.
 
 ## Signing key
 

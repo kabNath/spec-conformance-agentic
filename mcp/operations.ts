@@ -106,9 +106,16 @@ export function makeOps(deps: McpDeps, p: Principal) {
   return {
     async searchSpec(input: SearchSpecArgs): Promise<Done> {
       const specs = input.spec_id ? [await needSpec(input.spec_id)] : await deps.specs.list(p.orgId);
-      const hits: (CitationOut & { spec_id: string })[] = [];
-      for (const s of specs) for (const c of await deps.search(p.orgId, s, input.query, input.top_k)) hits.push({ spec_id: s.id, ...citationOut(c) });
-      return { out: { hits: hits.slice(0, input.top_k) } };
+      if (!specs.length) return { out: { hits: [] } }; // nothing to search: no embedding is paid for
+      const known = new Set(specs.map((s) => s.id));
+      // One ranking over every spec. The order is re-checked here rather than trusted: a list per spec, concatenated, used to
+      // return the first spec's hits whatever their score.
+      const ranked = (await deps.search(p.orgId, specs, input.query, input.top_k))
+        .filter((h) => known.has(h.specId) && Number.isFinite(h.score))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, input.top_k);
+      const hits: (CitationOut & { spec_id: string })[] = ranked.map((h) => ({ spec_id: h.specId, ...citationOut(h.citation) }));
+      return { out: { hits } };
     },
 
     async checkConformance(input: CheckConformanceArgs, ctx: CallContext = {}): Promise<Done> {

@@ -1,6 +1,7 @@
 // POST /api/runs — create + execute a conformance run on the agentic stack.
 // Clerk org = tenant. Cloudinary stores raw uploads. LangGraph runs the pipeline.
-// TODO(prod): move runConformance() to a queue/worker — a full run exceeds serverless limits.
+// TODO(prod): move runConformance() to a queue/worker — a full run exceeds serverless limits. Until then a killed run is
+// marked `interrupted` by lib/run-recovery.ts, with the verdicts it stored before it stopped.
 import { NextResponse } from "next/server";
 import { requireOrg } from "@/lib/tenant";
 import { prisma } from "@/lib/clients/prisma";
@@ -54,7 +55,9 @@ export async function POST(req: Request) {
   await prisma.asset.create({ data: { orgId, kind: "standard", name: std.name, spec, version, release, cloudinaryUrl: stdUrl } });
   await prisma.asset.create({ data: { orgId, kind: "implementation", name: impl.name, cloudinaryUrl: implUrl } });
   const run = await prisma.conformanceRun.create({
-    data: { orgId, name: field(form, "name", "Untitled run"), targetRelease: release, status: "running", createdBy: userId },
+    // `running` with a heartbeat from the first moment: if this process dies, lib/run-recovery.ts marks it `interrupted`.
+    data: { orgId, name: field(form, "name", "Untitled run"), targetRelease: release, status: "running", createdBy: userId,
+      heartbeatAt: new Date(), progress: { stage: "started", rowsStored: 0 } },
   });
 
   try {
@@ -65,7 +68,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, runId: run.id, summary });
   } catch (e) {
     console.error(`[/api/runs] run ${run.id} failed:`, e); // surface the real stack in dev logs
-    await prisma.conformanceRun.update({ where: { id: run.id }, data: { status: "failed" } });
+    // Conditional: a run already recorded as failed by the pipeline, or as interrupted by a sweep, keeps that record.
+    await prisma.conformanceRun.updateMany({ where: { id: run.id, status: "running" }, data: { status: "failed", completedAt: new Date() } });
     // The message of an unexpected error may name hosts or quote a model reply: it stays in the log.
     return NextResponse.json({ error: e instanceof RunError ? e.message : "The run failed; see the server log.", runId: run.id }, { status: 500 });
   }

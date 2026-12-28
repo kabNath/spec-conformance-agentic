@@ -3,7 +3,7 @@ import { useState } from "react";
 import ConfidencePanel from "@/components/ConfidencePanel";
 import EvidenceNavigator from "./EvidenceNavigator";
 import {
-  displayVerdict, type ConformanceRun, type EvaluatedRequirement, type DisplayVerdict,
+  displayVerdict, partialNotice, type ConformanceRun, type EvaluatedRequirement, type DisplayVerdict,
 } from "@/lib/conformance-contract";
 
 const VERDICT_PILL: Record<DisplayVerdict, string> = {
@@ -30,6 +30,10 @@ export default function MatrixClient({ run }: { run: ConformanceRun }) {
         </div>
         <a className="btn-ghost" href={`/api/runs/${run.id}/export`}>Export .xlsx</a>
       </div>
+
+      {/* A run that is not complete says so before any count is read: its rows are partial results. */}
+      {(() => { const notice = partialNotice(run.status, run.requirements.length, run.interruption);
+        return notice && <div role="status" className="rounded-md border border-line bg-amber-soft text-amber px-3 py-2 text-sm">{notice}</div>; })()}
 
       {/* Summary cards — compact, content-sized, centered */}
       <div className="flex flex-wrap justify-center gap-2">

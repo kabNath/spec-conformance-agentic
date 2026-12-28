@@ -5,6 +5,21 @@ import type { RetrievalRecord } from "./retrieval-trace";
 
 export type Range = [start: number, end: number];
 
+/** Longest list of neighbouring clauses one view carries. A definitions clause can be referred to by most of a specification. */
+export const NAV_LIST_MAX = 200;
+
+/**
+ * A list of neighbours as the navigator shows it: one entry per clause (the graph returns one per PATH, so a clause reachable
+ * twice came twice, and two list items had the same React key), never the viewed clause itself (a cycle in the graph made a
+ * clause its own ancestor), in section order, at most `max`. `omitted` is how many were left out.
+ */
+export function navigatorList(self: string, refs: ClauseRef[], max = NAV_LIST_MAX): { list: ClauseRef[]; omitted: number } {
+  const seen = new Map<string, ClauseRef>();
+  for (const r of refs) if (r && typeof r.clause === "string" && r.clause !== self && !seen.has(r.clause)) seen.set(r.clause, r);
+  const all = [...seen.values()].sort((a, b) => a.clause.localeCompare(b.clause, "en", { numeric: true }));
+  return { list: all.slice(0, Math.max(0, max)), omitted: Math.max(0, all.length - Math.max(0, max)) };
+}
+
 /** Offsets in `text` of `excerpt`, ignoring differences of white space only (the rule of the verbatim guard). */
 export function locateExcerpt(text: string, excerpt: string | undefined, within?: Range): Range | null {
   const want = (excerpt ?? "").replace(/\s+/g, " ").trim();
@@ -52,6 +67,8 @@ export interface EvidenceBody {
     clause: string; title: string; text: string; normative: string | null; isCited: boolean;
     window: Range | null; excerpt: Range | null;
     ancestors: ClauseRef[]; children: ClauseRef[]; xrefsOut: ClauseRef[]; xrefsIn: ClauseRef[];
+    /** Neighbours left out of a list longer than NAV_LIST_MAX. Absent on older responses. */
+    omitted?: { children: number; xrefsOut: number; xrefsIn: number };
   } | null;
   retrieval: RetrievalRecord | null;
   /** Rows older than the retrieval record only have this. */

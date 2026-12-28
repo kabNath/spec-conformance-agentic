@@ -29,6 +29,11 @@ export interface RetrievalRecord {
   hops: RetrievalHop[];
   selected: string | null;
   stopped: "selected" | "no_candidates" | "exhausted" | "standard_not_ingested";
+  /**
+   * Present only when the seeds did not come from the vector index alone (RETRIEVAL_SEEDS, lib/fusion.ts): the list each
+   * source returned, one per re-seed, so a seed can be traced to the index that proposed it. `seeds` holds the fused lists.
+   */
+  fusion?: { mode: "keyword" | "hybrid"; vector: string[][]; keyword: string[][] };
 }
 
 const MAX_ID = 40; // the id comes from a model: never store an arbitrary string
@@ -36,8 +41,15 @@ const MAX_ID = 40; // the id comes from a model: never store an arbitrary string
 export class RetrievalRecorder {
   private seeds: string[][] = [];
   private hops: RetrievalHop[] = [];
+  private fusion?: NonNullable<RetrievalRecord["fusion"]>;
 
-  seeded(ids: string[]) { this.seeds.push([...ids]); }
+  seeded(ids: string[], parts?: { mode: "keyword" | "hybrid"; vector: string[]; keyword: string[] }) {
+    this.seeds.push([...ids]);
+    if (!parts) return;
+    this.fusion ??= { mode: parts.mode, vector: [], keyword: [] };
+    this.fusion.vector.push([...parts.vector]);
+    this.fusion.keyword.push([...parts.keyword]);
+  }
 
   hop(h: { round: number; from: string | null; to?: unknown; offered: string[]; outcome: HopOutcome }) {
     const to = h.to === undefined || h.to === null || h.to === "" ? null : String(h.to);
@@ -48,7 +60,7 @@ export class RetrievalRecorder {
   finish(stopped: RetrievalRecord["stopped"], selected: string | null = null): RetrievalRecord {
     const round = this.hops.at(-1)?.round ?? 0;
     return { version: "retrieval-v1", origin: selected === null ? null : round > 0 ? "vector_candidates" : "model_pick",
-      seeds: this.seeds, hops: this.hops, selected, stopped };
+      seeds: this.seeds, hops: this.hops, selected, stopped, ...(this.fusion ? { fusion: this.fusion } : {}) };
   }
 }
 
