@@ -1,4 +1,5 @@
-import { neighbours, getClause, type ClauseNode } from "../../clients/neo4j";
+import { neighbours, getClause, keywordClauses, type ClauseNode } from "../../clients/neo4j";
+import { keywordQuery, reciprocalRankFusion, seedMode, type SeedMode } from "../../fusion";
 import { hasStandard, searchClauses } from "../../clients/qdrant";
 import { llmJSON } from "../../clients/openrouter";
 import { citationDisplay, type ClauseCitation, type NormativeKeyword } from "../../conformance-contract";
@@ -6,7 +7,7 @@ import { selectWindow } from "../../citation-window";
 import { RetrievalRecorder, type RetrievalRecord } from "../../retrieval-trace";
 import type { ConformanceStateT } from "../state";
 
-const MAX_HOPS = 4, MAX_RESEEDS = 2;
+const MAX_HOPS = 4, MAX_RESEEDS = 2, SEEDS = 5;
 
 export async function embed(text: string): Promise<number[]> {
   // OpenRouter/OpenAI embeddings via the LangChain OpenAI embeddings endpoint.
@@ -17,6 +18,20 @@ export async function embed(text: string): Promise<number[]> {
     configuration: { baseURL: "https://openrouter.ai/api/v1" },
   });
   return e.embedQuery(text);
+}
+
+/**
+ * Candidate clauses for a re-seed. "vector" (the default) is what every recorded result used. "keyword" asks the full-text
+ * index only, so the re-seed costs no embedding; "hybrid" fuses both rankings (lib/fusion.ts). Their effect on retrieval
+ * quality has not been measured.
+ */
+export async function seedCandidates(orgId: string, standardId: string, requirement: string, mode: SeedMode = seedMode()):
+  Promise<{ seeds: string[]; parts?: { mode: "keyword" | "hybrid"; vector: string[]; keyword: string[] } }> {
+  const vector = mode === "keyword" ? [] : await searchClauses(orgId, standardId, await embed(requirement), SEEDS);
+  if (mode === "vector") return { seeds: vector };
+  const q = keywordQuery(requirement);
+  const keyword = q ? await keywordClauses(standardId, q, SEEDS) : [];
+  return { seeds: reciprocalRankFusion([vector, keyword], SEEDS), parts: { mode, vector, keyword } };
 }
 
 /** The citation for a clause that was read in the graph: relevance-selected window of its text, normative force, display string. */
@@ -118,9 +133,9 @@ export async function retrieveNode(s: ConformanceStateT): Promise<Partial<Confor
 
     // stalled → Qdrant fallback re-seed
     if (reseed < MAX_RESEEDS) {
-      const vec = await embed(req.requirement);
-      seed = await searchClauses(s.orgId, s.standardId, vec);
-      rec.seeded(seed);
+      const next = await seedCandidates(s.orgId, s.standardId, req.requirement);
+      seed = next.seeds;
+      rec.seeded(seed, next.parts);
       if (seed.length === 0) return { citations: [], path, retrieval: rec.finish("no_candidates") };
     }
   }

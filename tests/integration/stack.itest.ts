@@ -112,6 +112,31 @@ describe("search over several standards", () => {
   });
 });
 
+describe("keyword seeds on the real full-text index", () => {
+  it("ranks clauses of one standard, survives hostile text, and feeds a hybrid retrieval", async () => {
+    const { keywordQuery } = await import("../../lib/fusion");
+    await neo.ensureClauseFulltextIndex();
+    const s = neo.driver().session();
+    try { await s.run("CALL db.awaitIndexes(60)"); } finally { await s.close(); }
+    expect((await neo.keywordClauses(STD, keywordQuery("SessionUpdateComplete message order")!))[0]).toBe("5.3.5");
+    expect(await neo.keywordClauses(STD, keywordQuery("KeepAlive idle")!)).toEqual([]); // that clause belongs to another standard
+    for (const hostile of ['title:x* AND NOT (y~2 OR "z', "} RETURN 1 //", "\\ / [a TO z] ^9 ?"]) {
+      const q = keywordQuery(hostile);
+      if (q) await expect(neo.keywordClauses(STD, q)).resolves.toBeInstanceOf(Array);
+    }
+    const { retrieveForRequirement } = await import("../../lib/graph/nodes/retrieve");
+    process.env.RETRIEVAL_SEEDS = "hybrid";
+    try {
+      const r = await retrieveForRequirement({ requirement: "The terminal answers a SessionUpdate with a SessionUpdateComplete message.", orgId: ORG, standardId: STD, standardMeta: STANDARD_META });
+      expect(r.retrieval?.fusion?.mode).toBe("hybrid");
+      expect(r.retrieval?.fusion?.keyword[0]).toContain("5.3.5");
+      expect(r.citations).toHaveLength(1);
+      const other = await retrieveForRequirement({ requirement: "SessionUpdateComplete", orgId: OTHER, standardId: STD, standardMeta: STANDARD_META });
+      expect(other.retrieval).toMatchObject({ stopped: "standard_not_ingested" }); // the shared graph is not searched for an organisation that did not ingest it
+    } finally { delete process.env.RETRIEVAL_SEEDS; }
+  });
+});
+
 describe("a conformance run", () => {
   it("completes, is reconciled by the sidecar, and stores every row", async () => {
     runId = (await prisma.conformanceRun.create({ data: { orgId: ORG, name: "it run", status: "running" } })).id;

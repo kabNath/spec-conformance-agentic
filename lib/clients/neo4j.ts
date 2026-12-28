@@ -78,3 +78,34 @@ export async function getClause(standardId: string, clause: string): Promise<Cla
     return (r.records[0]?.get("c").properties as ClauseNode | undefined) ?? null;
   } finally { await session.close(); }
 }
+
+/** Full-text index over clause titles and bodies: the keyword half of the hybrid seeds (lib/fusion.ts). */
+export const CLAUSE_FULLTEXT_INDEX = "clause_fulltext";
+
+let fulltextReady: Promise<void> | null = null;
+/** Idempotent; once per process. The index fills in the background on a graph that already has clauses. */
+export function ensureClauseFulltextIndex(): Promise<void> {
+  return (fulltextReady ??= (async () => {
+    const session = driver().session();
+    try { await session.run(`CREATE FULLTEXT INDEX ${CLAUSE_FULLTEXT_INDEX} IF NOT EXISTS FOR (c:Clause) ON EACH [c.title, c.text]`); }
+    finally { await session.close(); }
+  })().catch((e) => { fulltextReady = null; throw e; }));
+}
+
+/**
+ * Clause ids of one standard ranked by the full-text index. `query` must come from keywordQuery() (lib/fusion.ts), which
+ * leaves no Lucene syntax in it; both values are passed as parameters, never spliced into the Cypher.
+ */
+export async function keywordClauses(standardId: string, query: string, limit = 5): Promise<string[]> {
+  await ensureClauseFulltextIndex();
+  const session = driver().session();
+  try {
+    const r = await session.run(
+      `CALL db.index.fulltext.queryNodes($index, $query) YIELD node, score
+       WHERE node.standardId = $standardId
+       RETURN node.clause AS clause ORDER BY score DESC, clause LIMIT $limit`,
+      { index: CLAUSE_FULLTEXT_INDEX, query, standardId, limit: neo4j.int(Math.max(1, Math.min(50, Math.floor(limit)))) },
+    );
+    return r.records.map((rec) => String(rec.get("clause")));
+  } finally { await session.close(); }
+}
