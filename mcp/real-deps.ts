@@ -59,15 +59,15 @@ export function createRealDeps(): McpDeps {
     },
     verdicts: {
       async create(orgId, apiKeyId, build) {
-        const run = await prisma.conformanceRun.create({ data: { orgId, name: "MCP check_conformance", status: "running", createdBy: `apikey:${apiKeyId}` } });
+        const run = await prisma.conformanceRun.create({ data: { orgId, name: "MCP check_conformance", status: "running", createdBy: `apikey:${apiKeyId}`, heartbeatAt: new Date() } });
         try {
           const row = await build(run.id);
           await persistRows(prisma, orgId, [row]);
-          await prisma.conformanceRun.update({ where: { id: run.id }, data: { status: "complete", completedAt: new Date(),
+          await prisma.conformanceRun.updateMany({ where: { id: run.id, status: "running" }, data: { status: "complete", completedAt: new Date(),
             summary: { total: 1, needsReview: row.review.required ? 1 : 0 } as JsonInput } });
           return row;
         } catch (e) {
-          await prisma.conformanceRun.update({ where: { id: run.id }, data: { status: "failed" } }).catch(() => undefined);
+          await prisma.conformanceRun.updateMany({ where: { id: run.id, status: "running" }, data: { status: "failed" } }).catch(() => undefined);
           throw e instanceof McpToolError ? e : upstream("The conformance pipeline", e);
         }
       },

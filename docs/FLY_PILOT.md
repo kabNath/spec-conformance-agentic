@@ -47,6 +47,16 @@ Tested without Fly: `python ops/fly/test_config.py` (files and script, against a
 
 The sidecar is built from the vidimus commit pinned in `vidimus-svc/requirements.txt` (docs/SELF_HOSTING.md). Deploy with `ops/fly/deploy.sh` and no `VIDIMUS_REF`: that variable replaces the pin and is for testing another vidimus, not for production.
 
+## Transport security
+
+The app reaches the database, Neo4j, Qdrant and the sidecar in plaintext (`postgresql://…`, `bolt://`, `http://`), at their Flycast addresses (`<app>.flycast`), over Fly's private network (6PN). This is the accepted exception of the transport policy (`docs/SELF_HOSTING.md`, "Transport security"): `*.flycast` and `*.internal` names, and Fly's `fdaa::/16` addresses, count as private, so the configuration of `app.fly.toml` and `deploy.sh` passes the start-up check (`tests/transport-policy.test.ts` checks exactly these values). According to Fly's documentation, 6PN traffic between hosts goes through WireGuard tunnels; that is Fly's statement, **not verified here**. None of the private apps has a public address (`deploy.sh` checks it). The only public endpoint is the app itself, behind Fly's TLS (`force_https = true`). The model provider is reached over `https`.
+
+If one of these services is ever moved off Fly's private network (a managed Postgres, Neo4j Aura, Qdrant Cloud), its variable must use TLS (`?sslmode=require&sslaccept=strict`, `neo4j+s://`, `https://`), or the app will not start in production.
+
+## Interrupted runs
+
+A machine that is stopped, replaced by a deployment or restarted kills the run it was executing. That run is marked `interrupted` once its heartbeat is older than `RUN_STALE_AFTER_SECONDS` (default 600 s), the next time runs are read or the app starts; its stored verdicts stay visible as partial results (`docs/SELF_HOSTING.md`, "Limits to know"). Auto-stop acts on a machine with no request in progress; the upload request stays open for the whole run, so auto-stop should not stop a run (my reading of Fly's documentation, not tested). A deployment, a crash or a host failure does.
+
 ## Backups
 
 * Fly takes automatic daily **volume snapshots** (5-day retention by default).
