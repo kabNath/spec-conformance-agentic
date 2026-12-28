@@ -97,6 +97,21 @@ describe("ingestion", () => {
   });
 });
 
+describe("search over several standards", () => {
+  it("returns one ranking across standards, scoped to the organisation", async () => {
+    const STD2 = STD + "k";
+    await ingest({ ...input(["7\tTimers", "General.", "7.1\tKeep-alive", "The terminal shall send a KeepAlive message every thirty seconds while the link is idle."].join("\n")), standardId: STD2 });
+    const { createRealDeps } = await import("../../mcp/real-deps");
+    const specs = [{ id: STD, ...STANDARD_META, name: "a" }, { id: STD2, ...STANDARD_META, name: "b" }];
+    const hits = await createRealDeps().search(ORG, specs, "KeepAlive message idle link", 3);
+    expect(hits[0]).toMatchObject({ specId: STD2, citation: { clause: "7.1" } }); // the second standard's hit is not pushed out by the first's
+    expect(hits.map((h) => h.score)).toEqual([...hits.map((h) => h.score)].sort((a, b) => b - a));
+    expect(hits.length).toBeLessThanOrEqual(3);
+    expect(await createRealDeps().search(OTHER, specs, "KeepAlive message idle link", 3)).toEqual([]);
+    expect(await (await import("../../lib/clients/qdrant")).searchClausesAcross(ORG, [], embedLocal("x"))).toEqual([]);
+  });
+});
+
 describe("a conformance run", () => {
   it("completes, is reconciled by the sidecar, and stores every row", async () => {
     runId = (await prisma.conformanceRun.create({ data: { orgId: ORG, name: "it run", status: "running" } })).id;
