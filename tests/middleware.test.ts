@@ -25,7 +25,9 @@ async function gate(env: Record<string, string>) {
   return async (path: string, init: { page?: boolean; headers?: Record<string, string>; method?: string } = {}) => {
     const headers = { "sec-fetch-dest": init.page ? "document" : "empty", accept: init.page ? "text/html" : "application/json", ...init.headers };
     const res = await mw(new NextRequest(ORIGIN + path, { method: init.method ?? "GET", headers }), { waitUntil: () => undefined });
-    return { status: res?.status ?? 200, location: res?.headers.get("location") ?? null, authStatus: res?.headers.get("x-clerk-auth-status") ?? null };
+    const contentType = res?.headers.get("content-type") ?? null;
+    return { status: res?.status ?? 200, location: res?.headers.get("location") ?? null, authStatus: res?.headers.get("x-clerk-auth-status") ?? null,
+      contentType, body: contentType?.startsWith("application/json") ? await res!.json() : null };
   };
 }
 
@@ -40,18 +42,25 @@ describe("config.matcher (evaluated by Next's own matcher code)", () => {
   it.each(["/", "/dashboard", "/runs/abc", "/runs/new", "/settings", "/onboarding", "/sign-in", "/sign-up/verify",
     "/api/runs", "/api/runs/abc/export", "/api/runs/abc/evidence/r1", "/api/mcpx", "/api/v1x", "/api/healthzz", "/trpc/x"])(
     "runs the gate on %s", (url) => expect(runs(url)).toBe(true));
-  it.each(["/api/mcp", "/api/mcp/x", "/api/v1", "/api/v1/runs", "/api/healthz", "/_next/static/chunk.js", "/favicon.ico", "/robots.txt"])(
-    "keeps %s out of the gate (API-key routes, health check, static files)", (url) => expect(runs(url)).toBe(false));
-  it("a page path that contains a dot skips the gate (pages must still check auth themselves: requireOrg / AppShell)", () => {
-    expect(runs("/runs/a.b")).toBe(false);
-    expect(runs("/api/runs/a.b/export")).toBe(true); // API routes are matched by the second pattern, dot or not
-  });
+  it.each(["/api/mcp", "/api/mcp/x", "/api/v1", "/api/v1/runs", "/api/healthz", "/api/v1/runs/a.b", "/api/mcp/x.json", "/api/healthz/x.css"])(
+    "keeps the API-key / health route %s out of the gate", (url) => expect(runs(url)).toBe(false));
+  it.each(["/_next/static/chunk.js", "/_next/image", "/favicon.ico", "/logo.png", "/img/a.jpeg", "/img/a.webp", "/img/a.svg", "/styles/a.css",
+    "/fonts/a.woff2", "/fonts/a.ttf", "/site.webmanifest", "/sample.csv", "/sample.xlsx", "/sample.docx", "/bundle.zip", "/x.html"])(
+    "keeps the static asset %s out of the gate", (url) => expect(runs(url)).toBe(false));
+  // F2: only static asset extensions are skipped; a page path that merely contains a dot goes through the gate.
+  it.each(["/runs/a.b", "/runs/v1.2.3", "/dashboard/x.y", "/settings/a.json", "/onboarding/.hidden", "/robots.txt",
+    "/api/runs/a.b", "/api/runs/a.b/export", "/api/runs/a.b/evidence/r.1", "/api/runs/abc/export.xlsx", "/api/other.json"])(
+    "runs the gate on the dotted path %s", (url) => expect(runs(url)).toBe(true));
 });
 
 describe("real clerkMiddleware, signed out (production-format key, no cookie)", () => {
   it.each(["/dashboard", "/runs/abc", "/runs/new", "/settings", "/onboarding"])("page %s: 307 to /sign-in", async (path) => {
     const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
-    expect(await go(path, { page: true })).toEqual({ status: 307, location: `${ORIGIN}/sign-in`, authStatus: "signed-out" });
+    expect(await go(path, { page: true })).toMatchObject({ status: 307, location: `${ORIGIN}/sign-in`, authStatus: "signed-out" });
+  });
+  it("a protected page path with a dot (/runs/a.b): 307 to /sign-in, like any other page", async () => {
+    const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
+    expect(await go("/runs/a.b", { page: true })).toMatchObject({ status: 307, location: `${ORIGIN}/sign-in` });
   });
   it.each(["/", "/sign-in", "/sign-up"])("public page %s: passes through", async (path) => {
     const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
@@ -59,17 +68,24 @@ describe("real clerkMiddleware, signed out (production-format key, no cookie)", 
     expect(r.status).toBe(200);
     expect(r.location).toBeNull();
   });
-  // Current behaviour, recorded on purpose: because middleware.ts passes `unauthenticatedUrl`, Clerk redirects API
-  // calls too (it would answer 404 without it). A browser fetch whose session expired therefore gets the sign-in page,
-  // not a 401. See docs/CLERK_NEXT16_VALIDATION.md ("Findings").
-  it.each([["GET", "/api/runs/abc"], ["GET", "/api/runs/abc/export"], ["POST", "/api/runs"], ["DELETE", "/api/runs/abc"]])(
-    "API %s %s: 307 to /sign-in (not 401)", async (method, path) => {
+  // F1: protected API routes answer 401 JSON to a signed-out request, never a redirect to the sign-in HTML page.
+  it.each([["GET", "/api/runs"], ["GET", "/api/runs/abc"], ["GET", "/api/runs/abc/export"], ["GET", "/api/runs/abc/evidence/r1"],
+    ["POST", "/api/runs"], ["DELETE", "/api/runs/abc"], ["GET", "/api/runs/a.b/export"]])(
+    "API %s %s: 401 JSON, no redirect", async (method, path) => {
       const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
-      expect(await go(path, { method })).toEqual({ status: 307, location: `${ORIGIN}/sign-in`, authStatus: "signed-out" });
+      expect(await go(path, { method })).toMatchObject({ status: 401, location: null, contentType: expect.stringMatching(/^application\/json/), body: { error: "Unauthenticated" } });
     });
-  it("a forged bearer token on /api/runs is refused locally (token-invalid), without a network call", async () => {
+  it("an API call made like a page load (Accept: text/html) still gets 401 JSON, not the sign-in page", async () => {
     const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
-    expect(await go("/api/runs/abc", { headers: { authorization: "Bearer not-a-jwt" } })).toMatchObject({ status: 307, location: `${ORIGIN}/sign-in` });
+    expect(await go("/api/runs/abc/export", { page: true })).toMatchObject({ status: 401, location: null, body: { error: "Unauthenticated" } });
+  });
+  it("a forged bearer token on /api/runs is refused locally with 401, without a network call", async () => {
+    const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
+    expect(await go("/api/runs/abc", { headers: { authorization: "Bearer not-a-jwt" } })).toMatchObject({ status: 401, location: null, body: { error: "Unauthenticated" } });
+  });
+  it("other API routes are not protected by the gate (no 401 added)", async () => {
+    const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
+    expect(await go("/api/other")).toMatchObject({ status: 200, location: null });
   });
   it("a forged __session cookie on a protected page does not open it (Clerk sends the browser to its handshake)", async () => {
     const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK, CLERK_SECRET_KEY: FAKE_SK("live") });
@@ -88,9 +104,9 @@ describe("real clerkMiddleware, development-format key", () => {
     expect(r.authStatus).toBe("handshake");
     expect(r.location).toMatch(/^https:\/\/example\.clerk\.accounts\.dev\/v1\/client\/handshake\?redirect_url=https%3A%2F%2Fapp\.example\.test%2Fdashboard/);
   });
-  it("an API request is not sent to the handshake: 307 to /sign-in", async () => {
+  it("an API request is not sent to the handshake: 401 JSON", async () => {
     const go = await gate({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: DEV_PK, CLERK_SECRET_KEY: FAKE_SK("test") });
-    expect(await go("/api/runs/abc")).toMatchObject({ status: 307, location: `${ORIGIN}/sign-in`, authStatus: "signed-out" });
+    expect(await go("/api/runs/abc")).toMatchObject({ status: 401, location: null, body: { error: "Unauthenticated" } });
   });
 });
 

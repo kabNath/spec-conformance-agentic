@@ -1,4 +1,5 @@
 import { requireOrg } from "@/lib/tenant";
+import { tenantOrResponse } from "@/lib/tenant-error";
 import { prisma } from "@/lib/clients/prisma";
 import type { ClauseCitation } from "@/lib/conformance-contract";
 import { exportRow, type ExportInput } from "@/lib/export-rows";
@@ -9,7 +10,9 @@ import { runIsPartial } from "@/lib/conformance-contract";
 export const runtime = "nodejs";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { orgId } = await requireOrg();
+  const tenant = await tenantOrResponse(requireOrg); // 401/403 JSON, not a 500
+  if (tenant instanceof Response) return tenant;
+  const { orgId } = tenant;
   const { id } = await params;
   await recoverBeforeRead(prisma, orgId);
   const run = await prisma.conformanceRun.findFirst({ where: { id, orgId } });
