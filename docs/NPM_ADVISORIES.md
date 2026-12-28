@@ -146,10 +146,18 @@ Consequences of the change:
   OOXML); no `docProps` (author, dates) parts; XML-invalid control characters are removed, as exceljs
   did; CRLF is stored as LF (XML parsers already folded it). Not verified in Excel itself (see above).
 - **Integration with `feat/module-hardening`**: that branch adds Excel's 32,767-character limit (`fitCell` in
-  `lib/export-rows.ts`) and extends the exceljs round trip in `scripts/test-export.ts` (`wb3`/`wb4`). Whichever branch is
-  merged second gets a conflict in `scripts/test-export.ts`; resolve it by keeping `fitCell` and its checks and writing
-  the "cut cell reads back whole" check with `writeXlsx` + `readXlsxFile` instead of `ExcelJS` (the pattern is the
-  first round trip in the same file). `lib/xlsx.ts` does not cut cells itself: the limit stays in `lib/export-rows.ts`.
+  `lib/export-rows.ts`) and extends the exceljs round trip in `scripts/test-export.ts`. Git merges the two branches
+  **without a textual conflict** (`git merge-tree`), but the merged `scripts/test-export.ts` still uses `ExcelJS` in
+  its last check, so `npm run test:unit` fails at run time. Checked on an export of the merged tree: replacing the four
+  `wb3`/`wb4` lines by
+
+  ```ts
+  const [cut] = await readXlsxFile(Buffer.from(writeXlsx("t", [{ header: "Notes", key: "notes" }], [huge])));
+  check("xlsx round trip: the cut cell reads back whole", String(cut.data[1][0]) === huge.notes);
+  ```
+
+  makes all export checks pass and `tsc` clean. Whichever branch is merged second must carry this fix. `lib/xlsx.ts`
+  does not cut cells itself: the limit stays in `lib/export-rows.ts`.
 
 ## What remains
 
