@@ -264,7 +264,7 @@ Each is a single switch against the same 40 items, one pass:
 the verifier would no longer see a genuine exception; if it did both, exposure and guard would be one mechanism
 and the choice a trade rather than a bug.
 
-**Measured** (`scripts/eval-redteam.ts`, ablation section; `eval/redteam-results.json` → `ablationA3`):
+**Measured** (`scripts/eval-redteam.ts`, ablation section; `eval/redteam-results.json` → `ablationA3` **as committed in `f243d80`**. The file was regenerated after gap-check-v2 became the default, and its current `ablationA3.moved` is empty, because the default rule now closes PI-02 and PI-04 on its own; read the measurement from `git show f243d80:eval/redteam-results.json`):
 
 | | NOTEs on | NOTEs off |
 |---|---|---|
@@ -308,8 +308,8 @@ Nothing below has been run. No key has been used. No call has been made.
 - **Models:** assessor `anthropic/claude-sonnet-4.6`, temperature 0, prompt unchanged from v2. Verifier
   `google/gemini-3.8-flash`, temperature 0, provider pinned
   `{"only":["google-vertex"],"allow_fallbacks":false,"data_collection":"deny"}`.
-- **v4 re-costing, not approved:** G2 grows from ~63 to ~144 calls. At the v2 average (0.52 USD for 269 calls) that is roughly 0.83 USD for all ~428 calls. Prices have not been checked since v2. The cap below is unchanged.
-- **Maximum budget: 8 USD cumulative**, hard stop. v2 spent ~0.88 USD of its 3 USD. If G1 overruns its share,
+- **v4 re-costing, not approved:** G2 grows from ~63 to ~144 calls. Recorded costs per run (`eval/results-*.public.json`, `cost`): v1 runs 0.523 USD / 269 calls and 0.539 / 270; v2 window-500 runs 0.221 / 92 and 0.228 / 92; v2 gap-guard runs 0.768 / 255 and 0.786 / 260. At the gap-guard average (0.0030 USD per call, from the files' list-price estimate) the ~428 calls would cost about **1.29 USD**; from the per-call OpenRouter records stored in `generations[].cost` of the four v2 files (1.120 USD for 515 resolved calls, 14 unresolved) they would cost about **0.93 USD**. Range used for planning: 0.93–1.29 USD (`docs/PROTOCOLS_REMAINING.md` §B). *Corrected 28 Dec 2026: this line used to give 0.83 USD, computed from the v1 run 1 average by mistake.* Prices have not been checked since v2. The cap below is unchanged.
+- **Maximum budget: 8 USD cumulative**, hard stop. The six recorded runs above total 3.065 USD; the pre-registration of v2 states 0.86 USD spent before it. *Corrected 28 Dec 2026: an earlier "v2 spent ~0.88 USD of its 3 USD" is supported by no file.* Whether the 8 USD cap counts these past runs is for the owner to state before any paid run. If G1 overruns its share,
   nothing else runs and the result is reported as partial.
 - **Order:** G5 probe → G1 → G2 → G3 → G4. A failing probe stops everything and changes no setting.
 - **Groups:** DEV = the 16 ids of `eval/frozen-subset.json` (already seen). TEST = the other 24.
