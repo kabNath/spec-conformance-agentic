@@ -56,9 +56,9 @@ export default function EvidenceView({ body, onOpen }: { body: EvidenceBody; onO
             )}
           </div>
           <div className="space-y-3 min-w-0">
-            <Links title="Refers to" empty="no reference to another clause" list={view.xrefsOut} onOpen={onOpen} />
-            <Links title="Referred to by" empty="no clause refers to it" list={view.xrefsIn} onOpen={onOpen} />
-            <Links title="Sub-clauses" empty="none" list={view.children} onOpen={onOpen} />
+            <Links title="Refers to" empty="no reference to another clause" list={view.xrefsOut} omitted={view.omitted?.xrefsOut} onOpen={onOpen} />
+            <Links title="Referred to by" empty="no clause refers to it" list={view.xrefsIn} omitted={view.omitted?.xrefsIn} onOpen={onOpen} />
+            <Links title="Sub-clauses" empty="none" list={view.children} omitted={view.omitted?.children} onOpen={onOpen} />
           </div>
         </div>
       )}
@@ -77,13 +77,14 @@ function ClauseButton({ c, onOpen, short = false }: { c: ClauseRef; onOpen: (cla
   );
 }
 
-function Links({ title, empty, list, onOpen }: { title: string; empty: string; list: ClauseRef[]; onOpen: (clause: string) => void }) {
+function Links({ title, empty, list, omitted = 0, onOpen }: { title: string; empty: string; list: ClauseRef[]; omitted?: number; onOpen: (clause: string) => void }) {
   return (
     <div>
-      <h4 className="label-mono-sm mb-1">{title} ({list.length})</h4>
+      <h4 className="label-mono-sm mb-1">{title} ({list.length + omitted})</h4>
       {list.length === 0 ? <div className="text-xs text-mut">{empty}</div> : (
         <ul className="max-h-40 overflow-y-auto space-y-1 text-xs">{list.map((c) => <li key={c.clause}><ClauseButton c={c} onOpen={onOpen} /></li>)}</ul>
       )}
+      {omitted > 0 && <div className="text-xs text-mut mt-1">{omitted} more not listed: only the first {list.length}, in section order, are shown.</div>}
     </div>
   );
 }

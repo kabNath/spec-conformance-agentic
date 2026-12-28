@@ -5,6 +5,7 @@
 // oracle to anything that can reach it. Every call therefore carries a bearer
 // token. The token is read once at module load and never logged.
 import type { Attestation, ClauseCitation } from "../conformance-contract";
+import { assertTransport } from "../transport-policy";
 
 const URL = process.env.VIDIMUS_URL ?? "http://localhost:4319";
 
@@ -34,6 +35,7 @@ function assertCredentialPolicy(): void {
 
 function headers(): Record<string, string> {
   assertCredentialPolicy();
+  assertTransport("VIDIMUS_URL", URL); // the bearer token must not cross a public network in clear (lib/transport-policy.ts)
   const h: Record<string, string> = { "Content-Type": "application/json" };
   if (TOKEN) h["Authorization"] = `Bearer ${TOKEN}`;
   return h;
