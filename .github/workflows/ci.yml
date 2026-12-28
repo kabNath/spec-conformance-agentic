@@ -5,9 +5,9 @@ jobs:
     name: node (typecheck + build)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
       - run: npm ci || npm install
       - run: npx prisma generate
       - run: npm run typecheck
@@ -21,7 +21,7 @@ jobs:
     name: self-hosted stack (images build, sidecar isolated)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Resolve the vidimus ref (same rule as the vidimus-svc job)
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
@@ -35,9 +35,9 @@ jobs:
     name: integration (migrations, run, evidence navigator)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx prisma generate
       - name: Resolve the vidimus ref (same rule as the vidimus-svc job)
@@ -48,12 +48,32 @@ jobs:
         run: bash .github/scripts/announce-vidimus-ref.sh "$GITHUB_ENV" VIDIMUS_REF
       - run: npm run test:integration
 
+  # Terraform checked offline: no backend, no credentials, the AWS provider is mocked in `terraform test`.
+  terraform:
+    name: terraform (fmt, validate, security tests, offline)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test
+
   # Backup -> restore round trip against a throw-away Postgres and an S3 fake (ops/backup/test-restore.sh).
   backup-restore:
     name: backup → restore round trip
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ops/backup/test-restore.sh
 
   # Runs in parallel with `build` (no `needs:`); its status is a separate,
@@ -62,8 +82,8 @@ jobs:
     name: vidimus-svc (/attest smoke test)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.11' }
       # needs no vidimus, so it runs whatever the ref below resolves to
       - name: Fly pilot — configuration and deploy script agree (fake fly; nothing is deployed)
@@ -104,7 +124,7 @@ jobs:
         run: python vidimus-svc/test_verify_and_sign.py
       - name: Caller authentication, run manifests, commit race, image contents, red-team cases
         run: |
-          for t in test_auth test_manifest_api test_manifest_race test_manifest_durability test_image_files test_redteam; do python "vidimus-svc/$t.py"; done
+          for t in test_auth test_manifest_api test_manifest_race test_manifest_durability test_manifest_retry test_image_files test_redteam; do python "vidimus-svc/$t.py"; done
       - name: Production key registry and document attestations
         run: python vidimus-svc/test_sign_document.py
       - name: Fly pilot — run manifests survive the replacement of the machine (real image, no Fly account)

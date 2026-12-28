@@ -25,7 +25,7 @@ IMG="${SIDECAR_IMAGE:-}"
 if [ -z "$IMG" ]; then IMG=vidimus-svc:it; docker build -q -f vidimus-svc/Dockerfile --build-arg "VIDIMUS_REF=${VIDIMUS_REF:-}" -t "$IMG" . >/dev/null; fi
 docker run -d --name "$ID-pg"  -p 127.0.0.1::5432 -e POSTGRES_PASSWORD="$PW" -e POSTGRES_DB=conformance --tmpfs /var/lib/postgresql/data postgres:16-alpine -c fsync=off >/dev/null
 docker run -d --name "$ID-neo" -p 127.0.0.1::7687 -e NEO4J_AUTH="neo4j/$PW" -e NEO4J_server_memory_heap_max__size=512m --tmpfs /data --tmpfs /logs neo4j:5 >/dev/null
-docker run -d --name "$ID-qd"  -p 127.0.0.1::6333 -e QDRANT__TELEMETRY_DISABLED=true --tmpfs /qdrant/storage qdrant/qdrant:v1.18.0 >/dev/null
+docker run -d --name "$ID-qd"  -p 127.0.0.1::6333 -e QDRANT__TELEMETRY_DISABLED=true --tmpfs /qdrant/storage qdrant/qdrant:v1.18.0 >/dev/null   # same version as docker-compose.yml and ops/fly/qdrant.fly.toml
 docker run -d --name "$ID-svc" -p 127.0.0.1::4319 -e VIDIMUS_AUTH_TOKEN -e VIDIMUS_ALLOW_EPHEMERAL=1 \
   -v "$TRUST:/trust:ro" -e VIDIMUS_TRUSTED_KEYS=/trust/trusted-keys.json "$IMG" >/dev/null
 port() { docker port "$ID-$1" "$2/tcp" | head -1 | sed 's/.*://'; }

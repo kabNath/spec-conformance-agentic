@@ -7,7 +7,7 @@ Les chemins sont donnés depuis le dossier qui contient `spec-conformance-agenti
 | Quoi | Vérification |
 |---|---|
 | Docker Desktop **démarré** | `docker info` répond sans erreur |
-| Node 20+ et `npm ci` fait dans `spec-conformance-agentic/` | `node --version` |
+| Node 22+ et `npm ci` fait dans `spec-conformance-agentic/` | `node --version` |
 | Python 3.10+ et l'environnement de `vidimus-main` (voir `docs/RUN_TESTS.md`, « Préparation ») | `vidimus-main/.venv/bin/vidimus version` |
 | Fichier `spec-conformance-agentic/.env.local` avec **votre** clé OpenRouter, l'accès Neo4j, etc. (modèle : `.env.example`). Il n'est jamais commité ; ne le montrez pas à l'écran | l'application démarre |
 | Une analyse coûte environ **0,1 $** de crédit OpenRouter (11 exigences ; estimation, non mesurée appel par appel) | — |
