@@ -2,6 +2,7 @@
 import { useState } from "react";
 import ConfidencePanel from "@/components/ConfidencePanel";
 import EvidenceNavigator from "./EvidenceNavigator";
+import ExportButton from "./ExportButton";
 import {
   displayVerdict, partialNotice, type ConformanceRun, type EvaluatedRequirement, type DisplayVerdict,
 } from "@/lib/conformance-contract";
@@ -28,7 +29,7 @@ export default function MatrixClient({ run }: { run: ConformanceRun }) {
           <h1 className="font-serif text-xl">{run.name}</h1>
           <span className="meta-mono">{run.targetRelease} · {run.status}</span>
         </div>
-        <a className="btn-ghost" href={`/api/runs/${run.id}/export`}>Export .xlsx</a>
+        <ExportButton runId={run.id} runName={run.name} />
       </div>
 
       {/* A run that is not complete says so before any count is read: its rows are partial results. */}

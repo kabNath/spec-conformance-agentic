@@ -51,6 +51,8 @@ What the tests check (`tests/browser/evidence-navigator.spec.ts`):
 - keyboard: the Tab order through every control and the scrollable clause text, a visible focus on each stop, Enter and Space open a clause;
 - accessible names on every button, the navigator region, the "Parent clauses" navigation and the clause text region;
 - a failed load is announced (`role="alert"`) and "Try again" requests again;
+- an expired session (the endpoint answers 401) shows "Your session has expired. Sign in again to continue." with a "Sign in again" link to `/sign-in?redirect_url=<the current path and query>`, followed from the keyboard; a 403 (no active organisation) shows "No organisation is selected." with a link to `/onboarding` (`lib/session-problem.ts`, `components/SessionNotice.tsx`; the harness serves stand-in pages for both targets);
+- the run page's "Export .xlsx" button (`ExportButton.tsx`, mounted with `?view=export`): a download under the name of its Content-Disposition with a busy state, from the keyboard; the session notice on 401 and 403, a short message on another error;
 - in every test: no console error or warning, no uncaught exception, no request leaving 127.0.0.1.
 
 Not covered here: Clerk, the Next.js route handler, Postgres and Neo4j (the integration bench, `tests/integration/`, reads the navigator endpoint against real stores), and other browsers than Chromium. The "13 headless-browser checks" recorded for A4 on 24 December were run without a stored script or output; these tests are new and do not stand in for that record.
