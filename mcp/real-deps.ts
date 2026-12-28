@@ -1,7 +1,7 @@
 // Production wiring of McpDeps: Prisma, Neo4j, Qdrant, OpenRouter and the vidimus sidecar.
 import { prisma } from "../lib/clients/prisma";
 import { getClause, standardInfo } from "../lib/clients/neo4j";
-import { hasStandard, searchClauses } from "../lib/clients/qdrant";
+import { hasStandard, searchClausesAcross } from "../lib/clients/qdrant";
 import { signCall, verifyAttestation } from "../lib/clients/vidimus";
 import { evaluateRequirement } from "../lib/evaluate-requirement";
 import { citationFromClause, embed, retrieveForRequirement } from "../lib/graph/nodes/retrieve";
@@ -35,10 +35,12 @@ export function createRealDeps(): McpDeps {
       touch: async (id) => { await prisma.apiKey.update({ where: { id }, data: { lastUsedAt: new Date() } }); },
     },
     specs: { list: listSpecs },
-    async search(orgId, spec, query, topK) {
+    async search(orgId, specs, query, topK) {
       try {
-        const ids = await searchClauses(orgId, spec.id, await embed(query), topK);
-        return await Promise.all(ids.map((c) => citationFromClause(spec, spec.id, c, query)));
+        const byId = new Map(specs.map((s) => [s.id, s]));
+        const hits = await searchClausesAcross(orgId, [...byId.keys()], await embed(query), topK);
+        return await Promise.all(hits.map(async (h) => ({ specId: h.standardId, score: h.score,
+          citation: await citationFromClause(byId.get(h.standardId)!, h.standardId, h.clause, query) })));
       } catch (e) { throw upstream("The vector index or the graph", e); }
     },
     async citations(orgId, spec, requirement, clause) {

@@ -49,3 +49,7 @@ eval/results-run[0-9].json
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+# Browser test output (npm run test:browser)
+/test-results/
+/playwright-report/

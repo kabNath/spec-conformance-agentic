@@ -94,8 +94,46 @@ it("telemetry covers each step of the run and carries no document content, not e
   expect(w.posts).toBe(1); // the receiver keeps one request per trace: sent one by one, only the last span survived
   const root = w.spans.find((s) => s.name === "conformance.run")!;
   expect(w.spans.filter((s) => s !== root).every((s) => s.parentSpanId === root.spanId)).toBe(true);
-  expect(w.spans.map((s) => s.name).sort()).toEqual(["conformance.evaluate", "conformance.evaluate", "conformance.extract", "conformance.retrieve", "conformance.retrieve", "conformance.run"]);
+  expect(w.spans.map((s) => s.name).sort()).toEqual(["conformance.commit", "conformance.evaluate", "conformance.evaluate", "conformance.extract", "conformance.retrieve", "conformance.retrieve", "conformance.run", "conformance.store"]);
   expect(new Set(w.spans.map((s) => s.traceId)).size).toBe(1);
-  expect(w.spans.filter((s) => s.status.code === 2)).toHaveLength(2);
+  expect(w.spans.filter((s) => s.status.code === 2).map((s) => s.name).sort()).toEqual(["conformance.evaluate", "conformance.run"]);
   expect(JSON.stringify(w.spans)).not.toMatch(/terminal|secret-host|T901/);
+});
+
+describe("telemetry of a sidecar the run swallowed", () => {
+  type Attr = { key: string; value: { boolValue?: boolean; stringValue?: string } };
+  const span = (name: string) => w.spans.find((s) => s.name === name) as unknown as { status: { code: number; message?: string }; attributes: Attr[] };
+  const attr = (name: string, key: string) => span(name).attributes.find((a) => a.key === key)?.value.boolValue;
+  const down = (paths: string[]) => {
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (paths.includes(new URL(url).pathname)) throw new Error("connect ECONNREFUSED secret-host.internal:4319");
+      return real(url, init);
+    });
+  };
+  it("a healthy run: commit and store spans are ok and say the manifests were reconciled", async () => {
+    await run();
+    expect(span("conformance.commit").status.code).toBe(1);
+    expect(span("conformance.store").status.code).toBe(1);
+    expect([attr("conformance.commit", "manifest.committed"), attr("conformance.store", "manifest.reconciled")]).toEqual([true, true]);
+  });
+  it("no commitment: the run completes, the commit span is an error with a fixed label", async () => {
+    down(["/manifest/expected"]);
+    expect((await run()).total).toBe(3);
+    expect(span("conformance.commit").status).toEqual({ code: 2, message: "ManifestNotCommitted" });
+    expect(attr("conformance.commit", "manifest.committed")).toBe(false);
+    expect(span("conformance.store").status.code).toBe(1); // already reported once, by the commit span
+  });
+  it("reconciliation unavailable: the store span is an error, and no message leaks a host", async () => {
+    down(["/manifest/reconcile"]);
+    expect((await run()).total).toBe(3);
+    expect(span("conformance.store").status).toEqual({ code: 2, message: "ReconciliationUnavailable" });
+    expect([attr("conformance.store", "manifest.completion_committed"), attr("conformance.store", "manifest.reconciled")]).toEqual([true, false]);
+    expect(JSON.stringify(w.spans)).not.toMatch(/secret-host|ECONNREFUSED/);
+  });
+  it("completion not committed: labelled as such", async () => {
+    down(["/manifest/complete"]);
+    await run();
+    expect(span("conformance.store").status).toEqual({ code: 2, message: "CompletionNotCommitted" });
+  });
 });

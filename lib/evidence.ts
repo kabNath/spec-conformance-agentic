@@ -58,6 +58,7 @@ export async function readEvidence(deps: EvidenceDeps, i: { orgId: string; runId
       clause: ctx.node.clause, title: ctx.node.title, text, normative: ctx.node.normative ?? null, isCited, window,
       excerpt: isCited && intact ? locateExcerpt(text, citation!.excerpt, window ?? undefined) : null,
       ancestors: ctx.ancestors, children: ctx.children, xrefsOut: ctx.xrefsOut, xrefsIn: ctx.xrefsIn,
+      ...(ctx.omitted ? { omitted: ctx.omitted } : {}),
     },
     ...base,
   } };

@@ -37,7 +37,20 @@ export async function extractRequirements(text: string, docName: string): Promis
     sys, `IMPLEMENTATION DOCUMENT (${docName}):\n${text.slice(0, EXTRACT_MAX_CHARS)}`
   );
   // The reply comes from a model: an entry without text would otherwise fail later, when it is hashed or stored.
-  return (Array.isArray(data.requirements) ? data.requirements : []).filter((r) => typeof r?.requirement === "string" && r.requirement.trim());
+  const list: unknown[] = data && Array.isArray(data.requirements) ? data.requirements : [];
+  return list.filter((r): r is { requirement: string; section?: unknown } =>
+    !!r && typeof r === "object" && typeof (r as { requirement?: unknown }).requirement === "string" && !!(r as { requirement: string }).requirement.trim())
+    .map((r) => { const section = sectionOf(r.section); return section === undefined ? { requirement: r.requirement } : { requirement: r.requirement, section }; });
+}
+
+/**
+ * The section label as a string. Models write `"section": 3.4` as often as `"3.4"`: a number broke the output schema of
+ * extract_requirements (string or null) and reached the stored source as a number. Anything else is dropped.
+ */
+export function sectionOf(v: unknown): string | undefined {
+  if (typeof v === "string") { const t = v.trim().slice(0, 64); return t || undefined; }
+  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  return undefined;
 }
 
 export async function extractNode(s: ConformanceStateT): Promise<Partial<ConformanceStateT>> {

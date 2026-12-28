@@ -27,7 +27,11 @@ export interface Fakes extends McpDeps {
   stored: Map<string, EvaluatedRequirement & { orgId: string }>;
   keyRows: Map<string, ApiKeyRow>;
   keyA: string; keyB: string;
+  searchCalls: number;
 }
+
+/** Per-spec scores the fake index returns, keyed by spec id; tests override it to rank one spec above another. */
+export const SCORES: Record<string, [string, number][]> = {};
 
 export function makeFakes(): Fakes {
   const a = generateApiKey(), b = generateApiKey();
@@ -43,7 +47,14 @@ export function makeFakes(): Fakes {
     keyA: a.key, keyB: b.key, keyRows, stored,
     keys: { findByPrefix: async (p) => keyRows.get(p) ?? null, touch: async () => undefined },
     specs: { list: async (org) => specsOf(org) },
-    search: async (_o, spec, query, topK) => (/session/i.test(query) ? ["5.3.3", "5.3.5"] : []).slice(0, topK).map((c) => citation(c, spec)),
+    // Scored like a vector index: one ranked list over every spec asked for. `searchCalls` counts the query embeddings a real index would pay.
+    searchCalls: 0,
+    search: async function (_o, specs, query, topK) {
+      fakes.searchCalls++;
+      if (!/session/i.test(query)) return [];
+      return specs.flatMap((spec) => (SCORES[spec.id] ?? [["5.3.3", 0.9], ["5.3.5", 0.8]]).map(([c, score]) => ({ specId: spec.id, score, citation: citation(c, spec) })))
+        .sort((x, y) => y.score - x.score).slice(0, topK);
+    },
     citations: async (_o, spec, requirement, clause) => {
       if (clause) {
         if (!CLAUSES[clause]) { const { McpToolError } = await import("../../mcp/errors"); throw new McpToolError("clause_not_found", `Clause ${clause} is not in ${spec.spec}`); }

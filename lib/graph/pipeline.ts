@@ -45,7 +45,9 @@ function hasMore(s: ConformanceStateT): "retrieve" | typeof END {
 // assessor call can only restate the verdicts the run produced, and no edge
 // reaches `retrieve` without passing through here.
 async function commitNode(s: ConformanceStateT) {
-  const accounting = await commitExpected({
+  // commitExpected does not throw when the sidecar is down: the run goes on without a commitment. The span is where an
+  // operator sees it; the run's own record says it too (accounting.expected.unavailable).
+  const accounting = await traced({ runId: s.runId, orgId: s.orgId, name: "conformance.commit" }, () => commitExpected({
     runId: s.runId,
     orgId: s.orgId,
     implDocText: s.implDocText,
@@ -57,7 +59,7 @@ async function commitNode(s: ConformanceStateT) {
       standardId: s.standardId,
       maxWindows: extractMaxWindows(),
     },
-  });
+  }), (a) => ({ "manifest.committed": a.committed, "items": a.itemIds.length }), (a) => (a.committed ? undefined : "ManifestNotCommitted"));
   return { expectedManifest: accounting };
 }
 
@@ -120,7 +122,37 @@ async function execute(input: RunInput): Promise<RunSummary> {
   return store(input, final!, rows, startedAt, false);
 }
 
-async function store(input: RunInput, final: ConformanceStateT | undefined, rows: RowToPersist[], startedAt: string, failed: boolean): Promise<RunSummary> {
+/** What the store span says about the accounting: booleans only, never a message (they name hosts). */
+export function accountingAttributes(a: RunAccounting): Record<string, boolean> {
+  return {
+    "manifest.expected_committed": !!a.expected?.committed,
+    "manifest.completion_committed": !!a.completion?.committed,
+    "manifest.reconciled": !!a.reconciliation,
+    "manifest.reconciliation_complete": !!a.reconciliation?.complete,
+  };
+}
+
+/**
+ * Why a stored run is degraded, as a fixed label, or undefined. A commitment that was made but could not be completed or
+ * reconciled is a sidecar failure the run swallowed (it is RECONCILABLE LATER); a run that never committed was already
+ * reported by the commit span. A reconciliation that ran and found gaps is a result, not an operational failure.
+ */
+export function accountingDegraded(a: RunAccounting): string | undefined {
+  if (!a.expected?.committed) return undefined;
+  if (!a.completion?.committed) return "CompletionNotCommitted";
+  if (!a.reconciliation) return "ReconciliationUnavailable";
+  return undefined;
+}
+
+function store(input: RunInput, final: ConformanceStateT | undefined, rows: RowToPersist[], startedAt: string, failed: boolean): Promise<RunSummary> {
+  let acc: RunAccounting | undefined;
+  return traced({ runId: input.runId, orgId: input.orgId, name: "conformance.store", attributes: { "rows": rows.length, "run.failed": failed } },
+    () => storeRun(input, final, rows, startedAt, failed, (a) => { acc = a; }),
+    () => (acc ? accountingAttributes(acc) : {}), () => (acc ? accountingDegraded(acc) : undefined));
+}
+
+async function storeRun(input: RunInput, final: ConformanceStateT | undefined, rows: RowToPersist[], startedAt: string, failed: boolean,
+  seen: (a: RunAccounting) => void): Promise<RunSummary> {
   await persistRows(prisma, input.orgId, rows);
 
   // Completion and reconciliation, after every verdict exists and before the
@@ -145,6 +177,7 @@ async function store(input: RunInput, final: ConformanceStateT | undefined, rows
 
   // The run-level integrity claim, aggregated from the per-row traces, goes into the same accounting
   // object as the completeness claim so neither can be read without the other.
+  seen(accounting);
   accounting.integrity = summarizeRunIntegrity(
     rows as unknown as { trace?: { integrity?: { status: string } } }[],
   );

@@ -45,3 +45,19 @@ export async function searchClauses(orgId: string, standardId: string, vector: n
   });
   return res.map((p) => (p.payload as { clause: string }).clause);
 }
+
+export interface ScoredClause { standardId: string; clause: string; score: number }
+
+/**
+ * Nearest clauses across SEVERAL standards of one organisation, in ONE ranked list. Searching each standard on its own and
+ * concatenating the lists (what the search tool did) returned the first standard's hits whatever their score, and paid one
+ * query embedding per standard. One collection and one embedder, so the cosine scores are comparable across standards.
+ */
+export async function searchClausesAcross(orgId: string, standardIds: string[], vector: number[], limit = 5): Promise<ScoredClause[]> {
+  if (!standardIds.length) return [];
+  const res = await qdrant().search(CLAUSE_COLLECTION, {
+    vector, limit,
+    filter: { must: [{ key: "orgId", match: { value: orgId } }, { key: "standardId", match: { any: standardIds } }] },
+  });
+  return res.map((p) => { const x = p.payload as { standardId: string; clause: string }; return { standardId: x.standardId, clause: x.clause, score: p.score }; });
+}

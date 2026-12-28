@@ -6,6 +6,7 @@ import type { RetrievalRecord } from "../lib/retrieval-trace";
 import type { KeyStore } from "./auth";
 
 export interface SpecInfo { id: string; spec: string; version: string; release: string; name: string }
+export interface SearchHit { specId: string; citation: ClauseCitation; score: number }
 
 /** Attestation as the sidecar returns it (snake_case), the shape /verify expects back. */
 export interface SidecarAttestation {
@@ -32,8 +33,11 @@ export interface CallRow extends Omit<CallSignInput, "org_id_sha256"> {
 export interface McpDeps {
   keys: KeyStore;
   specs: { list(orgId: string): Promise<SpecInfo[]> };
-  /** Nearest clauses of one spec, scoped to the organisation. */
-  search(orgId: string, spec: SpecInfo, query: string, topK: number): Promise<ClauseCitation[]>;
+  /**
+   * Nearest clauses over the given specs of the organisation, as ONE list ranked by score (best first), at most `topK`.
+   * The query is embedded once, whatever the number of specs.
+   */
+  search(orgId: string, specs: SpecInfo[], query: string, topK: number): Promise<SearchHit[]>;
   /** Governing clause(s) for one requirement; with `clause`, no navigation (throws clause_not_found if absent). */
   citations(orgId: string, spec: SpecInfo, requirement: string, clause?: string): Promise<{ citations: ClauseCitation[]; path: string[]; retrieval?: RetrievalRecord }>;
   evaluate(input: EvaluateInput): Promise<EvaluatedRow>;
