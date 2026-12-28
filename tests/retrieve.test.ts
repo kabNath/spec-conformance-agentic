@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ replies: [] as unknown[], seeds: [] as string[][], ingested: true, reads: 0, calls: 0 }));
-vi.mock("../lib/clients/openrouter", () => ({ llmJSON: async () => { h.calls++; const r = h.replies.shift(); if (!r) throw new Error("no scripted reply left"); return r; } }));
+vi.mock("../lib/clients/openrouter", () => ({ llmJSON: async () => { h.calls++; if (!h.replies.length) throw new Error("no scripted reply left"); return h.replies.shift(); } }));
 vi.mock("../lib/clients/neo4j", () => ({
   getClause: async (_s: string, c: string) => { h.reads++; return ["5.3.3", "5.3.5", "5.4"].includes(c) ? { clause: c, title: "T", text: `text of ${c}`, normative: "shall" } : null; },
   neighbours: async (_s: string, c: string) => (c === "5.3.3" ? ["5.3.5"] : []),
@@ -40,6 +40,26 @@ describe("retrieval record", () => {
     const r = await run();
     expect(r).toMatchObject({ citations: [], retrieval: { stopped: "no_candidates", selected: null, hops: [{ outcome: "unknown_clause", offered: false }] } });
     expect(r.retrieval!.hops[0].to).toHaveLength(40);
+  });
+  it("treats a reply that is not an action object as invalid instead of stopping the run", async () => {
+    for (const reply of [null, ["read", "5.3.3"], "done", 42]) {
+      h.replies = [reply]; h.seeds = [];
+      const r = await run();
+      expect(r.retrieval, JSON.stringify(reply)).toMatchObject({ stopped: "no_candidates", hops: [{ outcome: "invalid_reply", to: null }] });
+    }
+  });
+  it("never sends a clause that is not a string, or not shaped like an id, to the graph", async () => {
+    for (const clause of [{ $ne: "" }, 5.3, ["5.3.3"], "5.3.3' OR 1=1 //", "../5.3.3"]) {
+      h.replies = [{ action: "read", clause }]; h.seeds = []; h.reads = 0;
+      const r = await run();
+      expect(h.reads, JSON.stringify(clause)).toBe(0);
+      expect(r.citations).toEqual([]);
+      expect(r.retrieval!.hops[0].outcome).toMatch(/^(invalid_reply|unknown_clause)$/);
+    }
+  });
+  it("accepts an id with surrounding blanks, as the model sometimes writes it", async () => {
+    h.replies = [{ action: "read", clause: " 5.4 ", done: true }];
+    expect((await run()).citations[0].clause).toBe("5.4");
   });
   it("reports an exhausted search", async () => {
     h.replies = [{ action: "stuck" }, { action: "stuck" }, { action: "nonsense" }]; h.seeds = [["5.3.3"], ["5.4"]];

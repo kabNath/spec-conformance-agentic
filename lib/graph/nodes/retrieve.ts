@@ -47,6 +47,23 @@ export async function retrieveForRequirement(input: {
 
 interface NavStep { action: "read" | "follow" | "done" | "stuck"; clause?: string; done?: boolean }
 
+/** Clause ids as the parser writes them ("5.3.3", "A.2", "5.3.3a"); the same rule as the evidence navigator's. */
+const CLAUSE_ID = /^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/;
+
+/**
+ * The model's reply, checked before anything acts on it. A reply that is not an object (`null`, a list, a string) used to throw
+ * a TypeError that stopped the whole run; a clause that is not a string reached the graph query as a map or a number.
+ * Returns null for an unusable reply, and keeps the raw `clause` so the record can say what was named.
+ */
+export function parseStep(raw: unknown): { step: NavStep | null; named: unknown } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { step: null, named: undefined };
+  const r = raw as Record<string, unknown>;
+  const action = r.action;
+  if (action !== "read" && action !== "follow" && action !== "done" && action !== "stuck") return { step: null, named: r.clause };
+  const clause = typeof r.clause === "string" ? r.clause.trim() : undefined;
+  return { step: { action, clause: clause || undefined, done: r.done === true }, named: r.clause };
+}
+
 export async function retrieveNode(s: ConformanceStateT): Promise<Partial<ConformanceStateT>> {
   const req = s.requirements[s.cursor];
   const path: string[] = [];
@@ -73,10 +90,11 @@ export async function retrieveNode(s: ConformanceStateT): Promise<Partial<Confor
         (seed.length ? `CANDIDATE CLAUSES: ${seed.join(", ")}\n` : "") +
         (node ? `CURRENT ${node.clause} "${node.title}":\n${String(node.text).slice(0, 1200)}\nXREFS: ${nbrs.join(", ") || "none"}\n`
               : "No clause read yet. Pick a candidate or say stuck.\n");
-      const step: NavStep = await llmJSON<NavStep>(sys, user);
+      const { step, named } = parseStep(await llmJSON<unknown>(sys, user));
       const offered = [...seed, ...nbrs, ...(current ? [current] : [])];
       const hop = (outcome: Parameters<RetrievalRecorder["hop"]>[0]["outcome"], to?: unknown) =>
         rec.hop({ round: reseed, from: current, to, offered, outcome });
+      if (!step) { hop("invalid_reply", typeof named === "string" ? named : undefined); break; }
       if (step.action === "stuck") { hop("stuck"); break; }
       if (step.action === "done" && current) { hop("selected", current); found = current; break; }
       if ((step.action === "read" || step.action === "follow") && step.clause) {
@@ -85,12 +103,13 @@ export async function retrieveNode(s: ConformanceStateT): Promise<Partial<Confor
         // nodes — following those otherwise burned the entire hop budget going
         // nowhere. If the pick is invalid, stop walking and fall through to the
         // Qdrant re-seed, which supplies real clause ids to start from.
-        const target = await getClause(s.standardId, step.clause);
+        // An id that cannot be a clause is not looked up: it is unknown by construction.
+        const target = CLAUSE_ID.test(step.clause) ? await getClause(s.standardId, step.clause) : null;
         if (!target) { hop("unknown_clause", step.clause); break; }
         hop(step.done ? "selected" : "opened", step.clause);
         current = step.clause; path.push(step.clause);
         if (step.done) { found = current; break; }
-      } else { hop("invalid_reply", step.clause); break; }
+      } else { hop("invalid_reply", step.clause ?? (typeof named === "string" ? named : undefined)); break; }
     }
 
     if (found) {
