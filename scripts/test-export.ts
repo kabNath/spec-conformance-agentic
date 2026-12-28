@@ -1,6 +1,6 @@
 // Excel export: the "Confidence" cell must follow the interface (committed / in review / saved before calibration).
 // Run: npx tsx scripts/test-export.ts
-import { exportRow, type ExportInput } from "../lib/export-rows";
+import { EXCEL_CELL_MAX, exportRow, fitCell, type ExportInput } from "../lib/export-rows";
 import { reviewReasonText } from "../lib/review-reasons";
 
 let failed = 0;
@@ -39,6 +39,16 @@ check("the other columns are unchanged", committed.req === "The terminal shall d
   const wb2 = new ExcelJS.Workbook(); await wb2.xlsx.load(await wb.xlsx.writeBuffer() as unknown as ArrayBuffer);
   const cells = [2, 3, 4].map((i) => String(wb2.getWorksheet("t")!.getRow(i).getCell(1).value));
   check("xlsx round trip: the three cells read back as expected", cells[0].includes("94%") && cells[1] === reviewReasonText("gap_off_subject") && cells[2].includes("not calibrated"), cells.join(" | "));
+  const huge = exportRow(row({ gapNote: "n".repeat(100_000), requirement: "r".repeat(40_000) }));
+  check("cells longer than Excel's limit are cut to it and say so", huge.notes.length <= EXCEL_CELL_MAX && huge.req.length <= EXCEL_CELL_MAX
+    && huge.notes.includes("100000 characters in total") && huge.req.includes("40000 characters in total"), `${huge.notes.length} ${huge.req.length}`);
+  check("a cell within the limit is left exactly as it is", fitCell("x".repeat(EXCEL_CELL_MAX)) === "x".repeat(EXCEL_CELL_MAX) && exportRow(row({})).req === "The terminal shall do X.");
+  const emoji = fitCell("😀".repeat(EXCEL_CELL_MAX));
+  check("a cut never leaves half of a surrogate pair", !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(emoji) && emoji.length <= EXCEL_CELL_MAX);
+  const wb3 = new ExcelJS.Workbook(); const ws3 = wb3.addWorksheet("t");
+  ws3.columns = [{ header: "Notes", key: "notes" }]; ws3.addRow(huge);
+  const wb4 = new ExcelJS.Workbook(); await wb4.xlsx.load(await wb3.xlsx.writeBuffer() as unknown as ArrayBuffer);
+  check("xlsx round trip: the cut cell reads back whole", String(wb4.getWorksheet("t")!.getRow(2).getCell(1).value) === huge.notes);
   if (failed) { console.error(`${failed} export test(s) failed`); process.exit(1); }
   console.log("all export tests passed");
 })();
