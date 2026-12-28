@@ -104,8 +104,19 @@ resource "aws_db_instance" "pg" {
 
 locals {
   # Ephemeral (it is built from an ephemeral variable): usable only in write-only arguments. RDS for PostgreSQL 16
-  # enforces TLS by default (rds.force_ssl = 1); sslmode=require makes the client insist on it too.
-  database_url = "postgresql://postgres:${urlencode(var.db_password)}@${aws_db_instance.pg.address}:5432/conformance?sslmode=require"
+  # enforces TLS by default (rds.force_ssl = 1). The client insists on TLS too (sslmode=require) and verifies the
+  # server certificate (sslaccept=strict). Prisma checks it against the CA file named by sslcert= (db_tls_ca_path):
+  # the RDS CA bundle must be present in the app image at that path, otherwise strict verification fails to connect.
+  # Kept apart from the ephemeral URL so that tests can check it.
+  database_tls_params = join("&", concat(
+    ["sslmode=require", "sslaccept=strict"],
+    var.db_tls_ca_path == null ? [] : ["sslcert=${urlencode(var.db_tls_ca_path)}"],
+  ))
+  database_url = "postgresql://postgres:${urlencode(var.db_password)}@${aws_db_instance.pg.address}:5432/conformance?${local.database_tls_params}"
+
+  # Plain HTTP to a public host is refused by the app in production (lib/transport-policy.ts); service_url is a bare
+  # host name, so the scheme is added here.
+  vidimus_url = "https://${aws_apprunner_service.vidimus.service_url}"
 
   # Secrets of each App Runner service, by environment variable name. Values are written to Secrets Manager with
   # write-only arguments and injected by App Runner at start; they appear in neither the state nor the service
@@ -214,7 +225,7 @@ resource "aws_apprunner_service" "app" {
           QDRANT_URL                        = var.qdrant_url
           NEO4J_URI                         = var.neo4j_uri
           NEO4J_USER                        = var.neo4j_user
-          VIDIMUS_URL                       = "https://${aws_apprunner_service.vidimus.service_url}"
+          VIDIMUS_URL                       = local.vidimus_url
         }
         runtime_environment_secrets = { for n in local.app_secret_names : n => aws_secretsmanager_secret.runtime[n].arn }
       }

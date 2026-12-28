@@ -46,6 +46,11 @@ variable "db_deletion_protection" {
   default     = true
   description = "Set to false, apply, then destroy, to delete the database on purpose. A final snapshot is taken either way."
 }
+variable "db_tls_ca_path" {
+  type        = string
+  default     = null
+  description = "Path, inside the app image, of the RDS CA bundle (e.g. global-bundle.pem from AWS). Passed to Prisma as sslcert= so that sslaccept=strict can verify the server. null: no sslcert, and strict verification uses whatever Prisma trusts by default, which does not include the RDS CA."
+}
 variable "db_kms_key_arn" {
   type        = string
   default     = null

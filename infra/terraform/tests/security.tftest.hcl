@@ -128,6 +128,29 @@ run "database_is_private_encrypted_and_recoverable" {
   }
 }
 
+run "database_and_sidecar_urls_use_verified_tls" {
+  command = apply
+  variables {
+    db_tls_ca_path = "/app/certs/rds-global-bundle.pem"
+  }
+  assert {
+    condition     = local.database_tls_params == "sslmode=require&sslaccept=strict&sslcert=%2Fapp%2Fcerts%2Frds-global-bundle.pem"
+    error_message = "DATABASE_URL must require TLS, verify the certificate strictly and name the RDS CA bundle."
+  }
+  assert {
+    condition     = startswith(aws_apprunner_service.app.source_configuration[0].image_repository[0].image_configuration[0].runtime_environment_variables["VIDIMUS_URL"], "https://")
+    error_message = "VIDIMUS_URL must be an https:// URL (service_url is a bare host name)."
+  }
+}
+
+run "database_tls_without_ca_path_still_strict" {
+  command = plan
+  assert {
+    condition     = local.database_tls_params == "sslmode=require&sslaccept=strict"
+    error_message = "Without a CA path the URL must still require TLS with strict verification."
+  }
+}
+
 run "database_ingress_only_from_the_app_connector" {
   command = apply
 

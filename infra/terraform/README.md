@@ -22,7 +22,15 @@ Note: AWS App Runner is closed to new customers, and it has no persistent volume
   `environment:<name>` as its `sub`, not its ref). Wildcards are rejected by variable validation.
 - **Database.** Private subnets, not publicly accessible, its own security group with ingress on 5432 from the app's
   VPC connector only. Storage encrypted, automated backups (7 days by default, cannot be set to 0), deletion
-  protection on, final snapshot `<name>-pg-final` on deletion. The app connects with `sslmode=require`.
+  protection on, final snapshot `<name>-pg-final` on deletion.
+- **TLS to the database.** `DATABASE_URL` carries `sslmode=require&sslaccept=strict`: TLS is required and the
+  server certificate is verified. Prisma verifies it against the file named by `sslcert=`, set from
+  `db_tls_ca_path`. Owner action before any deploy: add the RDS CA bundle (`global-bundle.pem`, published by AWS)
+  to the app image and set `db_tls_ca_path` to its absolute path in the image (Prisma resolves a relative path
+  against the `prisma/` folder). Without the bundle, strict verification fails and the app cannot connect; this has
+  not been tried against a real RDS instance.
+- **Sidecar URL.** `VIDIMUS_URL` is `https://<service_url>`: App Runner's `service_url` is a bare host name, and the
+  app refuses plain HTTP to public hosts in production.
 - **Secrets.** Ephemeral variables, written with write-only arguments (`password_wo`, `secret_string_wo`), so they
   are in neither the plan nor the state. App Runner reads them from Secrets Manager (`runtime_environment_secrets`),
   so they are not in the service description either. Each service has its own instance role that can read only its
