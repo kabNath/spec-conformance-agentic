@@ -19,7 +19,12 @@ export default async function Dashboard() {
         </div>
       ) : (
         <div className="card"><div className="card-b divide-y divide-line">
-          {runs.map((r) => {
+          {/* Annotated structurally rather than with Prisma's generated row type: the generated client
+              does not exist until `prisma generate` has run, and this page must typecheck without it. */}
+          {runs.map((r: {
+            id: string; name: string; status: string; targetRelease: string | null;
+            createdAt: Date; summary: unknown;
+          }) => {
             const s = (r.summary ?? {}) as { total?: number; gaps?: number; needsReview?: number };
             return (
               <Link key={r.id} href={`/runs/${r.id}`} className="flex items-center gap-3 py-3 hover:bg-tint px-2 -mx-2 rounded">

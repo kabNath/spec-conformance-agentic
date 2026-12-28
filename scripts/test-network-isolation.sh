@@ -10,6 +10,8 @@ cd "$(dirname "$0")/.."
 FILES=(-f docker-compose.yml)
 [ "${1:-}" = "--prod-overlay" ] && FILES+=(-f docker-compose.prod.yml) && shift
 fail() { echo "FAIL: $*" >&2; exit 1; }
+# docker-compose.yml refuses to start without the app/sidecar shared secret; a throw-away one is enough here.
+export VIDIMUS_AUTH_TOKEN="${VIDIMUS_AUTH_TOKEN:-$(python3 -c 'import secrets; print(secrets.token_hex(32))')}"
 
 echo "== static: docker compose config"
 JSON=$(docker compose "${FILES[@]}" config --format json)
@@ -47,6 +49,12 @@ done
 echo "== live: positive control (inside the internal network, through the app container)"
 docker compose "${FILES[@]}" exec -T app node -e "fetch('http://vidimus:4319/health').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))" \
   || fail "the app cannot reach the sidecar: the negative checks below would prove nothing"
+
+echo "== live: the sidecar signs for the app's token and for nobody else"
+docker compose "${FILES[@]}" exec -T app node -e "
+const f=(h)=>fetch('http://vidimus:4319/manifest/runs',{headers:h}).then(r=>r.status);
+Promise.all([f({}),f({authorization:'Bearer '+process.env.VIDIMUS_AUTH_TOKEN})]).then(([no,yes])=>{console.log('   without token',no,'- with token',yes);process.exit(no===401&&yes===200?0:1)}).catch(()=>process.exit(1))" \
+  || fail "the sidecar must answer 401 without the token and 200 with it"
 
 echo "== live: this stack publishes no port other than the app's"
 PUBLISHED=$(docker ps --filter "label=com.docker.compose.project=${PROJECT}" --format '{{.Label "com.docker.compose.service"}}|{{.Ports}}')

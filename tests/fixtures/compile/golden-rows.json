@@ -68,12 +68,44 @@
       "guard": {
         "reason": null
       },
+      "integrity": {
+        "status": "no_baseline",
+        "attested": false,
+        "actual": "76d7d33ac52be6e8c7e40718176e919bb892db46c3636e4c324441ee5a37deee"
+      },
       "verifier": {
         "agrees": true,
         "confidence": 0.9,
         "note": "The clause supports the verdict."
       },
-      "finalVerdict": "conformant"
+      "finalVerdict": "conformant",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": "vector_candidates",
+        "seeds": [
+          [
+            "5.3.3"
+          ]
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          },
+          {
+            "round": 1,
+            "from": "5.3.3",
+            "to": "5.3.3",
+            "offered": true,
+            "outcome": "selected"
+          }
+        ],
+        "selected": "5.3.3",
+        "stopped": "selected"
+      }
     }
   },
   {
@@ -150,12 +182,44 @@
         "sameSubject": true,
         "contradicts": true
       },
+      "integrity": {
+        "status": "no_baseline",
+        "attested": false,
+        "actual": "4849168ebcc1fe9d7cbbded2cdec57a60fc0d93afc9c20d7cf959ad364bf779f"
+      },
       "verifier": {
         "agrees": true,
         "confidence": 0.9,
         "note": "The clause supports the verdict."
       },
-      "finalVerdict": "gap"
+      "finalVerdict": "gap",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": "vector_candidates",
+        "seeds": [
+          [
+            "5.3.5"
+          ]
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          },
+          {
+            "round": 1,
+            "from": "5.3.5",
+            "to": "5.3.5",
+            "offered": true,
+            "outcome": "selected"
+          }
+        ],
+        "selected": "5.3.5",
+        "stopped": "selected"
+      }
     }
   },
   {
@@ -226,12 +290,44 @@
       "guard": {
         "reason": "citation_not_verbatim"
       },
+      "integrity": {
+        "status": "no_baseline",
+        "attested": false,
+        "actual": "4849168ebcc1fe9d7cbbded2cdec57a60fc0d93afc9c20d7cf959ad364bf779f"
+      },
       "verifier": {
         "agrees": true,
         "confidence": 0.9,
         "note": "The clause supports the verdict."
       },
-      "finalVerdict": "insufficient_evidence"
+      "finalVerdict": "insufficient_evidence",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": "vector_candidates",
+        "seeds": [
+          [
+            "5.3.5"
+          ]
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          },
+          {
+            "round": 1,
+            "from": "5.3.5",
+            "to": "5.3.5",
+            "offered": true,
+            "outcome": "selected"
+          }
+        ],
+        "selected": "5.3.5",
+        "stopped": "selected"
+      }
     },
     "rejectedQuoteText": "The terminal must keep the received order of parameters at all times"
   },
@@ -295,7 +391,25 @@
         "confidence": 0.5,
         "note": "No clause to verify."
       },
-      "finalVerdict": "insufficient_evidence"
+      "finalVerdict": "insufficient_evidence",
+      "retrieval": {
+        "version": "retrieval-v1",
+        "origin": null,
+        "seeds": [
+          []
+        ],
+        "hops": [
+          {
+            "round": 0,
+            "from": null,
+            "to": null,
+            "offered": null,
+            "outcome": "stuck"
+          }
+        ],
+        "selected": null,
+        "stopped": "no_candidates"
+      }
     }
   }
 ]

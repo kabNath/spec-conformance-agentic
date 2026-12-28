@@ -70,13 +70,18 @@ resource "aws_apprunner_service" "app" {
           NEO4J_PASSWORD                     = var.neo4j_password
           CLOUDINARY_URL                     = var.cloudinary_url
           VIDIMUS_URL                        = aws_apprunner_service.vidimus.service_url
+          VIDIMUS_AUTH_TOKEN                 = var.vidimus_auth_token
         }
       }
     }
   }
-  instance_configuration { cpu = "1024", memory = "2048" }
+  instance_configuration {
+    cpu = "1024"
+    memory = "2048"
+  }
 }
 
+# App Runner has no persistent volume: run manifests are LOST when the instance is replaced (docs/SELF_HOSTING.md). Not fit for a pilot as is.
 # ── App Runner service: the vidimus eval sidecar ────────────────────
 resource "aws_apprunner_service" "vidimus" {
   service_name = "${var.name}-vidimus"
@@ -86,10 +91,20 @@ resource "aws_apprunner_service" "vidimus" {
     image_repository {
       image_identifier      = "${aws_ecr_repository.vidimus.repository_url}:latest"
       image_repository_type = "ECR"
-      image_configuration { port = "4319" }
+      image_configuration {
+        port = "4319"
+        # The service refuses to start without a caller token or a signing key.
+        runtime_environment_variables = {
+          VIDIMUS_AUTH_TOKEN      = var.vidimus_auth_token
+          VIDIMUS_SIGNING_KEY_PEM = var.vidimus_signing_key_pem
+        }
+      }
     }
   }
-  instance_configuration { cpu = "512", memory = "1024" }
+  instance_configuration {
+    cpu = "512"
+    memory = "1024"
+  }
 }
 
 # ── GitHub OIDC role so CI can push images + trigger deploys (no long-lived keys) ──

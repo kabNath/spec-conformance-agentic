@@ -12,7 +12,7 @@
 // independent check (different model family), not the only line of defence.
 import type { Verdict } from "./conformance-contract";
 
-export type GuardReason = "citation_not_verbatim" | "citation_too_short" | "gap_not_grounded";
+export type GuardReason = "citation_not_verbatim" | "citation_too_short" | "citation_cuts_negation" | "gap_not_grounded";
 
 /** Minimum words in a quote: shorter strings are trivially "verbatim". */
 export const MIN_QUOTE_WORDS = 4;
@@ -25,17 +25,36 @@ export function normalizeWs(s: string): string {
   return s.replace(/\s+/g, " ").trim();
 }
 
-export type QuoteCheck = "ok" | "too_short" | "not_verbatim";
+export type QuoteCheck = "ok" | "too_short" | "not_verbatim" | "cuts_negation";
+
+const WORD = /[A-Za-z0-9]/;
+/** Words that reverse what follows, optionally with one adverb between ("shall not immediately | release"). */
+const NEGATION_BEFORE = /\b(?:not|never|cannot|neither|nor)\s+(?:[a-z]+ly\s+)?$/i;
+
+/** Every place where `n` occurs as whole words. Without this, "all include" would be found inside "shall include". */
+function occurrences(clause: string, n: string): number[] {
+  const at: number[] = [];
+  for (let i = clause.indexOf(n); i >= 0; i = clause.indexOf(n, i + 1)) {
+    const before = clause[i - 1] ?? "", after = clause[i + n.length] ?? "";
+    if (!(WORD.test(before) && WORD.test(n[0])) && !(WORD.test(after) && WORD.test(n[n.length - 1]))) at.push(i);
+  }
+  return at;
+}
 
 /**
  * "ok": the quote occurs verbatim (whitespace-normalised) in the clause and has at least MIN_QUOTE_WORDS words.
  * "too_short": it occurs verbatim but is under the minimum (the quote is exact, only too short to count as grounding).
- * "not_verbatim": it is missing/empty or does not occur in the clause.
+ * "not_verbatim": it is missing/empty or does not occur in the clause as whole words.
+ * "cuts_negation": it starts right after a "not" that it leaves out, everywhere it occurs. "release the session" is an exact
+ *   slice of "shall not release the session" and says the opposite.
  */
 export function checkQuote(quote: string | undefined | null, clauseText: string): QuoteCheck {
   const q = canonicalizeQuote(quote ?? "", clauseText);
   const n = normalizeWs(q);
-  if (!n || !normalizeWs(clauseText).includes(n)) return "not_verbatim";
+  const clause = normalizeWs(clauseText);
+  const at = n ? occurrences(clause, n) : [];
+  if (!at.length) return "not_verbatim";
+  if (at.every((i) => NEGATION_BEFORE.test(clause.slice(Math.max(0, i - 60), i)))) return "cuts_negation";
   return n.split(" ").length < MIN_QUOTE_WORDS ? "too_short" : "ok";
 }
 
@@ -128,6 +147,10 @@ export function guardVerdict(i: {
   if (q === "not_verbatim") {
     return { verdict: "insufficient_evidence", reason: "citation_not_verbatim",
       detail: "the cited excerpt is missing or not found verbatim in the clause text" };
+  }
+  if (q === "cuts_negation") {
+    return { verdict: "insufficient_evidence", reason: "citation_cuts_negation",
+      detail: "the cited excerpt starts right after a negation that it leaves out, so it states the opposite of the clause" };
   }
   if (i.verdict === "gap" && i.lexicalGap !== false) {
     const g = gapGrounding(i.quote!, i.requirement);

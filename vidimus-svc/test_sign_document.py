@@ -8,6 +8,13 @@
 
 Run: python vidimus-svc/test_sign_document.py   (needs vidimus + fastapi + httpx, no network)
 """
+
+# Authentication is covered by test_auth.py. This suite exercises the
+# signing and calibration paths, so it runs in the documented insecure
+# mode rather than carrying a token through every request.
+import os as _os
+_os.environ.setdefault("VIDIMUS_ALLOW_INSECURE", "1")
+
 import json
 import os
 import sys
@@ -18,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 os.environ.setdefault("VIDIMUS_KEYS_DIR", tempfile.mkdtemp(prefix="vidimus-keys-"))
+os.environ.setdefault("VIDIMUS_MANIFEST_DIR", tempfile.mkdtemp(prefix="vidimus-manifests-"))  # default is /data, root only
 
 from cryptography.hazmat.primitives import serialization  # noqa: E402
 from vidimus.audit.keys import generate_keypair  # noqa: E402

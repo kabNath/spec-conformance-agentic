@@ -15,7 +15,7 @@ MACHINES = {            # name: (memory, image GB as reported by `docker images`
     "neo4j":   ("1gb",   0.988),
     "backup":  ("256mb", 0.300),   # estimate: alpine + aws-cli + pg client + age
 }
-VOLUMES_GB = {"db": 3, "neo4j": 2, "qdrant": 1}
+VOLUMES_GB = {"db": 3, "neo4j": 2, "qdrant": 1, "sidecar": 1}
 ROOTFS = 0.15       # $/GB-month, stopped machines only
 VOLUME = 0.15       # $/GB-month, always
 SNAPSHOT_FREE_GB = 10

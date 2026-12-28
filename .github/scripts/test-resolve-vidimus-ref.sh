@@ -17,14 +17,15 @@ fastapi>=0.110
 vidimus-audit @ git+https://github.com/kabNath/vidimus.git@$PIN
 EOF
 
+# The repository variables VIDIMUS_REF and VIDIMUS_MATCH_BRANCH may be in the environment of the CI step; the cases below must not inherit them.
 check() { # <expected> <env assignments...>
   local expected="$1"; shift
-  local got; got="$(env "$@" "$here/resolve-vidimus-ref.sh")"
+  local got; got="$(env -u VIDIMUS_REF -u VIDIMUS_MATCH_BRANCH "$@" "$here/resolve-vidimus-ref.sh")"
   [ "$got" = "$expected" ] || { echo "FAIL: expected '$expected', got '$got' ($*)"; exit 1; }
   echo "ok   $expected  ($*)"
 }
 fails() { # <env assignments...> — the script must exit non-zero
-  if env "$@" "$here/resolve-vidimus-ref.sh" >/dev/null 2>&1; then
+  if env -u VIDIMUS_REF -u VIDIMUS_MATCH_BRANCH "$@" "$here/resolve-vidimus-ref.sh" >/dev/null 2>&1; then
     echo "FAIL: expected a non-zero exit ($*)"; exit 1
   fi
   echo "ok   exits non-zero  ($*)"

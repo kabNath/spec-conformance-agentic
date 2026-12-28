@@ -58,6 +58,9 @@ Persistence: Prisma/PostgreSQL (matrix rows), Cloudinary (blobs), Vidimus (attes
     npm run ingest -- <orgId> ts38331 "TS 38.331" 18.3.0 Rel-18 examples/ts38331-extrait.txt
     npm run dev                          # http://localhost:3000
 
+Before ingesting a specification that is not yours, declare your right to use it: [docs/CORPUS.md](docs/CORPUS.md). By default a run reads the first
+12,000 characters of the implementation document and says so on its page; `EXTRACT_MAX_WINDOWS` reads more, at one paid call per part.
+
 The whole stack in containers (app, signing sidecar, Postgres, Qdrant, Neo4j; only the app publishes a port) is `docker compose up -d --build`: see [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). The REST API ([docs/openapi.yaml](docs/openapi.yaml)) and the MCP server ([docs/INTEGRATION.md](docs/INTEGRATION.md)) use API keys; `examples/mcp/agent-client.ts` is a demo of the MCP wiring with fixed routing (a LangGraph workflow without an LLM choosing steps), not an autonomous agent. Hosting options and costs for a pilot: [docs/HOSTING_OPTIONS.md](docs/HOSTING_OPTIONS.md).
 
 ## Expected behaviour
@@ -115,7 +118,7 @@ Headline numbers, v1 vs v2 (`claude-sonnet-4.6` assessor, temp 0; two passes eac
 | Items routed to human review | 14 / 15 | 18 / 17 |
 | System errors | 2 / 3 | 0 / 0 |
 
-How to read it, without spin: **overall accuracy did not improve** (about 66 % in both versions). What changed is that v2 is right about 95 % of the time *when it commits a verdict*, and in exchange it abstains on roughly 43-45 % of the requirements and routes them to a human reviewer. The v2 gain comes from abstention, not from being more right. Conformant recall fell (11/17 in v2 against 15/17 and 14/17 in v1, see [EVAL.md](EVAL.md#what-got-worse-conformant-items)). Calibration (EVAL.md "Confidence calibration — recomputed"): ECE 0.132 for the raw confidence, 0.003 after 5-fold cross-validated calibration; only the top tranche [0.8, 1.0] (26 items, 94.2 % observed accuracy, Wilson 95 % [78.4–98.7]) reaches 10 items, so the other predictions are answered `calibrated: false` and routed to review.
+How to read it, without spin: **no gain in overall accuracy was shown**: +1.3 points, 95 % interval [−16.3, +18.8], which excludes neither a large gain nor a large loss. In v2 the committed verdicts were right about 95 % of the time, against 87 % in v1; that difference (+8.6 points [−5.8, +25.4]) is not established either on 40 items. v2 sends 43-45 % of the requirements to a human reviewer. Paired analysis: [EVAL.md](EVAL.md#paired-statistics-over-the-stored-runs-post-hoc). These results were measured before parser v2 and the current citation guard; their effect on the numbers has not been measured. Conformant recall fell (11/17 in v2 against 15/17 and 14/17 in v1, see [EVAL.md](EVAL.md#what-got-worse-conformant-items)). Calibration (EVAL.md "Confidence calibration — recomputed"): ECE 0.132 for the raw confidence, 0.003 after 5-fold cross-validated calibration; only the top tranche [0.8, 1.0] (26 items, 94.2 % observed accuracy, Wilson 95 % [78.4–98.7]) reaches 10 items, so the other predictions are answered `calibrated: false` and routed to review.
 
 Limits: the 40 items were seen while the v2 guards were designed, so this set cannot be used again to tune; one model, one TS 38.331 extract; the extraction step has not been evaluated yet (`scripts/eval-extraction.ts` was never run, so there is no extraction number). v1 diagnosis still holds: retrieval, not judgement, is the bottleneck (verdict accuracy given the right clause 92.3 % / 92.0 %, given the wrong clause 25.0 % / 16.7 % in v1; EVAL.md).
 
@@ -132,7 +135,7 @@ The dominant error mode is a **conservative bias**: when retrieval can't ground 
 - Evaluation: measured against a 40-item expert-validated benchmark (already seen during
   guard design) — see the [Evaluation](#evaluation) section and [EVAL.md](EVAL.md). In v2,
   committed verdicts are 95.5-95.7 % accurate at 55-58 % coverage; overall accuracy is
-  unchanged (~66 %). No extraction numbers yet.
+  about 66 %, and 40 items cannot tell whether it differs from v1. No extraction numbers yet.
 - Polyglot persistence is a deliberate architecture choice: Neo4j is the central
   technical fit (clause-graph navigation), Qdrant is a fallback only, and Postgres
   holds relational run/matrix data.

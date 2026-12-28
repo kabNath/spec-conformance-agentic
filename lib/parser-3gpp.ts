@@ -16,7 +16,16 @@ import type { NormativeKeyword } from "./conformance-contract";
 // A clause heading: a dotted number, then a TAB (real .docx→text output) or
 // 2+ spaces (plain-text specs), then the title. The title carries no further
 // TAB — that rejects table-of-contents lines, which are "num<TAB>title<TAB>page".
-const CLAUSE_RE = /^(\d+(?:\.\d+)*)(?:\t| {2,})([^\t]+?)\s*$/;
+//
+// A clause inserted in a later release takes a letter ("5.3.13.1a") so that the ones after it keep their number, and
+// annex clauses start with a letter ("B.2.1"). A heading that is not recognised is not merely lost: its text is appended
+// to the clause before it, and a verdict on it then cites the wrong clause.
+const SEG = "\\d+[a-z]?";
+const CLAUSE_ID = `(?:${SEG}(?:\\.${SEG})+|\\d+|[A-Z](?:\\.${SEG})+)`;
+const CLAUSE_RE = new RegExp(`^(${CLAUSE_ID})(?:\\t| {2,})([^\\t]+?)\\s*$`);
+// "Annex B (informative):", the title being on the same line or on the next one. The parenthesis is required: a sentence
+// may start with "Annex B describes".
+const ANNEX_RE = /^Annex ([A-Z])\s*(\((?:normative|informative)\))\s*:?\s*([^\t]*?)\s*$/;
 
 // Normative keywords, in priority order (strongest first).
 const NORMATIVE_PATTERNS: { kw: NormativeKeyword; re: RegExp }[] = [
@@ -31,8 +40,18 @@ const NORMATIVE_PATTERNS: { kw: NormativeKeyword; re: RegExp }[] = [
 // "subclause 5.3.5", "see 5.3.3", or "... in 5.3.5.3" (cascading refs are
 // common in 3GPP). Inter-doc refs are "TS 38.300". Targets that do not exist
 // in the tree are dropped later when wiring edges, so the trigger set is broad.
-const XREF_CLAUSE_RE = /\b(?:(?:sub)?clause|see|in)\s+(\d+(?:\.\d+)+)/gi;
+// Lists are followed ("clauses 5.3.3 and 5.3.5"). A clause OF ANOTHER document is not a reference inside this one, even
+// when the same number exists here: "TS 38.321 [3], clause 5.4" and "clause 5.4 of TS 38.321" create no edge.
+const REF_ID = `(?:${SEG}(?:\\.${SEG})+|[A-Z](?:\\.${SEG})+)(?![A-Za-z0-9]|\\.\\d)`;
+const XREF_CLAUSE_RE = new RegExp(`\\b(?:[Ss]ub[- ]?clauses?|[Cc]lauses?|[Ss]ee|[Ii]n|[Aa]nnex)\\s+(${REF_ID}(?:(?:\\s*,\\s*(?:and\\s+|or\\s+)?|\\s+(?:and|or|to)\\s+)${REF_ID})*)`, "g");
+const XREF_ANNEX_RE = /\b[Aa]nnex ([A-Z])\b(?!\.\d)/g;
+const OTHER_DOC_BEFORE = /\bT[SR]\s?\d{2}\.\d{3}(?:-\d+)?(?:\s*\[\d+\])?\s*[,(]?\s*$/;
+const OTHER_DOC_AFTER = /^\s*,?\s*(?:of|in|from)\s+(?:3GPP\s+)?T[SR]\s?\d{2}\.\d{3}/;
 const XREF_SPEC_RE = /\bTS\s?(\d{2}\.\d{3}(?:-\d+)?)/gi;
+
+/** Recorded with every ingestion. v1 (all results in EVAL.md): no letters in clause numbers, no annexes, references into
+ *  other documents taken for references inside this one. */
+export const PARSER_VERSION = "3gpp-parser-v2";
 
 export interface ClauseNode {
   clause: string;             // "5.3.5"
@@ -54,6 +73,8 @@ export interface ClauseTree {
   nodes: Record<string, ClauseNode>; // keyed by clause id
   roots: string[];            // top-level clause ids, in document order
   order: string[];            // all clause ids, in document order (the ToC)
+  /** Numbers found on more than one heading line. The longest body was kept; the others are NOT in the tree. */
+  duplicates: string[];
 }
 
 /** Detect the strongest normative keyword present in a body of text. */
@@ -66,8 +87,13 @@ function extractXrefs(text: string): { clauses: string[]; specs: string[] } {
   const clauses = new Set<string>();
   const specs = new Set<string>();
   let m: RegExpExecArray | null;
-  XREF_CLAUSE_RE.lastIndex = 0;
-  while ((m = XREF_CLAUSE_RE.exec(text)) !== null) clauses.add(m[1]);
+  const elsewhere = (at: number, end: number) =>
+    OTHER_DOC_BEFORE.test(text.slice(Math.max(0, at - 40), at)) || OTHER_DOC_AFTER.test(text.slice(end, end + 40));
+  for (const r of text.matchAll(XREF_CLAUSE_RE)) {
+    if (elsewhere(r.index!, r.index! + r[0].length)) continue;
+    for (const id of r[1].match(new RegExp(REF_ID, "g")) ?? []) clauses.add(id);
+  }
+  for (const r of text.matchAll(XREF_ANNEX_RE)) if (!elsewhere(r.index!, r.index! + r[0].length)) clauses.add(r[1]);
   XREF_SPEC_RE.lastIndex = 0;
   while ((m = XREF_SPEC_RE.exec(text)) !== null) specs.add(m[1]);
   return { clauses: [...clauses], specs: [...specs] };
@@ -95,6 +121,8 @@ export function parseSpec(
   let offset = 0;
   for (const line of lines) {
     const m = CLAUSE_RE.exec(line);
+    const annex = m ? null : ANNEX_RE.exec(line);
+    if (annex) heads.push({ clause: annex[1], title: annex[3] || `Annex ${annex[1]} ${annex[2]}`, depth: 1, at: offset });
     if (m) {
       const clause = m[1];
       const title = m[2].trim();
@@ -113,11 +141,19 @@ export function parseSpec(
   // 2) Body of each clause = text from its heading to the next heading.
   const nodes: Record<string, ClauseNode> = {};
   const order: string[] = [];
+  const duplicates = new Set<string>();
   for (let i = 0; i < heads.length; i++) {
     const h = heads[i];
     const start = h.at;
     const end = i + 1 < heads.length ? heads[i + 1].at : text.length;
     const body = text.slice(start, end);
+    const same = nodes[h.clause];
+    if (same) {
+      // A contents line without a tab, a table row or a page header can look like a heading. The last one used to win,
+      // which could replace a clause by one empty line.
+      duplicates.add(h.clause);
+      if (body.trim().length <= same.text.length) continue;
+    } else order.push(h.clause);
     const { clauses, specs } = extractXrefs(body);
     nodes[h.clause] = {
       clause: h.clause,
@@ -131,7 +167,6 @@ export function parseSpec(
       charEnd: end,
       children: [],
     };
-    order.push(h.clause);
   }
 
   // 3) Wire parent → child relationships (the tree the navigator walks).
@@ -142,7 +177,7 @@ export function parseSpec(
     else roots.push(id);
   }
 
-  return { spec: meta.spec, version: meta.version, release: meta.release, nodes, roots, order };
+  return { spec: meta.spec, version: meta.version, release: meta.release, nodes, roots, order, duplicates: [...duplicates] };
 }
 
 /** A compact table-of-contents view — what the vectorless navigator reads first. */

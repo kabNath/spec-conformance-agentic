@@ -3,6 +3,7 @@
 // so both apply exactly the same rules. Behaviour is pinned by tests/compile-regression.test.ts.
 import { judge as realJudge } from "./graph/judge";
 import { attest as realAttest } from "./clients/vidimus";
+import type { RetrievalRecord } from "./retrieval-trace";
 import type { ClauseCitation, EvaluatedRequirement, ReviewReason } from "./conformance-contract";
 
 export interface EvaluateInput {
@@ -13,6 +14,8 @@ export interface EvaluateInput {
   implDocName: string;
   citations: ClauseCitation[];
   path: string[];
+  /** How the clause was found; stored in the trace for the evidence navigator. */
+  retrieval?: RetrievalRecord;
   reviewThreshold: number;
   /** Id of the request that caused this evaluation; kept in the stored trace so a verdict can be tied back to a call. */
   requestId?: string;
@@ -62,6 +65,6 @@ export async function evaluateRequirement(s: EvaluateInput, deps: EvaluateDeps =
     citations, verdict: a.verdict, normative: a.normative, confidence,
     verifier: v, review, gapNote: a.gapNote, retrievalPath: s.path, attestation: att,
     model: process.env.OPENROUTER_MODEL ?? "", evaluatedAt: new Date().toISOString(),
-    trace: s.requestId ? { ...trace, requestId: s.requestId } : trace, rejectedQuoteText,
+    trace: { ...trace, ...(s.retrieval ? { retrieval: s.retrieval } : {}), ...(s.requestId ? { requestId: s.requestId } : {}) }, rejectedQuoteText,
   } as EvaluatedRow;
 }

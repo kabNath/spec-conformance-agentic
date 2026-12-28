@@ -23,3 +23,5 @@ vidimus-svc
 scripts/test-*.ts
 **/*.log
 .DS_Store
+# Third-party documents never enter an image.
+corpus/

@@ -10,7 +10,7 @@ import { createHash } from "node:crypto";
 import { canonicalizeQuote, checkQuote, firstLetterCaseOnly, normalizeWs } from "./citation-check";
 import type { ReviewReason, Verdict, VerifierResult } from "./conformance-contract";
 
-export type QuoteStatus = "verified" | "too_short" | "not_verbatim" | "none";
+export type QuoteStatus = "verified" | "too_short" | "not_verbatim" | "cuts_negation" | "none";
 
 export interface RequirementTrace {
   version: "trace-v1";
@@ -21,8 +21,18 @@ export interface RequirementTrace {
   };
   guard: { reason: ReviewReason | null };
   gapCheck?: { outcome: string; sameSubject: boolean | null; contradicts: boolean | null };
+  /**
+   * Clause-content integrity at the moment the clause was used as evidence (lib/corpus-integrity.ts).
+   * OPTIONAL and additive to trace-v1: rows written before it simply have no field, and the version is
+   * unchanged because nothing already stored changes meaning. `attested` is true only for `verified`;
+   * `no_baseline` and `unknown` attest nothing and must never be rendered as a passing check.
+   * The trace is not part of the attestation payload, so no signature is affected.
+   */
+  integrity?: { status: string; attested: boolean; expected?: string; actual: string };
   verifier: { agrees: boolean; confidence: number; note: string };
   finalVerdict: Verdict;
+  /** How the cited clause was found (clause ids only). Optional and additive to trace-v1; absent on older rows. */
+  retrieval?: import("./retrieval-trace").RetrievalRecord;
   /** Request that produced this verdict (X-Request-Id / MCP call); absent for web-pipeline runs. */
   requestId?: string;
 }
@@ -31,6 +41,7 @@ export interface TraceInput {
   rawVerdict: Verdict; assessorConfidence: number; quote?: string; clauseText: string;
   blockedReason?: ReviewReason;
   gapCheck?: { outcome: string; parsed?: unknown };
+  integrity?: { status: string; attested: boolean; expected?: string; actual: string };
   verifier: VerifierResult; finalVerdict: Verdict;
 }
 
@@ -39,7 +50,7 @@ export const sha256Text = (s: string) => createHash("sha256").update(normalizeWs
 export function buildTrace(i: TraceInput): { trace: RequirementTrace; rejectedQuoteText?: string } {
   const q = i.quote ?? "";
   const present = normalizeWs(q).length > 0;
-  const status: QuoteStatus = !present ? "none" : (({ ok: "verified", too_short: "too_short", not_verbatim: "not_verbatim" } as const)[checkQuote(q, i.clauseText)]);
+  const status: QuoteStatus = !present ? "none" : (({ ok: "verified", too_short: "too_short", not_verbatim: "not_verbatim", cuts_negation: "cuts_negation" } as const)[checkQuote(q, i.clauseText)]);
   const quote: RequirementTrace["assessor"]["quote"] = { status, length: present ? q.length : 0, sha256: present ? sha256Text(q) : null };
   if (status === "verified") {
     quote.text = canonicalizeQuote(q, i.clauseText);  // the clause's own spelling; sha256/length above stay those of what the model wrote
@@ -53,6 +64,7 @@ export function buildTrace(i: TraceInput): { trace: RequirementTrace; rejectedQu
     ...(i.gapCheck ? { gapCheck: { outcome: i.gapCheck.outcome,
       sameSubject: typeof parsed.same_subject === "boolean" ? parsed.same_subject : null,
       contradicts: typeof parsed.contradicts === "boolean" ? parsed.contradicts : null } } : {}),
+    ...(i.integrity ? { integrity: i.integrity } : {}),
     verifier: { agrees: i.verifier.agrees, confidence: i.verifier.confidence, note: i.verifier.note },
     finalVerdict: i.finalVerdict,
   };

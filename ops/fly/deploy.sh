@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Create/update the Fly.io pilot (Tokyo). Reads secrets from a file and NEVER prints a value.
 #   DRY_RUN=1 ops/fly/deploy.sh      prints every step (secrets masked) and changes nothing
+#   VIDIMUS_REF=<commit> …           builds the sidecar with that vidimus instead of the pin (docs/SELF_HOSTING.md)
 #   ops/fly/deploy.sh                runs it (needs `fly auth login`; creates billable resources: see docs/FLY_PILOT.md for the cost)
 # Secrets file (default ~/.secrets/sca-prod.env), KEY=value lines:
 #   OPENROUTER_API_KEY  CLERK_SECRET_KEY  CLERK_PUBLISHABLE_KEY  VIDIMUS_SIGNING_KEY_FILE (a PATH to the unencrypted Ed25519 PKCS#8 PEM)
@@ -14,6 +15,17 @@ run() { if [ "$DRY" = 1 ]; then printf '   $ %s\n' "$*"; else "$@"; fi; }
 secret_value() { grep -E "^$1=" "$SECRETS_FILE" | head -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }   # value goes to a variable, never to the terminal
 set_secrets() {  # app, then NAME=VALUE lines on stdin (staged: applied by the next deploy; values never echoed)
   local app="$1"; if [ "$DRY" = 1 ]; then printf '   $ fly secrets import --stage -a %s   (names: %s)\n' "$app" "$(cat | cut -d= -f1 | tr '\n' ' ')"; else fly secrets import --stage -a "$app"; fi; }
+# A volume name is not unique on Fly: `volumes create` run twice makes a second, billed, empty volume. Create only what is absent;
+# if the list cannot be read, stop rather than guess.
+ensure_volume() {  # app, volume name, GB, extra flags...
+  local app="$1" name="$2" gb="$3"; shift 3
+  if [ "$DRY" != 1 ]; then
+    local list n; list="$(fly volumes list -a "$app" --json)"
+    n="$(python3 -c 'import json,sys; print(sum(v["name"]==sys.argv[1] and "destroy" not in str(v.get("state","")) for v in json.loads(sys.argv[2]) or []))' "$name" "$list")"
+    [ "$n" = 0 ] || { echo "   $app: volume $name exists, kept"; return 0; }
+  fi
+  run fly volumes create "$name" --size "$gb" --region "$REGION" -a "$app" "$@" --yes
+}
 have_secret() { fly secrets list -a "$1" 2>/dev/null | awk 'NR>1{print $1}' | grep -qx "$2"; }
 
 say "preflight"
@@ -27,13 +39,19 @@ if [ "$DRY" != 1 ]; then
 fi
 echo "prefix=$P region=$REGION org=$ORG dry_run=$DRY"
 
+# Before anything billable exists: with a vidimus that lacks what the sidecar imports, this build stops and says so.
+say "sidecar image builds (vidimus: ${VIDIMUS_REF:-the pin of vidimus-svc/requirements.txt})"
+SIDECAR_BUILD=(--build-arg "VIDIMUS_REF=${VIDIMUS_REF:-}")
+run docker build -q --platform linux/amd64 -f vidimus-svc/Dockerfile --target fly "${SIDECAR_BUILD[@]}" -t "$P-sidecar:check" .
+
 say "apps (private apps get no public IP)"
 for a in app sidecar db qdrant neo4j backup; do run fly apps create "$P-$a" --org "$ORG" || true; done
 
-say "volumes (3 GB db, 2 GB neo4j, 1 GB qdrant)"
-run fly volumes create pgdata --size 3 --region "$REGION" -a "$P-db" --yes || true
-run fly volumes create neo4jdata --size 2 --region "$REGION" -a "$P-neo4j" --yes || true
-run fly volumes create qdrantdata --size 1 --region "$REGION" -a "$P-qdrant" --yes || true
+say "volumes (3 GB db, 2 GB neo4j, 1 GB qdrant, 1 GB sidecar run manifests)"
+ensure_volume "$P-db" pgdata 3
+ensure_volume "$P-neo4j" neo4jdata 2
+ensure_volume "$P-qdrant" qdrantdata 1
+ensure_volume "$P-sidecar" manifests 1 --snapshot-retention 14
 
 say "generated secrets (only if absent: re-running never rotates them)"
 if [ "$DRY" = 1 ] || ! have_secret "$P-db" POSTGRES_PASSWORD; then
@@ -46,6 +64,13 @@ if [ "$DRY" = 1 ] || ! have_secret "$P-db" POSTGRES_PASSWORD; then
   printf 'PGPASSWORD=%s\n' "$PG_PW" | set_secrets "$P-backup"
 fi
 
+# Shared secret of the app and the signing sidecar, generated separately so an existing deployment gets it too.
+if [ "$DRY" = 1 ] || ! have_secret "$P-sidecar" VIDIMUS_AUTH_TOKEN || ! have_secret "$P-app" VIDIMUS_AUTH_TOKEN; then
+  VID_TOKEN="$(openssl rand -hex 32)"
+  printf 'VIDIMUS_AUTH_TOKEN=%s\n' "$VID_TOKEN" | set_secrets "$P-sidecar"
+  printf 'VIDIMUS_AUTH_TOKEN=%s\n' "$VID_TOKEN" | set_secrets "$P-app"
+fi
+
 say "backing services (stock images; private; one machine each; auto-stop/auto-start)"
 ( cd ops/fly
   run fly deploy -c db.fly.toml --ha=false --no-public-ips --local-only --yes
@@ -55,7 +80,10 @@ say "backing services (stock images; private; one machine each; auto-stop/auto-s
 say "signing sidecar (private; production key from a secret file)"
 if [ "$DRY" = 1 ]; then echo '   $ printf "VIDIMUS_SIGNING_KEY_B64=<base64 of the PEM>" | fly secrets import --stage -a '"$P"'-sidecar'
 else printf 'VIDIMUS_SIGNING_KEY_B64=%s\n' "$(base64 < "$PEM" | tr -d '\n')" | set_secrets "$P-sidecar"; fi
-run fly deploy -c ops/fly/sidecar.fly.toml --dockerfile vidimus-svc/Dockerfile --ha=false --no-public-ips --local-only --yes .
+run fly deploy -c ops/fly/sidecar.fly.toml --dockerfile vidimus-svc/Dockerfile --build-target fly "${SIDECAR_BUILD[@]}" --ha=false --no-public-ips --local-only --yes .
+if [ "$DRY" = 1 ]; then echo "   \$ fly machine list -a $P-sidecar --json   (must be exactly 1)"
+else fly machine list -a "$P-sidecar" --json | python3 -c 'import json,sys; sys.exit(len(json.load(sys.stdin) or []) != 1)' \
+  || { echo "$P-sidecar must have exactly one machine: a volume belongs to one machine, so a second one would hold a different set of run manifests" >&2; exit 1; }; fi
 
 say "private (Flycast) addresses: the only way the app reaches them, and what lets Fly start a stopped machine"
 for a in db qdrant neo4j sidecar; do run fly ips allocate-v6 --private -a "$P-$a"; done

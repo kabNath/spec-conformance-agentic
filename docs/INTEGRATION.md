@@ -61,6 +61,6 @@ curl -s -X POST https://YOUR-HOST/api/mcp \
 
 * Organisation isolation: every query is filtered by the organisation of the API key; another organisation's verdict is indistinguishable from an unknown id.
 * Rate limit: `RATE_LIMIT_PER_MIN` requests per minute and API key (default 60; `429` with `Retry-After`). It is in memory, per process: with several instances the real limit is multiplied. `X-Request-Id` is echoed, stored with the call record and kept in the verdict's trace. `scripts/cost-report.ts` prints per-endpoint p50/p95 latency, mean tokens and, when `MODEL_PRICES_JSON` is set, mean cost.
-* **Not yet:** defences against prompt injection in uploaded documents and retrieved text, with a red-team set (later phase). The sidecar's `/attest`, `/verify` and `/sign-call` have **no caller authentication**: keep the sidecar on a private network.
+* **Not yet:** defences against prompt injection in uploaded documents and retrieved text, with a red-team set (later phase). The sidecar's `/attest`, `/verify` and `/sign-call` require the shared bearer token `VIDIMUS_AUTH_TOKEN`; keep the sidecar on a private network all the same.
 * Each `check_conformance` creates a run named "MCP check_conformance" in the organisation's run list.
 * CI tests cover schemas, errors and cross-organization isolation; they do not measure answer quality — see EVAL.md.

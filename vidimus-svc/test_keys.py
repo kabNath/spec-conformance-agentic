@@ -2,10 +2,19 @@
 
 Plain asserts; run with `python vidimus-svc/test_keys.py` (CI, inside the image) or pytest.
 """
+
+# Authentication is covered by test_auth.py. This suite exercises the
+# signing and calibration paths, so it runs in the documented insecure
+# mode rather than carrying a token through every request.
+import os as _os
+_os.environ.setdefault("VIDIMUS_ALLOW_INSECURE", "1")
+
 import hashlib
 import json
 import os
 import socket
+import atexit
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,11 +39,42 @@ def pem_of(kp) -> str:
                                         serialization.NoEncryption()).decode()
 
 
-def run_service(env_extra: dict, keys_dir: Path):
+#: Temporary manifest directories created for the subprocesses, removed at exit.
+#: Collected rather than removed per test because a service is sometimes
+#: restarted against the same keys directory and the manifest store may still be
+#: open when `stop` returns.
+_TEMP_MANIFEST_DIRS: list[Path] = []
+
+
+@atexit.register
+def _clean_temp_manifest_dirs() -> None:
+    for d in _TEMP_MANIFEST_DIRS:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def run_service(env_extra: dict, keys_dir: Path, manifest_dir: Path | None = None):
     """Start uvicorn on a free port; returns (proc, port)."""
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     env = {k: v for k, v in os.environ.items() if not k.startswith("VIDIMUS_")}
-    env.update({"VIDIMUS_KEYS_DIR": str(keys_dir), "PYTHONPATH": str(HERE), **env_extra})
+    # The subprocess starts from a VIDIMUS_-free environment by design, so
+    # caller authentication has to be disabled explicitly here: this suite
+    # tests the SIGNING KEY policy. Auth policy is test_auth.py's job.
+    #
+    # That stripping also removes VIDIMUS_MANIFEST_DIR, so main.py fell back to
+    # its default of /data/vidimus-manifests and the service failed to start
+    # wherever /data is not writable -- six tests here, on a machine where it
+    # happens to be creatable, pass for the wrong reason. Every launch now gets
+    # its own temporary directory, named explicitly rather than inherited.
+    #
+    # This weakens nothing: the manifest store is not the signing key. The key
+    # policy is still driven only by VIDIMUS_KEYS_DIR and whatever env_extra
+    # sets, and env_extra is applied last so a test can still override either.
+    if manifest_dir is None:
+        manifest_dir = Path(tempfile.mkdtemp(prefix="vidimus-manifests-"))
+        _TEMP_MANIFEST_DIRS.append(manifest_dir)
+    env.update({"VIDIMUS_KEYS_DIR": str(keys_dir), "VIDIMUS_ALLOW_INSECURE": "1",
+                "VIDIMUS_MANIFEST_DIR": str(manifest_dir),
+                "PYTHONPATH": str(HERE), **env_extra})
     p = subprocess.Popen([sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(port)],
                          cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     return p, port

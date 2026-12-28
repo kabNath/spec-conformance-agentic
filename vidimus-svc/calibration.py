@@ -45,14 +45,22 @@ def raw_confidence(assessor: float, verifier: float, verifier_agrees: bool) -> f
 
 
 def wilson_interval(k: float, n: int, z: float = Z95):
-    """Wilson score interval for k successes out of n; None if n == 0."""
+    """Wilson score interval for k successes out of n; None if n == 0.
+
+    The arithmetic now comes from vidimus.metrics.wilson_interval. Three
+    copies of this calculation existed across the two repositories and two of
+    them disagreed at n == 0: the library returns (0.0, 1.0), which is the
+    honest interval when nothing was observed, and this module returned None.
+
+    The None is KEPT. Callers here branch on it to mean "no tranche data", and
+    silently turning that into (0.0, 1.0) would make an empty tranche render
+    as a measured one spanning the whole range. One implementation of the
+    maths, two deliberate contracts at the boundary.
+    """
     if n <= 0:
         return None
-    p = k / n
-    denom = 1 + z * z / n
-    centre = (p + z * z / (2 * n)) / denom
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
-    return max(0.0, centre - half), min(1.0, centre + half)
+    from vidimus.metrics import wilson_interval as _wilson
+    return _wilson(k, n, z)
 
 
 def _tranche_index(raw: float) -> int:

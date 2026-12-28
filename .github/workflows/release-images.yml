@@ -10,6 +10,22 @@ permissions:
 jobs:
   images:
     runs-on: ubuntu-latest
+    # Gate the only remaining automatic publication path behind a human.
+    #
+    # The vidimus `pypi` environment now requires kabNath's approval, with admin
+    # bypass disabled and deployment restricted to the tag v0.1.0a4. This job was
+    # NOT covered by that: it publishes three images to GHCR, two of them tagged
+    # `:latest`, on any `v*` tag, using secrets.GITHUB_TOKEN — so it needs no
+    # configured secret and would simply run.
+    #
+    # READ THIS BEFORE RELYING ON IT. Naming an environment does not by itself
+    # protect anything: if `ghcr` does not exist, GitHub creates it on first use
+    # with NO rules, and this job runs exactly as before. The gate becomes real
+    # only once the `ghcr` environment is configured in repository settings with
+    # kabNath as a required reviewer and admin bypass disabled, as `pypi` was.
+    # Until then this line changes nothing — it is the half that lives in the
+    # repository, not a protection in itself.
+    environment: ghcr
     steps:
       - uses: actions/checkout@v4
       - uses: docker/login-action@v3

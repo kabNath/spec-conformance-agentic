@@ -2,6 +2,13 @@
 
 Plain asserts, runnable with `python vidimus-svc/test_calibration.py` (CI) or pytest.
 """
+
+# Authentication is covered by test_auth.py. This suite exercises the
+# signing and calibration paths, so it runs in the documented insecure
+# mode rather than carrying a token through every request.
+import os as _os
+_os.environ.setdefault("VIDIMUS_ALLOW_INSECURE", "1")
+
 import json
 import os
 import sys
@@ -11,6 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 os.environ.setdefault("VIDIMUS_KEYS_DIR", tempfile.mkdtemp(prefix="vidimus-keys-"))
+os.environ.setdefault("VIDIMUS_MANIFEST_DIR", tempfile.mkdtemp(prefix="vidimus-manifests-"))  # default is /data, root only
 os.environ.setdefault("VIDIMUS_ALLOW_EPHEMERAL", "1")  # test keys dir starts empty
 
 import calibration as cal  # noqa: E402

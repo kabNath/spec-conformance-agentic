@@ -21,8 +21,9 @@ docker run -d --name "$ID-tools" --network "$ID" --user root --workdir /work --e
   -e BACKUP_S3_BUCKET=test-backups -e AWS_ACCESS_KEY_ID=testkey -e AWS_SECRET_ACCESS_KEY=testsecret123 \
   -e AWS_ENDPOINT_URL_S3="http://$ID-s3:5000" -e AWS_REGION=us-east-1 -e AWS_EC2_METADATA_DISABLED=true \
   sca-backup-tools infinity >/dev/null
-for i in $(seq 1 60); do docker exec "$ID-db" pg_isready -U postgres -d conformance >/dev/null 2>&1 && break; sleep 1; done
-docker exec "$ID-db" pg_isready -U postgres -d conformance >/dev/null || fail "source Postgres did not come up"
+# -h: during its initialisation the image runs a temporary server that answers on the Unix socket only
+for i in $(seq 1 60); do docker exec "$ID-db" pg_isready -h 127.0.0.1 -U postgres -d conformance >/dev/null 2>&1 && break; sleep 1; done
+docker exec "$ID-db" pg_isready -h 127.0.0.1 -U postgres -d conformance >/dev/null || fail "source Postgres did not come up"
 
 echo "== schema = the real migrations, in order; data = representative rows"
 T mkdir -p /work

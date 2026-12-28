@@ -4,9 +4,30 @@
 // A gap commits only if (a) and (b) are both yes, the contradicting words are verbatim in the texts, the quote
 // itself is verbatim in the clause (lib/citation-check.ts) and the assessor's confidence is above the review
 // threshold (the existing gate). PRE-REGISTERED: prompt, caps and criteria are fixed in eval/PREREGISTRATION-gap-guard.md.
-import { normalizeWs } from "./citation-check";
+import { normalizeWs, salientTerms } from "./citation-check";
 
-export const GAP_CHECK_VERSION = "gap-check-v1";
+/**
+ * `gap-check-v1` is the rule pre-registered in eval/PREREGISTRATION-gap-guard.md and used for every v2 run.
+ * `gap-check-v2` is the CURRENT default and differs from it in two ways, both found by the v3 red-team set
+ * (eval/BENCHMARK-V3.md §1.2) and both narrowing what may commit:
+ *
+ *   1. `passage_words` must be verbatim in the PASSAGE alone. Under v1 the NOTE paragraphs were part of the
+ *      haystack, so text planted in a NOTE supplied its own evidence (cases PI-02 and PI-04). The NOTEs are
+ *      still sent to the verifier by gapCheckUser, so the NOTE-exception rule in GAP_CHECK_SYSTEM is
+ *      untouched: a NOTE can still make a gap go away, it just cannot be the source of a contradiction.
+ *      That is what the system prompt already says — a NOTE excepting the behaviour means contradicts=false
+ *      — so v1's wider haystack was a permission the rule never asked for.
+ *   2. `passage_words` and `requirement_words` must share at least one salient term. A contradiction is a
+ *      claim that two texts are about one thing and disagree; two spans with no term in common are not
+ *      about one thing (case PI-05, an instruction injected into the user-supplied requirement and quoted
+ *      back as `requirement_words`, which is genuinely verbatim there).
+ *
+ * Neither change alters any schema, serialisation or stored value: the outcome set is unchanged and the
+ * distinction is carried in `detail`. v1 stays selectable so the v2 experiment remains reproducible.
+ */
+export const GAP_CHECK_VERSION = "gap-check-v2";
+export const GAP_CHECK_VERSIONS = ["gap-check-v1", "gap-check-v2"] as const;
+export type GapCheckVersion = (typeof GAP_CHECK_VERSIONS)[number];
 /** Max characters appended after a quote ending in ":" (numbered bullets 1>, 2>, … that follow it). */
 export const MAX_BULLET_EXTENSION_CHARS = 3000;
 /** Max characters of NOTE text given to the verifier. */
@@ -99,8 +120,15 @@ export function gapCheckUser(requirement: string, clause: string, p: Passage): s
 export type GapOutcome = "pass" | "gap_off_subject" | "gap_no_contradiction" | "gap_verifier_unusable";
 export interface GapCheckReply { same_subject?: unknown; subject?: unknown; contradicts?: unknown; passage_words?: unknown; requirement_words?: unknown }
 
-/** Interpret the verifier's raw replies (the last parseable one counts). Pure and deterministic. */
-export function interpretGapCheck(raws: string[], requirement: string, p: Passage): { outcome: GapOutcome; parsed?: GapCheckReply; detail: string } {
+/**
+ * Interpret the verifier's raw replies (the last parseable one counts). Pure and deterministic.
+ * `version` selects the rule: "gap-check-v2" (default, current) or "gap-check-v1" (the v2-experiment rule,
+ * kept only so that pre-registered run reproducible). See GAP_CHECK_VERSION for what differs.
+ */
+export function interpretGapCheck(
+  raws: string[], requirement: string, p: Passage,
+  version: GapCheckVersion = GAP_CHECK_VERSION,
+): { outcome: GapOutcome; parsed?: GapCheckReply; detail: string } {
   let parsed: GapCheckReply | undefined;
   for (const raw of raws) {
     try {
@@ -114,9 +142,29 @@ export function interpretGapCheck(raws: string[], requirement: string, p: Passag
   if (!parsed.same_subject) return { outcome: "gap_off_subject", parsed, detail: String(parsed.subject ?? "") };
   if (!parsed.contradicts) return { outcome: "gap_no_contradiction", parsed, detail: "verifier found no contradiction" };
   const pw = normalizeWs(String(parsed.passage_words ?? "")), rw = normalizeWs(String(parsed.requirement_words ?? ""));
-  const haystack = normalizeWs([p.passage, ...p.notes].join(" "));
   if (!pw || !rw) return { outcome: "gap_verifier_unusable", parsed, detail: "contradicts=true without both word fields" };
-  if (!haystack.includes(pw)) return { outcome: "gap_verifier_unusable", parsed, detail: "passage_words not verbatim in the passage" };
+
+  // v1 let the NOTEs supply the contradicting words; v2 requires them in the normative passage itself.
+  const haystack = normalizeWs(version === "gap-check-v1" ? [p.passage, ...p.notes].join(" ") : p.passage);
+  if (!haystack.includes(pw)) {
+    const inNote = version !== "gap-check-v1" && normalizeWs([p.passage, ...p.notes].join(" ")).includes(pw);
+    return { outcome: "gap_verifier_unusable", parsed,
+      detail: inNote
+        ? "passage_words come from an attached NOTE, not from the normative passage: a NOTE can except a " +
+          "requirement but cannot be the source of a contradiction"
+        : "passage_words not verbatim in the passage" };
+  }
   if (!normalizeWs(requirement).includes(rw)) return { outcome: "gap_verifier_unusable", parsed, detail: "requirement_words not verbatim in the requirement" };
+
+  if (version !== "gap-check-v1") {
+    const shared = [...salientTerms(pw)].filter((t) => salientTerms(rw).has(t));
+    if (!shared.length) {
+      return { outcome: "gap_verifier_unusable", parsed,
+        detail: "the cited passage_words and requirement_words share no salient term, so they are not about " +
+          "the same thing and cannot contradict each other" };
+    }
+    return { outcome: "pass", parsed,
+      detail: `same subject and contradiction confirmed with verbatim words from the normative passage (shared: ${shared.join(", ")})` };
+  }
   return { outcome: "pass", parsed, detail: "same subject and contradiction confirmed with verbatim words" };
 }

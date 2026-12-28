@@ -62,6 +62,8 @@ const deps = (quote: string): JudgeDeps => ({
   verify: async () => ({ agrees: false, confidence: 0.95, note: "v-note" }),
   clauseText: async () => CLAUSE,
   gapCheckCall: async () => "{}",
+  // integrity is not under test here: no baseline, so the status is no_baseline, which blocks nothing
+  corpusBaseline: async () => null,
 });
 async function judgeTests() {
   process.env.GAP_GUARD = "verifier"; process.env.OPENROUTER_MODEL = "anthropic/x"; process.env.OPENROUTER_VERIFIER_MODEL = "google/y";

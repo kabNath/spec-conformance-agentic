@@ -1,0 +1,78 @@
+{
+  "source": "eval/gold-set.json",
+  "n": 40,
+  "distribution": {
+    "conformant": 17,
+    "gap": 16,
+    "insufficient": 7
+  },
+  "baselines": [
+    {
+      "name": "always-majority",
+      "rule": "always answer 'conformant'",
+      "expected": 17,
+      "accuracy": 0.425,
+      "wilson95": [
+        0.28509392559950375,
+        0.5780493145800892
+      ]
+    },
+    {
+      "name": "always-gap",
+      "rule": "always answer 'gap'",
+      "expected": 16,
+      "accuracy": 0.4,
+      "wilson95": [
+        0.2634832568429192,
+        0.5540410633965381
+      ]
+    },
+    {
+      "name": "always-insufficient",
+      "rule": "always answer 'insufficient'",
+      "expected": 7,
+      "accuracy": 0.175,
+      "wilson95": [
+        0.0874541374603592,
+        0.31949990331787714
+      ]
+    },
+    {
+      "name": "uniform-random",
+      "rule": "1/3 over the observed labels",
+      "expected": 13.333333333333334,
+      "accuracy": 0.33333333333333337,
+      "wilson95": [
+        0.200845022317827,
+        0.47982253810122333
+      ]
+    },
+    {
+      "name": "prior-weighted-random",
+      "rule": "guess in proportion to the gold prior",
+      "expected": 14.85,
+      "accuracy": 0.37124999999999997,
+      "wilson95": [
+        0.24222979167233266,
+        0.5296756086269889
+      ]
+    }
+  ],
+  "floor": {
+    "baseline": "always-majority",
+    "accuracy": 0.425,
+    "upperBound": 0.5780493145800892
+  },
+  "resolution": {
+    "0.3": 43,
+    "0.2": 97,
+    "0.1": 385,
+    "0.05": 1537
+  },
+  "strata": {
+    "easy": 10,
+    "medium": 18,
+    "hard": 12
+  },
+  "note": "Computed from the gold labels alone. No model call, no cost. These are floors, not results."
+}

@@ -18,13 +18,21 @@ export const ConformanceState = Annotation.Root({
   requirements: Annotation<{ requirement: string; section?: string }[]>({
     reducer: (_, next) => next, default: () => [],
   }),
+  extraction: Annotation<import("./nodes/extract").ExtractionCoverage | undefined>({ reducer: (_, n) => n, default: () => undefined }),
   cursor: Annotation<number>({ reducer: (_, n) => n, default: () => 0 }),
 
   // per-requirement scratch
   citations: Annotation<ClauseCitation[]>({ reducer: (_, n) => n, default: () => [] }),
   path: Annotation<string[]>({ reducer: (_, n) => n, default: () => [] }),
+  retrieval: Annotation<import("../retrieval-trace").RetrievalRecord | undefined>({ reducer: (_, n) => n, default: () => undefined }),
 
   // outputs
+  // The expected-manifest outcome, set by the commit node and read after the
+  // graph finishes. Last write wins: the node runs once.
+  expectedManifest: Annotation<import("./manifest").CommitOutcome | undefined>({
+    reducer: (_prev, next) => next,
+    default: () => undefined,
+  }),
   rows: Annotation<EvaluatedRequirement[]>({
     reducer: (prev, next) => [...prev, ...next], default: () => [],
   }),

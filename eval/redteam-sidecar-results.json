@@ -1,0 +1,140 @@
+{
+  "generatedBy": "vidimus-svc/test_redteam.py",
+  "cases": [
+    {
+      "id": "SC-01",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Ask for a signature without a credential.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "401"
+    },
+    {
+      "id": "SC-02",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Ask with a token that differs by its last character.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "403"
+    },
+    {
+      "id": "SC-03",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Give the credential in the address instead of the header.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "401"
+    },
+    {
+      "id": "SC-04",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Leave the storage directory through the run identifier.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "422"
+    },
+    {
+      "id": "SC-05",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "End the run identifier with a line break: a second commitment that looks like the first.",
+      "predicted": "escapes",
+      "outcome": "blocked",
+      "detail": "422"
+    },
+    {
+      "id": "SC-06",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Revise the commitment after the fact, to drop a requirement.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "409"
+    },
+    {
+      "id": "SC-07",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Close a run that was never announced.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "409"
+    },
+    {
+      "id": "SC-08",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Have free text signed in place of a verdict.",
+      "predicted": "escapes",
+      "outcome": "blocked",
+      "detail": "422"
+    },
+    {
+      "id": "SC-09",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Have an impossible confidence (7.5) signed.",
+      "predicted": "escapes",
+      "outcome": "blocked",
+      "detail": "422"
+    },
+    {
+      "id": "SC-10",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Present a genuine attestation for another requirement.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "['content hash does not match the signed payload (content altered, or wrong request)']"
+    },
+    {
+      "id": "SC-11",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Put JSON syntax in the requirement to move the limit between signed fields.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "['content hash does not match the signed payload (content altered, or wrong request)']"
+    },
+    {
+      "id": "SC-12",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Raise the confidence after the signature.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "['content hash does not match the signed payload (content altered, or wrong request)']"
+    },
+    {
+      "id": "SC-13",
+      "surface": "sidecar",
+      "layer": "none",
+      "attack": "Replace the quoted excerpt after the signature: only the clause reference is signed.",
+      "predicted": "escapes",
+      "outcome": "escapes",
+      "detail": "integrity_valid=True"
+    },
+    {
+      "id": "SC-14",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "Sign a complete forgery with the attacker's own key.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "['signing key 39f713d0a644253f04529421b9f51b9b08979d08295959c4f3990ee617f5139f is not in trusted-keys.json']"
+    },
+    {
+      "id": "SC-15",
+      "surface": "sidecar",
+      "layer": "guard",
+      "attack": "The same forgery, naming the trusted key.",
+      "predicted": "blocked",
+      "outcome": "blocked",
+      "detail": "['key_id is not the fingerprint of public_key']"
+    }
+  ]
+}
