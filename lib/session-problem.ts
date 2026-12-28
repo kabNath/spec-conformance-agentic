@@ -1,7 +1,8 @@
 // What the UI tells the user when an authenticated API route answers 401 or 403 (middleware.ts, lib/tenant-error.ts).
 // The API keeps its JSON 401/403 answers; the client turns them into a message with a way out:
 //   401 → the session has expired: sign in again, then come back to the page the user was on;
-//   403 with the body {"error": NO_ACTIVE_ORG_ERROR} → no active organisation: choose one on /onboarding.
+//   403 with the body {"error": NO_ACTIVE_ORG_ERROR} → no active organisation: choose or create one on /onboarding,
+//   then come back to the page the user was on.
 // Any other answer gives null, including a 403 for another reason (the evidence route answers 403 when the organisation has
 // not ingested the standard): the caller keeps its own message.
 // Client-safe: no server import, so that client components can use it.
@@ -36,6 +37,11 @@ export function safeReturnPath(path: unknown): string | null {
   return path;
 }
 
+/** True for /onboarding, /sign-in and /sign-up (and their sub-paths): never a destination after them (no loop). */
+export function isAuthFlowPath(path: string): boolean {
+  return /^\/(onboarding|sign-in|sign-up)(\/|[?#]|$)/.test(path);
+}
+
 /** `/sign-in?redirect_url=<path, URL-encoded>`, or plain `/sign-in` when the path is not a safe same-origin path. */
 export function signInHref(returnPath: unknown): string {
   const p = safeReturnPath(returnPath);
@@ -51,7 +57,9 @@ export function sessionProblem(status: number, returnPath: unknown, body?: unkno
     return { status, message: "Your session has expired. Sign in again to continue.", href: signInHref(returnPath), linkLabel: "Sign in again" };
   }
   if (status === 403 && (body as { error?: unknown } | null | undefined)?.error === NO_ACTIVE_ORG_ERROR) {
-    return { status, message: "No organisation is selected.", href: "/onboarding", linkLabel: "Choose an organisation" };
+    const p = safeReturnPath(returnPath);
+    const href = p && !isAuthFlowPath(p) ? `/onboarding?redirect_url=${encodeURIComponent(p)}` : "/onboarding";
+    return { status, message: "No organisation is selected.", href, linkLabel: "Choose an organisation" };
   }
   return null;
 }

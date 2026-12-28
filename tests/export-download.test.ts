@@ -20,7 +20,7 @@ describe("fetchExport", () => {
 
   it("403: the notice that sends to /onboarding", async () => {
     const out = await fetchExport("r1", "R", "/runs/r1", answer(403, JSON.stringify({ error: "No active organization selected" })));
-    expect(out).toEqual({ kind: "session", problem: expect.objectContaining({ status: 403, href: "/onboarding" }) });
+    expect(out).toEqual({ kind: "session", problem: expect.objectContaining({ status: 403, href: "/onboarding?redirect_url=%2Fruns%2Fr1" }) });
   });
 
   it("a 403 for another reason: a short message, not the organisation notice", async () => {

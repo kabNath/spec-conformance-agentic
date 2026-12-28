@@ -12,11 +12,17 @@ describe("sessionProblem", () => {
     });
   });
 
-  it("403 with the no-organisation error: choose one on /onboarding", () => {
+  it("403 with the no-organisation error: choose one on /onboarding, then come back", () => {
     expect(NO_ACTIVE_ORG_ERROR).toBe("No active organization selected");   // the body of middleware.ts and lib/tenant.ts
-    expect(sessionProblem(403, "/runs/abc", { error: NO_ACTIVE_ORG_ERROR })).toEqual({
-      status: 403, message: "No organisation is selected.", href: "/onboarding", linkLabel: "Choose an organisation",
+    expect(sessionProblem(403, "/runs/abc?row=r1", { error: NO_ACTIVE_ORG_ERROR })).toEqual({
+      status: 403, message: "No organisation is selected.", href: "/onboarding?redirect_url=%2Fruns%2Fabc%3Frow%3Dr1", linkLabel: "Choose an organisation",
     });
+  });
+
+  it("403: an unsafe or looping return path gives plain /onboarding", () => {
+    for (const p of ["//evil.example", "https://evil.example", "/\\evil", "/onboarding", "/sign-in?x=1", undefined]) {
+      expect(sessionProblem(403, p, { error: NO_ACTIVE_ORG_ERROR })?.href).toBe("/onboarding");
+    }
   });
 
   it("a 403 for another reason (or without a JSON body) gives null: it is not about the organisation selection", () => {

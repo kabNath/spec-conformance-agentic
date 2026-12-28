@@ -206,6 +206,7 @@ test.describe("session expired or no organisation", () => {
     await alert.getByRole("link", { name: "Choose an organisation" }).click();
     await expect(page.getByRole("heading", { name: "Onboarding stand-in" })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/onboarding");
+    expect(new URL(page.url()).searchParams.get("redirect_url")).toBe("/?row=row-403");
   });
 
   test("evidence navigator, a 403 for another reason: its own message and Try again, not the organisation notice", async ({ page }) => {
@@ -227,7 +228,7 @@ test.describe("session expired or no organisation", () => {
 
     await page.goto("/?view=export&run=run-403");
     await page.getByRole("button", { name: "Export .xlsx" }).click();
-    await expect(page.getByRole("link", { name: "Choose an organisation" })).toHaveAttribute("href", "/onboarding");
+    await expect(page.getByRole("link", { name: "Choose an organisation" })).toHaveAttribute("href", `/onboarding?redirect_url=${encodeURIComponent("/?view=export&run=run-403")}`);
     expect(downloads).toBe(0);
   });
 });
