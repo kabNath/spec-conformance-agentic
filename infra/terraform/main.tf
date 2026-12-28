@@ -12,21 +12,21 @@ terraform {
 provider "aws" { region = var.region }
 
 # ── Container registries ────────────────────────────────────────────
-resource "aws_ecr_repository" "app"     { name = "${var.name}-app" }
+resource "aws_ecr_repository" "app" { name = "${var.name}-app" }
 resource "aws_ecr_repository" "vidimus" { name = "${var.name}-vidimus" }
 
 # ── Postgres (RDS) ──────────────────────────────────────────────────
 resource "aws_db_instance" "pg" {
-  identifier           = "${var.name}-pg"
-  engine               = "postgres"
-  engine_version       = "16"
-  instance_class       = "db.t4g.micro"
-  allocated_storage    = 20
-  db_name              = "conformance"
-  username             = "postgres"
-  password             = var.db_password
-  skip_final_snapshot  = true
-  publicly_accessible  = true    # tighten with a VPC connector for real prod
+  identifier          = "${var.name}-pg"
+  engine              = "postgres"
+  engine_version      = "16"
+  instance_class      = "db.t4g.micro"
+  allocated_storage   = 20
+  db_name             = "conformance"
+  username            = "postgres"
+  password            = var.db_password
+  skip_final_snapshot = true
+  publicly_accessible = true # tighten with a VPC connector for real prod
 }
 
 locals {
@@ -37,7 +37,7 @@ locals {
 resource "aws_iam_role" "apprunner_ecr" {
   name = "${var.name}-apprunner-ecr"
   assume_role_policy = jsonencode({
-    Version = "2012-10-17",
+    Version   = "2012-10-17",
     Statement = [{ Effect = "Allow", Principal = { Service = "build.apprunner.amazonaws.com" }, Action = "sts:AssumeRole" }]
   })
 }
@@ -58,25 +58,25 @@ resource "aws_apprunner_service" "app" {
       image_configuration {
         port = "3000"
         runtime_environment_variables = {
-          DATABASE_URL                       = local.database_url
-          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY  = var.clerk_publishable_key
-          CLERK_SECRET_KEY                   = var.clerk_secret_key
-          OPENROUTER_API_KEY                 = var.openrouter_api_key
-          OPENROUTER_MODEL                   = var.openrouter_model
-          QDRANT_URL                         = var.qdrant_url
-          QDRANT_API_KEY                     = var.qdrant_api_key
-          NEO4J_URI                          = var.neo4j_uri
-          NEO4J_USER                         = var.neo4j_user
-          NEO4J_PASSWORD                     = var.neo4j_password
-          CLOUDINARY_URL                     = var.cloudinary_url
-          VIDIMUS_URL                        = aws_apprunner_service.vidimus.service_url
-          VIDIMUS_AUTH_TOKEN                 = var.vidimus_auth_token
+          DATABASE_URL                      = local.database_url
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = var.clerk_publishable_key
+          CLERK_SECRET_KEY                  = var.clerk_secret_key
+          OPENROUTER_API_KEY                = var.openrouter_api_key
+          OPENROUTER_MODEL                  = var.openrouter_model
+          QDRANT_URL                        = var.qdrant_url
+          QDRANT_API_KEY                    = var.qdrant_api_key
+          NEO4J_URI                         = var.neo4j_uri
+          NEO4J_USER                        = var.neo4j_user
+          NEO4J_PASSWORD                    = var.neo4j_password
+          CLOUDINARY_URL                    = var.cloudinary_url
+          VIDIMUS_URL                       = aws_apprunner_service.vidimus.service_url
+          VIDIMUS_AUTH_TOKEN                = var.vidimus_auth_token
         }
       }
     }
   }
   instance_configuration {
-    cpu = "1024"
+    cpu    = "1024"
     memory = "2048"
   }
 }
@@ -102,7 +102,7 @@ resource "aws_apprunner_service" "vidimus" {
     }
   }
   instance_configuration {
-    cpu = "512"
+    cpu    = "512"
     memory = "1024"
   }
 }
@@ -118,9 +118,9 @@ resource "aws_iam_role" "github_deploy" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
     Statement = [{
-      Effect = "Allow",
+      Effect    = "Allow",
       Principal = { Federated = aws_iam_openid_connect_provider.github.arn },
-      Action = "sts:AssumeRoleWithWebIdentity",
+      Action    = "sts:AssumeRoleWithWebIdentity",
       Condition = { StringLike = { "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:*" } }
     }]
   })
@@ -131,7 +131,7 @@ resource "aws_iam_role_policy" "github_deploy" {
     Version = "2012-10-17",
     Statement = [
       { Effect = "Allow", Action = ["ecr:GetAuthorizationToken"], Resource = "*" },
-      { Effect = "Allow", Action = ["ecr:BatchCheckLayerAvailability","ecr:CompleteLayerUpload","ecr:InitiateLayerUpload","ecr:PutImage","ecr:UploadLayerPart"], Resource = [aws_ecr_repository.app.arn, aws_ecr_repository.vidimus.arn] },
+      { Effect = "Allow", Action = ["ecr:BatchCheckLayerAvailability", "ecr:CompleteLayerUpload", "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart"], Resource = [aws_ecr_repository.app.arn, aws_ecr_repository.vidimus.arn] },
       { Effect = "Allow", Action = ["apprunner:StartDeployment"], Resource = [aws_apprunner_service.app.arn, aws_apprunner_service.vidimus.arn] }
     ]
   })
