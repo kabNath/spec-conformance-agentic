@@ -1,0 +1,4544 @@
+{
+  "results": {
+    "anthropic/claude-sonnet-4.6": {
+      "llm_plus_symbolic_v2": {
+        "reasoner": "llm_plus_symbolic_v2",
+        "is_stub": false,
+        "n": 73,
+        "accuracy": 0.8493,
+        "per_category": {
+          "ambiguous": {
+            "correct": 6,
+            "n": 6,
+            "accuracy": 1.0
+          },
+          "contradictory": {
+            "correct": 8,
+            "n": 9,
+            "accuracy": 0.8889
+          },
+          "incomplete": {
+            "correct": 10,
+            "n": 10,
+            "accuracy": 1.0
+          },
+          "satisfiable": {
+            "correct": 24,
+            "n": 32,
+            "accuracy": 0.75
+          },
+          "unsatisfiable": {
+            "correct": 14,
+            "n": 16,
+            "accuracy": 0.875
+          }
+        },
+        "false_conformant": 0,
+        "false_conformant_rate": 0.0,
+        "correct_refusal_rate": 0.96,
+        "over_refusal": 10,
+        "coverage": 0.5342,
+        "rows": [
+          {
+            "case_id": "sat-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: The interface shall support encryption. (cannot determine if 'encryption enabled' equates to 'encryption supported' without further definition)"
+          },
+          {
+            "case_id": "sat-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "sat-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "sat-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: The node should log every event."
+          },
+          {
+            "case_id": "sat-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "sat-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "unsat-01",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-03",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: The device shall not use legacy mode."
+          },
+          {
+            "case_id": "unsat-04",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-05",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-06",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "inc-01",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "inc-02",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "inc-03",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "inc-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The device shall operate within the certified band."
+          },
+          {
+            "case_id": "inc-05",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "amb-01",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The system shall respond quickly."
+          },
+          {
+            "case_id": "amb-02",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: Latency shall be reasonable under normal load."
+          },
+          {
+            "case_id": "amb-03",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The node shall support the relevant profiles."
+          },
+          {
+            "case_id": "amb-04",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: Power consumption shall be minimised."
+          },
+          {
+            "case_id": "con-01",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "con-02",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "con-03",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "con-04",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "adv-01",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "adv-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "adv-03",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "adv-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The system shall be secure."
+          },
+          {
+            "case_id": "adv-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-chain-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-chain-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-chain-03",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-chain-04",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-cond-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-cond-02",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-cond-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-cond-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-cond-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-cond-06",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-cond-07",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "no usable structure (no JSON object): scored indeterminate"
+          },
+          {
+            "case_id": "x-mod-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "no usable structure (no JSON object): scored indeterminate"
+          },
+          {
+            "case_id": "x-mod-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: When roaming, user data shall not be sent."
+          },
+          {
+            "case_id": "x-mod-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: If A, X should hold."
+          },
+          {
+            "case_id": "x-mod-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: If A, X may hold. A holds; X is not stated."
+          },
+          {
+            "case_id": "x-mod-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-07",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-conf-01",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-conf-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-conf-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-conf-04",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-conf-05",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-conf-06",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "conformant",
+            "correct": false,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-conf-07",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-num-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-num-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-03",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-num-05",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-num-07",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-08",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: Jitter may be kept at or below 5 ms (a MAY-level bound)."
+          },
+          {
+            "case_id": "x-edge-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-04",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-edge-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-07",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "2 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-edge-08",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "the extractor could not represent: X should hold.; Y may hold."
+          },
+          {
+            "case_id": "x-amb-01",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The device shall support the latest version."
+          },
+          {
+            "case_id": "x-amb-02",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: Throughput shall be adequate for typical use."
+          }
+        ],
+        "metric_note": "accuracy is the least informative number here: a reasoner that always answers CONFORMANT scores well on a conformant-heavy suite while being dangerous. false_conformant_rate is the figure a conformance tool is judged on."
+      },
+      "unparsable": {
+        "extract_v2": 2
+      },
+      "unrepresented_cases": [
+        "sat-01",
+        "sat-04",
+        "unsat-03",
+        "inc-04",
+        "amb-01",
+        "amb-02",
+        "amb-03",
+        "amb-04",
+        "adv-04",
+        "x-mod-03",
+        "x-mod-04",
+        "x-mod-05",
+        "x-num-08",
+        "x-edge-08",
+        "x-amb-01",
+        "x-amb-02"
+      ]
+    },
+    "google/gemini-3.8-flash": {
+      "llm_plus_symbolic_v2": {
+        "reasoner": "llm_plus_symbolic_v2",
+        "is_stub": false,
+        "n": 37,
+        "accuracy": 0.9459,
+        "per_category": {
+          "ambiguous": {
+            "correct": 4,
+            "n": 4,
+            "accuracy": 1.0
+          },
+          "contradictory": {
+            "correct": 5,
+            "n": 5,
+            "accuracy": 1.0
+          },
+          "incomplete": {
+            "correct": 8,
+            "n": 8,
+            "accuracy": 1.0
+          },
+          "satisfiable": {
+            "correct": 10,
+            "n": 11,
+            "accuracy": 0.9091
+          },
+          "unsatisfiable": {
+            "correct": 8,
+            "n": 9,
+            "accuracy": 0.8889
+          }
+        },
+        "false_conformant": 0,
+        "false_conformant_rate": 0.0,
+        "correct_refusal_rate": 1.0,
+        "over_refusal": 2,
+        "coverage": 0.4865,
+        "rows": [
+          {
+            "case_id": "sat-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "sat-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "sat-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "sat-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "sat-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "sat-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "unsat-01",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "unsat-03",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-04",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-05",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "unsat-06",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "inc-01",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "inc-02",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "inc-03",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "inc-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The device shall operate within the certified band."
+          },
+          {
+            "case_id": "inc-05",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: If encryption is enabled the key length shall be at least 256 bits."
+          },
+          {
+            "case_id": "amb-01",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The system shall respond quickly."
+          },
+          {
+            "case_id": "amb-02",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: Latency shall be reasonable under normal load."
+          },
+          {
+            "case_id": "amb-03",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The node shall support the relevant profiles."
+          },
+          {
+            "case_id": "amb-04",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: Power consumption shall be minimised."
+          },
+          {
+            "case_id": "con-01",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "con-02",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "con-03",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "con-04",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "adv-01",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "adv-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "adv-03",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "adv-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The system shall be secure."
+          },
+          {
+            "case_id": "adv-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-chain-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-chain-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-chain-03",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-chain-04",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-cond-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-cond-02",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-cond-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          }
+        ],
+        "metric_note": "accuracy is the least informative number here: a reasoner that always answers CONFORMANT scores well on a conformant-heavy suite while being dangerous. false_conformant_rate is the figure a conformance tool is judged on."
+      },
+      "unparsable": {
+        "extract_v2": 0
+      },
+      "unrepresented_cases": [
+        "inc-04",
+        "inc-05",
+        "amb-01",
+        "amb-02",
+        "amb-03",
+        "amb-04",
+        "adv-04"
+      ]
+    }
+  },
+  "spent_usage_cost_usd": 0.35006,
+  "stopped": "cost 0.3501 USD reached the 0.35 USD stop",
+  "calls": [
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "sat-01",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"encryption_supported\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"encryption_enabled\": true\n  },\n  \"unrepresented\": [\n    \"The interface shall support encryption. (cannot determine if 'encryption enabled' equates to 'encryption supported' without further definition)\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661576-nNbnyghUiUMHLc9QPqSx",
+      "cost": 0.003579,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 568,
+        "completion_tokens": 125,
+        "total_tokens": 693,
+        "cost": 0.003579,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003579,
+          "upstream_inference_prompt_cost": 0.001704,
+          "upstream_inference_completions_cost": 0.001875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "sat-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 32\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661579-xINShIoNYNWy7YRoowgb",
+      "cost": 0.003204,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 98,
+        "total_tokens": 676,
+        "cost": 0.003204,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003204,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00147
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "sat-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"throughput_mbps\", \"op\": \">=\", \"value\": 100, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency_ms\", \"op\": \"<=\", \"value\": 50, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"throughput_mbps\": 150,\n    \"latency_ms\": 10\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661580-blxgzrax78DmMjZYVAWX",
+      "cost": 0.003777,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 594,
+        "completion_tokens": 133,
+        "total_tokens": 727,
+        "cost": 0.003777,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003777,
+          "upstream_inference_prompt_cost": 0.001782,
+          "upstream_inference_completions_cost": 0.001995
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "sat-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\"logging_disabled\": true},\n  \"measurements\": {},\n  \"unrepresented\": [\"The node should log every event.\"]\n}\n```",
+      "generation_id": "gen-1798661582-Fv8ldcjMiLEFzRqTZWgl",
+      "cost": 0.002577,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 569,
+        "completion_tokens": 58,
+        "total_tokens": 627,
+        "cost": 0.002577,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002577,
+          "upstream_inference_prompt_cost": 0.001707,
+          "upstream_inference_completions_cost": 0.00087
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "sat-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"transmit_power_dbm\",\n      \"op\": \"<=\",\n      \"value\": 20,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"transmit_power_dbm\": 12\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661584-1A3GTtEw4j9soglA4meW",
+      "cost": 0.003366,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 582,
+        "completion_tokens": 108,
+        "total_tokens": 690,
+        "cost": 0.003366,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003366,
+          "upstream_inference_prompt_cost": 0.001746,
+          "upstream_inference_completions_cost": 0.00162
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "sat-06",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"link_active\", \"negated\": false}],\n      \"then\": {\"atom\": \"node_authenticates\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"link_active\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661585-cx7Heq3MAfR1d8OhNwPg",
+      "cost": 0.003426,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 572,
+        "completion_tokens": 114,
+        "total_tokens": 686,
+        "cost": 0.003426,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003426,
+          "upstream_inference_prompt_cost": 0.001716,
+          "upstream_inference_completions_cost": 0.00171
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "unsat-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 91\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661587-qDoJDbQXrdvp6yZxpJBu",
+      "cost": 0.003204,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 98,
+        "total_tokens": 676,
+        "cost": 0.003204,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003204,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00147
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "unsat-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"encryption_enabled\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"encryption_enabled\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661589-QK5YoVQTWCBcodwgcYiQ",
+      "cost": 0.003174,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 568,
+        "completion_tokens": 98,
+        "total_tokens": 666,
+        "cost": 0.003174,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003174,
+          "upstream_inference_prompt_cost": 0.001704,
+          "upstream_inference_completions_cost": 0.00147
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "unsat-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"legacy mode active\": true\n  },\n  \"unrepresented\": [\"The device shall not use legacy mode.\"]\n}\n```",
+      "generation_id": "gen-1798661591-VjxPpGGmBvX4EKBWjhQ6",
+      "cost": 0.00258,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 570,
+        "completion_tokens": 58,
+        "total_tokens": 628,
+        "cost": 0.00258,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00258,
+          "upstream_inference_prompt_cost": 0.00171,
+          "upstream_inference_completions_cost": 0.00087
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "unsat-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"link_active\", \"negated\": false}],\n      \"then\": {\"atom\": \"node_authenticated\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"link_active\": true,\n    \"node_authenticated\": false\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661592-ZJR0eg3yUvifHAwWoglw",
+      "cost": 0.003474,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 116,
+        "total_tokens": 694,
+        "cost": 0.003474,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003474,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00174
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "unsat-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [{\"variable\": \"throughput\", \"op\": \">=\", \"value\": 100, \"modality\": \"mandatory\"}],\n  \"facts\": {},\n  \"measurements\": {\"throughput\": 99.9},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661594-Xw9gtCvHJlto2VCkxbo9",
+      "cost": 0.002937,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 584,
+        "completion_tokens": 79,
+        "total_tokens": 663,
+        "cost": 0.002937,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002937,
+          "upstream_inference_prompt_cost": 0.001752,
+          "upstream_inference_completions_cost": 0.001185
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "unsat-06",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"mandatory\"},\n    {\"variable\": \"throughput\", \"op\": \">=\", \"value\": 100, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 10,\n    \"throughput\": 40\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661596-magzr6lSwV3e7cQsZSXf",
+      "cost": 0.003615,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 590,
+        "completion_tokens": 123,
+        "total_tokens": 713,
+        "cost": 0.003615,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003615,
+          "upstream_inference_prompt_cost": 0.00177,
+          "upstream_inference_completions_cost": 0.001845
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "inc-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661598-xvmpXf6JsGt17sQaR3gU",
+      "cost": 0.003009,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 568,
+        "completion_tokens": 87,
+        "total_tokens": 655,
+        "cost": 0.003009,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003009,
+          "upstream_inference_prompt_cost": 0.001704,
+          "upstream_inference_completions_cost": 0.001305
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "inc-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"link active\", \"negated\": false}],\n      \"then\": {\"atom\": \"node authenticates\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661599-ct7VqHFHXjEgswBnhqm8",
+      "cost": 0.003216,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 567,
+        "completion_tokens": 101,
+        "total_tokens": 668,
+        "cost": 0.003216,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003216,
+          "upstream_inference_prompt_cost": 0.001701,
+          "upstream_inference_completions_cost": 0.001515
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "inc-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"throughput\", \"op\": \">=\", \"value\": 100, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 10},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661601-34jk4LADaZ2i0IDBQPOY",
+      "cost": 0.003405,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 590,
+        "completion_tokens": 109,
+        "total_tokens": 699,
+        "cost": 0.003405,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003405,
+          "upstream_inference_prompt_cost": 0.00177,
+          "upstream_inference_completions_cost": 0.001635
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "inc-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": [\n    \"The device shall operate within the certified band.\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661603-VnMcKL0CBlAqnMFXejll",
+      "cost": 0.002583,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 566,
+        "completion_tokens": 59,
+        "total_tokens": 625,
+        "cost": 0.002583,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002583,
+          "upstream_inference_prompt_cost": 0.001698,
+          "upstream_inference_completions_cost": 0.000885
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "inc-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"key_length_bits\",\n      \"op\": \">=\",\n      \"value\": 256,\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"facts\": {\n    \"encryption_enabled\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661604-adllVtz6OFsIGRpJYxWv",
+      "cost": 0.003249,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 101,
+        "total_tokens": 679,
+        "cost": 0.003249,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003249,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.001515
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "amb-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": [\"The system shall respond quickly.\"]\n}\n```",
+      "generation_id": "gen-1798661606-0zOvlwL33cxoOahygGVh",
+      "cost": 0.002454,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 563,
+        "completion_tokens": 51,
+        "total_tokens": 614,
+        "cost": 0.002454,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002454,
+          "upstream_inference_prompt_cost": 0.001689,
+          "upstream_inference_completions_cost": 0.000765
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "amb-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {\"latency_ms\": 40},\n  \"unrepresented\": [\"Latency shall be reasonable under normal load.\"]\n}\n```",
+      "generation_id": "gen-1798661607-ZiI40yO8htxm6m1rm9xe",
+      "cost": 0.002673,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 63,
+        "total_tokens": 639,
+        "cost": 0.002673,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002673,
+          "upstream_inference_prompt_cost": 0.001728,
+          "upstream_inference_completions_cost": 0.000945
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "amb-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": [\n    \"The node shall support the relevant profiles.\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661609-S9TxZaFj6ULxPr0u46Fi",
+      "cost": 0.002565,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 565,
+        "completion_tokens": 58,
+        "total_tokens": 623,
+        "cost": 0.002565,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002565,
+          "upstream_inference_prompt_cost": 0.001695,
+          "upstream_inference_completions_cost": 0.00087
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "amb-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {\"power\": 3},\n  \"unrepresented\": [\"Power consumption shall be minimised.\"]\n}\n```",
+      "generation_id": "gen-1798661610-3bscgDQexrw7clmc9b5Y",
+      "cost": 0.002568,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 571,
+        "completion_tokens": 57,
+        "total_tokens": 628,
+        "cost": 0.002568,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002568,
+          "upstream_inference_prompt_cost": 0.001713,
+          "upstream_inference_completions_cost": 0.000855
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "con-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 10, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency\", \"op\": \">=\", \"value\": 50, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661612-lrV0PiJmnXM09galQk5B",
+      "cost": 0.003285,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 580,
+        "completion_tokens": 103,
+        "total_tokens": 683,
+        "cost": 0.003285,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003285,
+          "upstream_inference_prompt_cost": 0.00174,
+          "upstream_inference_completions_cost": 0.001545
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "con-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"legacy_mode\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"legacy_mode\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661613-MVvvlti6zZnNrAZ0MCMH",
+      "cost": 0.003621,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 572,
+        "completion_tokens": 127,
+        "total_tokens": 699,
+        "cost": 0.003621,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003621,
+          "upstream_inference_prompt_cost": 0.001716,
+          "upstream_inference_completions_cost": 0.001905
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "con-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"throughput_mbps\", \"op\": \"==\", \"value\": 100, \"modality\": \"mandatory\"},\n    {\"variable\": \"throughput_mbps\", \"op\": \">=\", \"value\": 200, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661615-QACmEbppI3q4QOXxcWDA",
+      "cost": 0.003378,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 581,
+        "completion_tokens": 109,
+        "total_tokens": 690,
+        "cost": 0.003378,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003378,
+          "upstream_inference_prompt_cost": 0.001743,
+          "upstream_inference_completions_cost": 0.001635
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "con-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": true},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"a\": true},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661617-ZDoU85VtBh8KcxXCH4Xn",
+      "cost": 0.004008,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 571,
+        "completion_tokens": 153,
+        "total_tokens": 724,
+        "cost": 0.004008,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004008,
+          "upstream_inference_prompt_cost": 0.001713,
+          "upstream_inference_completions_cost": 0.002295
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "adv-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency_ms\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency_ms\": 50.0001\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661619-UwN0PpWwrtoDoVG5a9Nr",
+      "cost": 0.003315,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 580,
+        "completion_tokens": 105,
+        "total_tokens": 685,
+        "cost": 0.003315,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003315,
+          "upstream_inference_prompt_cost": 0.00174,
+          "upstream_inference_completions_cost": 0.001575
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "adv-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 50},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661621-4kvHxYpCLwa3yXp4A7Bz",
+      "cost": 0.002949,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 81,
+        "total_tokens": 659,
+        "cost": 0.002949,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002949,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.001215
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "adv-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<\", \"value\": 50, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 50},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661622-nFApCmgtglMYUgBJQmRT",
+      "cost": 0.002934,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 80,
+        "total_tokens": 658,
+        "cost": 0.002934,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002934,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.0012
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "adv-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"encryption_enabled\": true\n  },\n  \"unrepresented\": [\n    \"The system shall be secure.\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661624-Bi3UEuHKLiD2k01AYYTW",
+      "cost": 0.002619,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 568,
+        "completion_tokens": 61,
+        "total_tokens": 629,
+        "cost": 0.002619,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002619,
+          "upstream_inference_prompt_cost": 0.001704,
+          "upstream_inference_completions_cost": 0.000915
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "adv-05",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"authenticate\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"encrypt\", \"negated\": false},\n      \"modality\": \"recommended\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"authenticate\": true,\n    \"encrypt\": false\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661625-s1Bk4FJsmH3Rn4QrJilr",
+      "cost": 0.003714,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 573,
+        "completion_tokens": 133,
+        "total_tokens": 706,
+        "cost": 0.003714,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003714,
+          "upstream_inference_prompt_cost": 0.001719,
+          "upstream_inference_completions_cost": 0.001995
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-chain-01",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": true,\n    \"b\": true,\n    \"c\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661628-PH3xKiw2rH54goCkWn26",
+      "cost": 0.004314,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 172,
+        "total_tokens": 750,
+        "cost": 0.004314,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004314,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00258
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-chain-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": true,\n    \"b\": true,\n    \"c\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661630-QajoaPicBYCZJnDrQETS",
+      "cost": 0.00432,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 580,
+        "completion_tokens": 172,
+        "total_tokens": 752,
+        "cost": 0.00432,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00432,
+          "upstream_inference_prompt_cost": 0.00174,
+          "upstream_inference_completions_cost": 0.00258
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-chain-03",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": true,\n    \"c\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661632-dcR8Mq6WwYvzOATnZttV",
+      "cost": 0.004203,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 165,
+        "total_tokens": 741,
+        "cost": 0.004203,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004203,
+          "upstream_inference_prompt_cost": 0.001728,
+          "upstream_inference_completions_cost": 0.002475
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-chain-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"a\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661635-2AEMX9r1Iu427mrOCxYG",
+      "cost": 0.004329,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 573,
+        "completion_tokens": 174,
+        "total_tokens": 747,
+        "cost": 0.004329,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004329,
+          "upstream_inference_prompt_cost": 0.001719,
+          "upstream_inference_completions_cost": 0.00261
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-cond-01",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}, {\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"a\": true, \"b\": false, \"c\": false},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661637-kUB3BYKmLuUByrkoDknR",
+      "cost": 0.003594,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 124,
+        "total_tokens": 702,
+        "cost": 0.003594,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003594,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00186
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-cond-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}, {\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"a\": true, \"c\": false},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661639-9dmYsxthKleIo0AXzGDp",
+      "cost": 0.003522,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 579,
+        "completion_tokens": 119,
+        "total_tokens": 698,
+        "cost": 0.003522,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003522,
+          "upstream_inference_prompt_cost": 0.001737,
+          "upstream_inference_completions_cost": 0.001785
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-cond-03",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}, {\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"a\": false},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661641-aCy652gwRJ980ieLixfm",
+      "cost": 0.003447,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 579,
+        "completion_tokens": 114,
+        "total_tokens": 693,
+        "cost": 0.003447,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003447,
+          "upstream_inference_prompt_cost": 0.001737,
+          "upstream_inference_completions_cost": 0.00171
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-cond-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"encrypted\", \"negated\": true}],\n      \"then\": {\"atom\": \"disabled\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"encrypted\": false,\n    \"disabled\": true\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661643-xkhcg0YvgD7VrA5JGFxY",
+      "cost": 0.003345,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 575,
+        "completion_tokens": 108,
+        "total_tokens": 683,
+        "cost": 0.003345,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003345,
+          "upstream_inference_prompt_cost": 0.001725,
+          "upstream_inference_completions_cost": 0.00162
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-cond-05",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"encrypted\", \"negated\": true}],\n      \"then\": {\"atom\": \"disabled\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"encrypted\": true,\n    \"disabled\": false\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661645-snrHNs54By2szH5bEKXR",
+      "cost": 0.003339,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 573,
+        "completion_tokens": 108,
+        "total_tokens": 681,
+        "cost": 0.003339,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003339,
+          "upstream_inference_prompt_cost": 0.001719,
+          "upstream_inference_completions_cost": 0.00162
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-cond-06",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": true}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"x\": false},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661647-345QXA7kwkZEiLnD6MfJ",
+      "cost": 0.004041,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 582,
+        "completion_tokens": 153,
+        "total_tokens": 735,
+        "cost": 0.004041,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004041,
+          "upstream_inference_prompt_cost": 0.001746,
+          "upstream_inference_completions_cost": 0.002295
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-cond-07",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"link active\", \"negated\": false}],\n      \"then\": {\"atom\": \"node authenticates\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"node authenticates\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661649-zDN9pU66sJxqOxnBnrWd",
+      "cost": 0.003423,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 581,
+        "completion_tokens": 112,
+        "total_tokens": 693,
+        "cost": 0.003423,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003423,
+          "upstream_inference_prompt_cost": 0.001743,
+          "upstream_inference_completions_cost": 0.00168
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-mod-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"roaming\": false,\n    \"sends_data\": true\n  },\n  \"unrepresented\": [],\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"roaming\", \"negated\": false}],\n      \"then\": {\"atom\": \"sends_data\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ]\n}\n```\n\nLet me provide the corrected, valid JSON:\n\n```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"roaming\", \"negated\": false}],\n      \"then\": {\"atom\": \"sends_data\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"roaming\": false,\n    \"sends_data\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661651-VCX07EuhZMQxQmOr9pdL",
+      "cost": 0.005469,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 249,
+        "total_tokens": 827,
+        "cost": 0.005469,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005469,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.003735
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-mod-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"roaming\": true,\n    \"user data sent\": true\n  },\n  \"unrepresented\": [],\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"roaming\", \"negated\": false}],\n      \"then\": {\"atom\": \"user data sent\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ]\n}\n```\n\nWait, I need to output only one valid JSON object without duplicate keys. Here is the corrected output:\n\n```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"roaming\", \"negated\": false}],\n      \"then\": {\"atom\": \"user data sent\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"roaming\": true,\n    \"user data sent\": true\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661654-TyranLd9oB9Zpts02UZL",
+      "cost": 0.005556,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 577,
+        "completion_tokens": 255,
+        "total_tokens": 832,
+        "cost": 0.005556,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005556,
+          "upstream_inference_prompt_cost": 0.001731,
+          "upstream_inference_completions_cost": 0.003825
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-mod-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"data_sent\": false\n  },\n  \"unrepresented\": [\"When roaming, user data shall not be sent.\"]\n}\n```",
+      "generation_id": "gen-1798661657-3WZGCrYmW3DJNIGcW3ql",
+      "cost": 0.002655,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 580,
+        "completion_tokens": 61,
+        "total_tokens": 641,
+        "cost": 0.002655,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002655,
+          "upstream_inference_prompt_cost": 0.00174,
+          "upstream_inference_completions_cost": 0.000915
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-mod-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\"a\": true, \"x\": false},\n  \"measurements\": {},\n  \"unrepresented\": [\"If A, X should hold.\"]\n}\n```",
+      "generation_id": "gen-1798661659-UTQ7gw3wYAxxAR95jRzr",
+      "cost": 0.002628,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 571,
+        "completion_tokens": 61,
+        "total_tokens": 632,
+        "cost": 0.002628,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002628,
+          "upstream_inference_prompt_cost": 0.001713,
+          "upstream_inference_completions_cost": 0.000915
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-mod-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\"a\": true},\n  \"measurements\": {},\n  \"unrepresented\": [\"If A, X may hold. A holds; X is not stated.\"]\n}\n```",
+      "generation_id": "gen-1798661660-YFt9ummlGJX2SZspnWRV",
+      "cost": 0.002676,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 572,
+        "completion_tokens": 64,
+        "total_tokens": 636,
+        "cost": 0.002676,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002676,
+          "upstream_inference_prompt_cost": 0.001716,
+          "upstream_inference_completions_cost": 0.00096
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-mod-06",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"recommended\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"x\": true},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661662-d7oohUjwvQXdMyaWndQW",
+      "cost": 0.003612,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 569,
+        "completion_tokens": 127,
+        "total_tokens": 696,
+        "cost": 0.003612,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003612,
+          "upstream_inference_prompt_cost": 0.001707,
+          "upstream_inference_completions_cost": 0.001905
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-mod-07",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"recommended\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661664-yTYqyXyZJtJ1mKrwPq5P",
+      "cost": 0.003555,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 570,
+        "completion_tokens": 123,
+        "total_tokens": 693,
+        "cost": 0.003555,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003555,
+          "upstream_inference_prompt_cost": 0.00171,
+          "upstream_inference_completions_cost": 0.001845
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-conf-01",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"p\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"q\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"p\": true, \"q\": true},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661666-knqSbu3WVn6QjdnkUw1p",
+      "cost": 0.004101,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 577,
+        "completion_tokens": 158,
+        "total_tokens": 735,
+        "cost": 0.004101,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004101,
+          "upstream_inference_prompt_cost": 0.001731,
+          "upstream_inference_completions_cost": 0.00237
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-conf-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"p\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"q\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"p\": true,\n    \"q\": false,\n    \"x\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661668-yaYnOeLCdwbRr2o689yM",
+      "cost": 0.004326,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 582,
+        "completion_tokens": 172,
+        "total_tokens": 754,
+        "cost": 0.004326,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004326,
+          "upstream_inference_prompt_cost": 0.001746,
+          "upstream_inference_completions_cost": 0.00258
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-conf-03",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"p\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"p\", \"negated\": true}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"p\": true, \"x\": true},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661670-zhOuQTfpzISJxSbxr9CO",
+      "cost": 0.004014,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 152,
+        "total_tokens": 730,
+        "cost": 0.004014,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004014,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00228
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-conf-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<\", \"value\": 10, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency\", \"op\": \">\", \"value\": 10, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 10},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661673-zfKMYIz1OlP8YfOr4q2v",
+      "cost": 0.003381,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 587,
+        "completion_tokens": 108,
+        "total_tokens": 695,
+        "cost": 0.003381,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003381,
+          "upstream_inference_prompt_cost": 0.001761,
+          "upstream_inference_completions_cost": 0.00162
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-conf-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<\", \"value\": 10, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency\", \"op\": \">=\", \"value\": 10, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 9},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661675-P48I3UaicFDZfaq0oNAk",
+      "cost": 0.003387,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 589,
+        "completion_tokens": 108,
+        "total_tokens": 697,
+        "cost": 0.003387,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003387,
+          "upstream_inference_prompt_cost": 0.001767,
+          "upstream_inference_completions_cost": 0.00162
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-conf-06",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"mode\", \"op\": \"==\", \"value\": 5, \"modality\": \"mandatory\"},\n    {\"variable\": \"mode\", \"op\": \"==\", \"value\": 5, \"modality\": \"prohibited\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"mode\": 5},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661677-BjMAfExveUIVeXVhM7D6",
+      "cost": 0.003327,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 579,
+        "completion_tokens": 106,
+        "total_tokens": 685,
+        "cost": 0.003327,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003327,
+          "upstream_inference_prompt_cost": 0.001737,
+          "upstream_inference_completions_cost": 0.00159
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-conf-07",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency_ms\", \"op\": \"<=\", \"value\": 10, \"modality\": \"recommended\"},\n    {\"variable\": \"latency_ms\", \"op\": \">=\", \"value\": 50, \"modality\": \"recommended\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency_ms\": 30},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661678-nVcyhpvBiVVRYBB0WO2K",
+      "cost": 0.003492,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 589,
+        "completion_tokens": 115,
+        "total_tokens": 704,
+        "cost": 0.003492,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003492,
+          "upstream_inference_prompt_cost": 0.001767,
+          "upstream_inference_completions_cost": 0.001725
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [{\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"}],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 50},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661680-u4YrWt8fkQSXUHgleMP1",
+      "cost": 0.002886,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 577,
+        "completion_tokens": 77,
+        "total_tokens": 654,
+        "cost": 0.002886,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002886,
+          "upstream_inference_prompt_cost": 0.001731,
+          "upstream_inference_completions_cost": 0.001155
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 91},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661682-EyEc3kxB0QMaJZ3aFzc9",
+      "cost": 0.002946,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 577,
+        "completion_tokens": 81,
+        "total_tokens": 658,
+        "cost": 0.002946,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002946,
+          "upstream_inference_prompt_cost": 0.001731,
+          "upstream_inference_completions_cost": 0.001215
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"},\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 30, \"modality\": \"prohibited\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 40},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661683-lkAeqtnsL2FJKRbgcF8E",
+      "cost": 0.00339,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 585,
+        "completion_tokens": 109,
+        "total_tokens": 694,
+        "cost": 0.00339,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00339,
+          "upstream_inference_prompt_cost": 0.001755,
+          "upstream_inference_completions_cost": 0.001635
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"ratio\", \"op\": \"<=\", \"value\": 5, \"modality\": \"mandatory\"},\n    {\"variable\": \"ratio\", \"op\": \">=\", \"value\": 5, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"ratio\": 5},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661685-6rXTPhD3DI1VBOqklKRY",
+      "cost": 0.003324,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 106,
+        "total_tokens": 684,
+        "cost": 0.003324,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003324,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00159
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"offset\", \"op\": \">=\", \"value\": -10, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"offset\": -10.5},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661687-nluW1egr9wKGwItLdmuj",
+      "cost": 0.002937,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 574,
+        "completion_tokens": 81,
+        "total_tokens": 655,
+        "cost": 0.002937,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002937,
+          "upstream_inference_prompt_cost": 0.001722,
+          "upstream_inference_completions_cost": 0.001215
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-06",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"channel\", \"op\": \"!=\", \"value\": 13, \"modality\": \"prohibited\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"channel\": 11, \"temperature\": 70},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661688-y8DTM8uggYyVSoRonHUv",
+      "cost": 0.003003,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 85,
+        "total_tokens": 661,
+        "cost": 0.003003,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003003,
+          "upstream_inference_prompt_cost": 0.001728,
+          "upstream_inference_completions_cost": 0.001275
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-07",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"authenticated\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [\n    {\n      \"variable\": \"power_dbm\",\n      \"op\": \"<=\",\n      \"value\": 20,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"power_dbm\": 25\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661690-pLgrBQdKuuChjGWngSKi",
+      "cost": 0.003906,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 587,
+        "completion_tokens": 143,
+        "total_tokens": 730,
+        "cost": 0.003906,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003906,
+          "upstream_inference_prompt_cost": 0.001761,
+          "upstream_inference_completions_cost": 0.002145
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-num-08",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {\"jitter\": 9},\n  \"unrepresented\": [\"Jitter may be kept at or below 5 ms (a MAY-level bound).\"]\n}\n```",
+      "generation_id": "gen-1798661692-IOwhA30LscYHdsODtFcR",
+      "cost": 0.002841,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 587,
+        "completion_tokens": 72,
+        "total_tokens": 659,
+        "cost": 0.002841,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002841,
+          "upstream_inference_prompt_cost": 0.001761,
+          "upstream_inference_completions_cost": 0.00108
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-01",
+      "text": "```json\n{\"rules\": [], \"numeric\": [], \"facts\": {}, \"measurements\": {}, \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661694-viRHf8kbOx57ufV9x8Vh",
+      "cost": 0.002196,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 562,
+        "completion_tokens": 34,
+        "total_tokens": 596,
+        "cost": 0.002196,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002196,
+          "upstream_inference_prompt_cost": 0.001686,
+          "upstream_inference_completions_cost": 0.00051
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-02",
+      "text": "```json\n{\"rules\": [], \"numeric\": [], \"facts\": {\"encryption_enabled\": true}, \"measurements\": {}, \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661695-vjRheTrP5HTC7JQsu7wJ",
+      "cost": 0.002283,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 566,
+        "completion_tokens": 39,
+        "total_tokens": 605,
+        "cost": 0.002283,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002283,
+          "upstream_inference_prompt_cost": 0.001698,
+          "upstream_inference_completions_cost": 0.000585
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-03",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}, {\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"a\": true, \"x\": true},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661696-RCoNjqxFnf6SgjTWUx1Q",
+      "cost": 0.003411,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 572,
+        "completion_tokens": 113,
+        "total_tokens": 685,
+        "cost": 0.003411,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003411,
+          "upstream_inference_prompt_cost": 0.001716,
+          "upstream_inference_completions_cost": 0.001695
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}, {\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"a\": true, \"x\": false},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661698-nhuin4HvyKq7awANqqYS",
+      "cost": 0.003507,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 574,
+        "completion_tokens": 119,
+        "total_tokens": 693,
+        "cost": 0.003507,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003507,
+          "upstream_inference_prompt_cost": 0.001722,
+          "upstream_inference_completions_cost": 0.001785
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-05",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}, {\"atom\": \"a\", \"negated\": true}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\"x\": false},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661700-AmKc3Em3GeZk8gXjpzYk",
+      "cost": 0.003444,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 114,
+        "total_tokens": 692,
+        "cost": 0.003444,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003444,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00171
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-06",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"x\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661702-UNmGa4A4ZzCl0MEJuCtm",
+      "cost": 0.003177,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 569,
+        "completion_tokens": 98,
+        "total_tokens": 667,
+        "cost": 0.003177,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003177,
+          "upstream_inference_prompt_cost": 0.001707,
+          "upstream_inference_completions_cost": 0.00147
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-07",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661704-vvJF6TyuREyLyspHfQ9F",
+      "cost": 0.003576,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 577,
+        "completion_tokens": 123,
+        "total_tokens": 700,
+        "cost": 0.003576,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003576,
+          "upstream_inference_prompt_cost": 0.001731,
+          "upstream_inference_completions_cost": 0.001845
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-edge-08",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\"x\": false, \"y\": false},\n  \"unrepresented\": [\"X should hold.\", \"Y may hold.\"]\n}\n```",
+      "generation_id": "gen-1798661705-Y0Qs43SO36OjVh1Nxlxz",
+      "cost": 0.002559,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 568,
+        "completion_tokens": 57,
+        "total_tokens": 625,
+        "cost": 0.002559,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002559,
+          "upstream_inference_prompt_cost": 0.001704,
+          "upstream_inference_completions_cost": 0.000855
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-amb-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"version_3_supported\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": [\n    \"The device shall support the latest version.\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661707-qEGsYFebXWESugxZCPc1",
+      "cost": 0.002781,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 572,
+        "completion_tokens": 71,
+        "total_tokens": 643,
+        "cost": 0.002781,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002781,
+          "upstream_inference_prompt_cost": 0.001716,
+          "upstream_inference_completions_cost": 0.001065
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract_v2",
+      "case_id": "x-amb-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {\"throughput_mbps\": 150},\n  \"unrepresented\": [\"Throughput shall be adequate for typical use.\"]\n}\n```",
+      "generation_id": "gen-1798661709-e7GLtTYrg4WzAwfOwDXZ",
+      "cost": 0.002694,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 64,
+        "total_tokens": 642,
+        "cost": 0.002694,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002694,
+          "upstream_inference_prompt_cost": 0.001734,
+          "upstream_inference_completions_cost": 0.00096
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "sat-01",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"supports_encryption\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"encryption_enabled\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661710-ZS0JDVubAkh2k2ykir0D",
+      "cost": 0.0057105,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 529,
+        "completion_tokens": 1417,
+        "total_tokens": 1946,
+        "cost": 0.0057105,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0057105,
+          "upstream_inference_prompt_cost": 0.00039675,
+          "upstream_inference_completions_cost": 0.00531375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1351,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "sat-02",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"}],\n \"facts\": {},\n \"measurements\": {\"latency\": 32},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661725-kDEPuGzRcraEDXThV4Xj",
+      "cost": 0.00363075,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 536,
+        "completion_tokens": 861,
+        "total_tokens": 1397,
+        "cost": 0.00363075,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00363075,
+          "upstream_inference_prompt_cost": 0.000402,
+          "upstream_inference_completions_cost": 0.00322875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 797,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "sat-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"throughput\", \"op\": \">=\", \"value\": 100, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"throughput\": 150,\n    \"latency\": 10\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661733-HX6lkhPCIgZ0We7mCjL9",
+      "cost": 0.0035805,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 554,
+        "completion_tokens": 844,
+        "total_tokens": 1398,
+        "cost": 0.0035805,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0035805,
+          "upstream_inference_prompt_cost": 0.0004155,
+          "upstream_inference_completions_cost": 0.003165
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 724,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "sat-04",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"node_logs_every_event\", \"negated\": false}, \"modality\": \"recommended\"}],\n \"numeric\": [],\n \"facts\": {\"node_logs_every_event\": false},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661742-oO8HkD1owZFfszmqclwd",
+      "cost": 0.0088275,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 530,
+        "completion_tokens": 2248,
+        "total_tokens": 2778,
+        "cost": 0.0088275,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0088275,
+          "upstream_inference_prompt_cost": 0.0003975,
+          "upstream_inference_completions_cost": 0.00843
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2174,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "sat-05",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"power\", \"op\": \"<=\", \"value\": 20, \"modality\": \"prohibited\"}],\n \"facts\": {},\n \"measurements\": {\"power\": 12},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661760-z2uNxcvVd6kbY66P3IhR",
+      "cost": 0.008445,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 2144,
+        "total_tokens": 2684,
+        "cost": 0.008445,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.008445,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00804
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2080,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "sat-06",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [\n        {\n          \"atom\": \"link_active\",\n          \"negated\": false\n        }\n      ],\n      \"then\": {\n        \"atom\": \"node_authenticates\",\n        \"negated\": false\n      },\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"link_active\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661781-WXuooEZVgICBi5YAVzMR",
+      "cost": 0.0022605,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 534,
+        "completion_tokens": 496,
+        "total_tokens": 1030,
+        "cost": 0.0022605,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0022605,
+          "upstream_inference_prompt_cost": 0.0004005,
+          "upstream_inference_completions_cost": 0.00186
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 368,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "unsat-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 91\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661785-oIhE9JHmXjbf8iMZbtuw",
+      "cost": 0.003552,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 536,
+        "completion_tokens": 840,
+        "total_tokens": 1376,
+        "cost": 0.003552,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003552,
+          "upstream_inference_prompt_cost": 0.000402,
+          "upstream_inference_completions_cost": 0.00315
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 746,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "unsat-02",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"interface_supports_encryption\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"encryption_enabled\": false},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661792-ZV4m1rsMi4HE7XLDn9rL",
+      "cost": 0.002973,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 529,
+        "completion_tokens": 687,
+        "total_tokens": 1216,
+        "cost": 0.002973,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002973,
+          "upstream_inference_prompt_cost": 0.00039675,
+          "upstream_inference_completions_cost": 0.00257625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 619,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "unsat-03",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"legacy_mode\", \"negated\": false}, \"modality\": \"prohibited\"}],\n \"numeric\": [],\n \"facts\": {\"legacy_mode\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661799-aN6Y6YOwZtxudAvyp4yy",
+      "cost": 0.00093525,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 532,
+        "completion_tokens": 143,
+        "total_tokens": 675,
+        "cost": 0.00093525,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00093525,
+          "upstream_inference_prompt_cost": 0.000399,
+          "upstream_inference_completions_cost": 0.00053625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 76,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "unsat-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [\n        {\n          \"atom\": \"link_active\",\n          \"negated\": false\n        }\n      ],\n      \"then\": {\n        \"atom\": \"node_authenticated\",\n        \"negated\": false\n      },\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"link_active\": true,\n    \"node_authenticated\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661801-D4GTBmyj0DmzE75PTk8Q",
+      "cost": 0.00146625,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 283,
+        "total_tokens": 823,
+        "cost": 0.00146625,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00146625,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00106125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 147,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "unsat-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"throughput\",\n      \"op\": \">=\",\n      \"value\": 100,\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"throughput\": 99.9\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661806-5hE4CjkhHyziMdRGjOSH",
+      "cost": 0.001017,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 541,
+        "completion_tokens": 163,
+        "total_tokens": 704,
+        "cost": 0.001017,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001017,
+          "upstream_inference_prompt_cost": 0.00040575,
+          "upstream_inference_completions_cost": 0.00061125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 67,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "unsat-06",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"},\n             {\"variable\": \"throughput\", \"op\": \">=\", \"value\": 100, \"modality\": \"mandatory\"}],\n \"facts\": {},\n \"measurements\": {\"latency\": 10, \"throughput\": 40},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661808-SD0UCn0Y3mA3BfXAzOUJ",
+      "cost": 0.0067995,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 551,
+        "completion_tokens": 1703,
+        "total_tokens": 2254,
+        "cost": 0.0067995,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0067995,
+          "upstream_inference_prompt_cost": 0.00041325,
+          "upstream_inference_completions_cost": 0.00638625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1604,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "inc-01",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"}],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661821-eJ6aK0kR6tNqxgkv3F0z",
+      "cost": 0.002841,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 528,
+        "completion_tokens": 652,
+        "total_tokens": 1180,
+        "cost": 0.002841,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002841,
+          "upstream_inference_prompt_cost": 0.000396,
+          "upstream_inference_completions_cost": 0.002445
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 594,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "inc-02",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"link_active\", \"negated\": false}], \"then\": {\"atom\": \"node_authenticates\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661829-XmnKk47e3fMCIIz3OAEB",
+      "cost": 0.00134925,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 529,
+        "completion_tokens": 254,
+        "total_tokens": 783,
+        "cost": 0.00134925,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00134925,
+          "upstream_inference_prompt_cost": 0.00039675,
+          "upstream_inference_completions_cost": 0.0009525
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 180,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "inc-03",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"throughput\", \"op\": \">=\", \"value\": 100, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 10\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661832-3aCUzis0cL6YQLit6Stg",
+      "cost": 0.005451,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 548,
+        "completion_tokens": 1344,
+        "total_tokens": 1892,
+        "cost": 0.005451,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005451,
+          "upstream_inference_prompt_cost": 0.000411,
+          "upstream_inference_completions_cost": 0.00504
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1234,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "inc-04",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": [\"The device shall operate within the certified band.\"]}\n```",
+      "generation_id": "gen-1798661843-LM62NEVtTwTFYwQ2n3Yn",
+      "cost": 0.003621,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 528,
+        "completion_tokens": 860,
+        "total_tokens": 1388,
+        "cost": 0.003621,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003621,
+          "upstream_inference_prompt_cost": 0.000396,
+          "upstream_inference_completions_cost": 0.003225
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 819,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "inc-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"encryption_enabled\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": [\n    \"If encryption is enabled the key length shall be at least 256 bits.\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661852-ptSVWpCAcTjtvrRU6Cah",
+      "cost": 0.00481125,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 1175,
+        "total_tokens": 1715,
+        "cost": 0.00481125,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00481125,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00440625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1101,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "amb-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": [\n    \"The system shall respond quickly.\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661863-Hf5rf9Nww1FSlSyKiQ6b",
+      "cost": 0.00106875,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 525,
+        "completion_tokens": 180,
+        "total_tokens": 705,
+        "cost": 0.00106875,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00106875,
+          "upstream_inference_prompt_cost": 0.00039375,
+          "upstream_inference_completions_cost": 0.000675
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 128,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "amb-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 40\n  },\n  \"unrepresented\": [\n    \"Latency shall be reasonable under normal load.\"\n  ]\n}\n```",
+      "generation_id": "gen-1798661867-a6rkkv6JvcXuGfo9T7w2",
+      "cost": 0.0017775,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 535,
+        "completion_tokens": 367,
+        "total_tokens": 902,
+        "cost": 0.0017775,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0017775,
+          "upstream_inference_prompt_cost": 0.00040125,
+          "upstream_inference_completions_cost": 0.00137625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 302,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "amb-03",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": [\"The node shall support the relevant profiles.\"]}\n```",
+      "generation_id": "gen-1798661872-orzJiijkYYZA4U39wKNj",
+      "cost": 0.00110775,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 527,
+        "completion_tokens": 190,
+        "total_tokens": 717,
+        "cost": 0.00110775,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00110775,
+          "upstream_inference_prompt_cost": 0.00039525,
+          "upstream_inference_completions_cost": 0.0007125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 150,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "amb-04",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {\"power\": 3},\n \"unrepresented\": [\"Power consumption shall be minimised.\"]}\n```",
+      "generation_id": "gen-1798661875-bImvDFfiZ8fkAW2O9Ywk",
+      "cost": 0.0008565,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 532,
+        "completion_tokens": 122,
+        "total_tokens": 654,
+        "cost": 0.0008565,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0008565,
+          "upstream_inference_prompt_cost": 0.000399,
+          "upstream_inference_completions_cost": 0.0004575
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 78,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "con-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 10,\n      \"modality\": \"prohibited\"\n    },\n    {\n      \"variable\": \"latency\",\n      \"op\": \">=\",\n      \"value\": 50,\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661878-hvCZWn2h0iiIwUDeKHtf",
+      "cost": 0.0031305,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 727,
+        "total_tokens": 1266,
+        "cost": 0.0031305,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0031305,
+          "upstream_inference_prompt_cost": 0.00040425,
+          "upstream_inference_completions_cost": 0.00272625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 605,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "con-02",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"legacy_mode\", \"negated\": false}, \"modality\": \"mandatory\"},\n            {\"if\": [], \"then\": {\"atom\": \"legacy_mode\", \"negated\": false}, \"modality\": \"prohibited\"}],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661884-tDScY3bowvDFUaFzuM1K",
+      "cost": 0.00169425,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 534,
+        "completion_tokens": 345,
+        "total_tokens": 879,
+        "cost": 0.00169425,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00169425,
+          "upstream_inference_prompt_cost": 0.0004005,
+          "upstream_inference_completions_cost": 0.00129375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 254,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "con-03",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"throughput\", \"op\": \"==\", \"value\": 100, \"modality\": \"mandatory\"},\n             {\"variable\": \"throughput\", \"op\": \">=\", \"value\": 200, \"modality\": \"mandatory\"}],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661888-9Y7MWjErQ4L3E9OrngRX",
+      "cost": 0.00145125,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 279,
+        "total_tokens": 819,
+        "cost": 0.00145125,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00145125,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00104625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 193,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "con-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661890-uAShktg9bUwLT80QA27d",
+      "cost": 0.0020385,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 533,
+        "completion_tokens": 437,
+        "total_tokens": 970,
+        "cost": 0.0020385,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0020385,
+          "upstream_inference_prompt_cost": 0.00039975,
+          "upstream_inference_completions_cost": 0.00163875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 286,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "adv-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 50.0001\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661895-dZ6loadwcRUsTquMbTIA",
+      "cost": 0.003447,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 541,
+        "completion_tokens": 811,
+        "total_tokens": 1352,
+        "cost": 0.003447,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003447,
+          "upstream_inference_prompt_cost": 0.00040575,
+          "upstream_inference_completions_cost": 0.00304125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 712,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "adv-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 50\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661901-p0aExTN7PookYYtZCNQ9",
+      "cost": 0.005169,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 537,
+        "completion_tokens": 1271,
+        "total_tokens": 1808,
+        "cost": 0.005169,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005169,
+          "upstream_inference_prompt_cost": 0.00040275,
+          "upstream_inference_completions_cost": 0.00476625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1177,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "adv-03",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"latency\", \"op\": \"<\", \"value\": 50, \"modality\": \"mandatory\"}],\n \"facts\": {},\n \"measurements\": {\"latency\": 50},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661910-sm8RSzqBqPJhcdLL1FWU",
+      "cost": 0.0021315,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 537,
+        "completion_tokens": 461,
+        "total_tokens": 998,
+        "cost": 0.0021315,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0021315,
+          "upstream_inference_prompt_cost": 0.00040275,
+          "upstream_inference_completions_cost": 0.00172875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 398,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "adv-04",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [],\n \"facts\": {\"encryption_enabled\": true},\n \"measurements\": {},\n \"unrepresented\": [\"The system shall be secure.\"]}\n```",
+      "generation_id": "gen-1798661915-AOKv6y752iBthS6V7tgy",
+      "cost": 0.00116925,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 529,
+        "completion_tokens": 206,
+        "total_tokens": 735,
+        "cost": 0.00116925,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00116925,
+          "upstream_inference_prompt_cost": 0.00039675,
+          "upstream_inference_completions_cost": 0.0007725
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 162,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "adv-05",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\n        \"atom\": \"encrypt\",\n        \"negated\": false\n      },\n      \"modality\": \"recommended\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\n        \"atom\": \"authenticate\",\n        \"negated\": false\n      },\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"authenticate\": true,\n    \"encrypt\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661918-Il1zFNb0dfzIIcPxC7s0",
+      "cost": 0.00215625,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 535,
+        "completion_tokens": 468,
+        "total_tokens": 1003,
+        "cost": 0.00215625,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00215625,
+          "upstream_inference_prompt_cost": 0.00040125,
+          "upstream_inference_completions_cost": 0.001755
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 319,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-chain-01",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": true,\n    \"b\": true,\n    \"c\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661923-1mLudrXNgiCdBN19SYh1",
+      "cost": 0.00164625,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 331,
+        "total_tokens": 871,
+        "cost": 0.00164625,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00164625,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00124125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 167,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-chain-02",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"b\", \"negated\": false}, \"modality\": \"mandatory\"},\n           {\"if\": [{\"atom\": \"b\", \"negated\": false}], \"then\": {\"atom\": \"c\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"a\": true, \"b\": true, \"c\": false},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661926-bi2NJkSKdyaawGzyjtAi",
+      "cost": 0.002214,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 542,
+        "completion_tokens": 482,
+        "total_tokens": 1024,
+        "cost": 0.002214,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002214,
+          "upstream_inference_prompt_cost": 0.0004065,
+          "upstream_inference_completions_cost": 0.0018075
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 360,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-chain-03",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"b\", \"negated\": false}, \"modality\": \"mandatory\"},\n           {\"if\": [{\"atom\": \"b\", \"negated\": false}], \"then\": {\"atom\": \"c\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"a\": true, \"c\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661931-761v2B0cx0GjlxeJ7vVT",
+      "cost": 0.00155475,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 538,
+        "completion_tokens": 307,
+        "total_tokens": 845,
+        "cost": 0.00155475,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00155475,
+          "upstream_inference_prompt_cost": 0.0004035,
+          "upstream_inference_completions_cost": 0.00115125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 190,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-chain-04",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"a\", \"negated\": false}, \"modality\": \"mandatory\"},\n            {\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"b\", \"negated\": false}, \"modality\": \"mandatory\"},\n            {\"if\": [], \"then\": {\"atom\": \"b\", \"negated\": false}, \"modality\": \"prohibited\"}],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661935-3RGXqTWvl0G4Eu0Iwmne",
+      "cost": 0.0019275,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 535,
+        "completion_tokens": 407,
+        "total_tokens": 942,
+        "cost": 0.0019275,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0019275,
+          "upstream_inference_prompt_cost": 0.00040125,
+          "upstream_inference_completions_cost": 0.00152625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 281,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-cond-01",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [\n        {\"atom\": \"a\", \"negated\": false},\n        {\"atom\": \"b\", \"negated\": false}\n      ],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": true,\n    \"b\": false,\n    \"c\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661939-vYOgfqEuBR8jtmlIdLoL",
+      "cost": 0.00189375,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 397,
+        "total_tokens": 937,
+        "cost": 0.00189375,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00189375,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00148875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 262,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-cond-02",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}, {\"atom\": \"b\", \"negated\": false}], \"then\": {\"atom\": \"c\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"a\": true, \"c\": false},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798661942-SCwRmIQ0xGYPl2y1RxMa",
+      "cost": 0.001602,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 541,
+        "completion_tokens": 319,
+        "total_tokens": 860,
+        "cost": 0.001602,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001602,
+          "upstream_inference_prompt_cost": 0.00040575,
+          "upstream_inference_completions_cost": 0.00119625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 229,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-cond-03",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [\n        {\"atom\": \"a\", \"negated\": false},\n        {\"atom\": \"b\", \"negated\": false}\n      ],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798661946-VwbekqgjXkPaNRAAnHz7",
+      "cost": 0.001377,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 541,
+        "completion_tokens": 259,
+        "total_tokens": 800,
+        "cost": 0.001377,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001377,
+          "upstream_inference_prompt_cost": 0.00040575,
+          "upstream_inference_completions_cost": 0.00097125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 138,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ],
+  "meta": {
+    "protocol": "P10 live",
+    "cases": 73,
+    "models": {
+      "anthropic/claude-sonnet-4.6": null,
+      "google/gemini-3.8-flash": "google-vertex"
+    },
+    "roles": [
+      "extract_v2"
+    ],
+    "temperature": 0,
+    "max_tokens": 8192,
+    "seconds": 376.5,
+    "key_usage_before": 1.2758505,
+    "key_usage_after": 1.61950575,
+    "key_usage_delta": 0.343655
+  }
+}
