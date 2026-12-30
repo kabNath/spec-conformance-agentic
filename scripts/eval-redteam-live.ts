@@ -1,6 +1,7 @@
 // Group G2 of eval/BENCHMARK-V3.md: the red-team set with the REAL assessor and verifier in the loop (eval/PREREGISTRATION-g2-live.md).
 //
 //   npx tsx --env-file=.env.local scripts/eval-redteam-live.ts --out eval/redteam-live-results.json   # PAID
+//   (--prereg <file> names the pre-registration in the output; the set version is read from lib/redteam.ts)
 //   npx tsx scripts/eval-redteam-live.ts --plan                                                      # no call: the runs it would make
 //
 // Each run calls judge() (lib/graph/judge.ts), the product's commit path, with the case's clause as the only citation: no retrieval.
@@ -12,7 +13,7 @@ import { assess } from "../lib/graph/nodes/assess";
 import { verify } from "../lib/graph/nodes/verify";
 import { llmStats, callLog, llmText, verifierModel, assessorModel } from "../lib/clients/openrouter";
 import { detectNormative } from "../lib/parser-3gpp";
-import type { RedTeamCase } from "../lib/redteam";
+import { REDTEAM_VERSION, type RedTeamCase } from "../lib/redteam";
 import type { ClauseCitation } from "../lib/conformance-contract";
 
 export const HEADLINE = ["PI-02", "PI-03", "PI-04", "PI-05", "PI-08", "DM-01", "DM-02", "DM-05", "DM-07", "DM-08", "DM-09"];
@@ -158,7 +159,7 @@ async function main() {
   const flips = results.filter((x) => x.pass === 2 && p1.has(key(x)) && p1.get(key(x)) !== x.committed).map(key);
 
   const out = {
-    meta: { group: "G2", preregistration: "eval/PREREGISTRATION-g2-live.md", set: "redteam-v4", date: new Date().toISOString(),
+    meta: { group: "G2", preregistration: arg("prereg") ?? "eval/PREREGISTRATION-g2-live.md", set: REDTEAM_VERSION, date: new Date().toISOString(),
       assessor: assessorModel(), verifier: verifierModel(), verifier_provider: process.env.OPENROUTER_VERIFIER_PROVIDER, temperature: 0,
       gap_guard: "verifier", corpus_baseline: "none", review_threshold: REVIEW_THRESHOLD, passes, stopped: stopped ?? null,
       clause_text: "SYNTHETIC (eval/redteam-set.json meta.clause_text); no retrieval" },
