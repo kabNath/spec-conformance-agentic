@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { budget, budgetProblems, checkConfig, estimate, family, parseKeyInfo, pricesFor, type Ledger } from "../scripts/paid-preflight";
 
-const ledger: Ledger = JSON.parse(readFileSync("eval/budget-ledger.json", "utf8"));
+// The live ledger grows with every paid run, so the arithmetic is tested on a fixture: the ledger as the owner set it on
+// 31 Dec, with only the historical entry. The live file is checked for consistency, not for fixed totals.
+const live: Ledger = JSON.parse(readFileSync("eval/budget-ledger.json", "utf8"));
+const ledger: Ledger = { ...live, entries: live.entries.filter((e) => e.id === "historical-six-runs") };
 const good = { OPENROUTER_API_KEY: "sk-or-v1-test", OPENROUTER_MODEL: "anthropic/claude-sonnet-4.6",
   OPENROUTER_VERIFIER_MODEL: "google/gemini-3.8-flash", OPENROUTER_VERIFIER_PROVIDER: "google-vertex" };
 
@@ -15,6 +18,15 @@ describe("budget ledger", () => {
     expect(e.calls).toBe(798);
     expect(e.low).toBeCloseTo(1.7357, 4);
     expect(e.high).toBeCloseTo(2.4076, 4);
+  });
+  it("keeps the live ledger consistent: the historical entry first, no negative or duplicate entry, within the cap", () => {
+    expect(live.entries[0]).toMatchObject({ id: "historical-six-runs", usd: 3.065 });
+    expect(new Set(live.entries.map((e) => e.id)).size).toBe(live.entries.length);
+    expect(live.entries.every((e) => e.usd >= 0)).toBe(true);
+    const b = budget(live);
+    expect(b.spent).toBeGreaterThanOrEqual(3.065);
+    expect(b.spent + b.remaining).toBeCloseTo(8, 6);
+    expect(b.remaining).toBeGreaterThan(0);
   });
   it("refuses an unknown campaign rather than estimating zero", () => {
     expect(() => estimate(ledger, ["p4-v3", "nope"])).toThrow(/unknown campaign/);
