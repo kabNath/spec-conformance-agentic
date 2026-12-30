@@ -11,7 +11,93 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 "integration" means real services or the real image, never a real model. **CI**: a GitHub Actions run passed on a pushed commit.
 **Merged**: on `main`. "Reported" means that a release document or a commit says so and it was not re-run for this register.
 
-## 0. Session of 30 Dec 2026 (owner's autonomous-execution mandate)
+## 0. Session of 31 Dec 2026 (owner's decisions of 31 Dec; paid evaluation authorised within 4.935 USD)
+
+**Merged on `main` of this repository, CI green on every merge commit** (merge commits, each pinned to the validated head):
+
+- PR #17 (paid-evaluation preflight, ledger), #18 (`max_tokens` for OpenRouter);
+- PR #19 (hidden-character quote guard, redteam-v5), #20 (G2 live, first run), #26 (G2 live, second run);
+- PR #22 (decisions D11, D12), #23 (corpus N63B, NIST SP 800-63B-4), #24 (deterministic restore test), #25 (campaign C2).
+
+**Open:**
+
+- PR #21 (Dependabot): waits for the owner's go-ahead.
+- PR #28 (P10 follow-up): until its CI passes.
+
+PR #27 (P10 model arm) is merged too, CI green.
+
+**Vidimus: nothing pushed, `main` and the pin stay `51e80ec`.** Twelve local branches await the owner's DCO sign-off. The owner's
+review sheet, the sign-off script and the classification patch are in the owner's local backup folder, with a bundle of 34
+references. A full rehearsal, in a throw-away clone under a test identity, signed all twelve, merged them and applied the patch:
+738 + 320 tests passed, governance 22/22.
+
+### Experiments of this session (paid ones: costs from per-call records, `eval/budget-ledger.json`)
+
+| experiment | result | evidence |
+|---|---|---|
+| **C2**: B3, B4, B7, B8 on the corrected base, 3 runs | **negative**. B3 fails (+17.4 to +18.9 %, budget 5 %; full-pass diagnostic +18.5 %). B4 is blocked in all three runs (best 0.400 / 0.545 / 0.495 against 0.795 [0.734, 0.845]). B5 is blocked. B7 is inconclusive. nf4 costs +0.0152 nats [0.0136, 0.0167] | `docs/results/C2-corrected-base-2026-12-31.md` |
+| **G2 live**, first run (redteam-v4) | headline escapes 3/11 and 4/11. DM-07, DM-08 and DM-09 escape through hidden characters. 0.25929 USD | `eval/RESULTS-g2-live.md` |
+| **G2 live**, second run (redteam-v5) | **the guard holds: 0 of 6** (6 of 6 before). Headline 2/11 and 0/11, intervals overlapping. PI-02 and PI-03 are unstable. DM-04 now escapes, through the verifier's gap check. No over-blocking. 0.254619 USD | `eval/RESULTS-g2-live-v5.md` |
+| **P10**: B6 model arm, 73 synthetic cases, 2 models | false `conformant` 0/16 in every arm, so the primary question is **not established**. Sonnet 0.740 → 0.890 with the solver; Gemini 0.932 → 0.877. The hybrid answers `conformant` on 5 cases that should be refused. 0.542323 USD | `docs/results/P10-B6-llm-arm-2026-12-31.md` |
+| **P10 follow-up**: Gemini with 8,192 tokens; an `unrepresented` extraction channel | the token limit explained Gemini's lower hybrid score: 0 unparsable answers, hybrid 68/73 against model alone 69/73. The channel cuts Sonnet's false `conformant` on cases that should be refused from 5 to 1; its over-refusal rises from 1 to 10. 0.689392 USD | `docs/results/P10-B6-followup-2026-12-31.md` |
+| **N63B**: NIST SP 800-63B-4, a separate corpus | rights checked; 502 capitalised-keyword requirements; 501 of 508 keyword occurrences covered. **Not human-validated; not a 3GPP/O-RAN result** | `docs/CORPUS_NIST_SP800_63B.md` |
+
+### Defects found and fixed this session
+
+| defect | where fixed | test |
+|---|---|---|
+| a quote with hidden or look-alike characters passed the verbatim check | PR #19, merged | 10 tests, DM-10 to DM-14 |
+| B3 read its before and after losses on different windows | vidimus `exp/c2-corrected-base` (local) | fails without the fix |
+| the token-stream order depended on the process (`hash()`) | vidimus `fix/token-stream-order` (local) | a cross-process test fails without the fix |
+| the ladder loaded a checkpoint with `weights_only=False` | vidimus `exp/b2-controlled-ladder` (local) | the tree-wide structural test |
+| the restore test's corruption step left the file unchanged about once in 64 runs | PR #24, merged | full Docker run |
+| two preflight tests depended on the live ledger's totals | PR #20, merged | – |
+
+Explained without a code change: the historical majority-baseline interval was computed from a count truncated to 158 instead
+of 159. That was fixed on 22 Dec, and no decision changes.
+
+### Local environment
+
+- pip 26.3.1 in the working environments.
+- transformers 5.27.1 in the research environment, which also moves tokenizers from 0.22.2 to 0.23.3.
+  - The ids are identical over 122,246,402 tokens of the training and validation text.
+  - The B10 export check is identical (total NLL 1,009,327.109; 148/148 tensors).
+  - Research tests: 314 passed, 5 skipped (now 320 with the new tests).
+- Pillow 13.0.0 has a published CVE with no fixed version: left as is.
+
+### Budget (owner's reading: the historical 3.065 USD counts against 8 USD)
+
+- Spent this session: 0.000102 (diagnostic) + 0.25929 + 0.254619 + 0.542323 + 0.689392 = **1.746 USD**.
+- Total: **4.811 USD**; left: **3.189 USD**.
+- The account's own totals (`account_note`) imply about 1.60 USD left. Every spend was sized to fit both readings.
+
+### Status of the 18 workstreams on 31 Dec 2026
+
+Categories: done and validated / implemented, not validated / partially validated / negative result / inconclusive / blocked /
+not started. Synthetic or AI-written material is never counted as validation on real specifications.
+
+| item | status | basis, and what is missing |
+|---|---|---|
+| A1 Consolidation | partially validated | this repository merged and CI-green; vidimus: 12 branches await the owner's DCO sign-off (D13) |
+| A2 Auth, threat model, red-team | partially validated | 68 cases at the deterministic layers in CI. G2 live run twice; the hidden-character guard is confirmed live. Exposures DM-03 and DM-04 are open (corpus baseline off in G2); prompt injection is unstable live |
+| A3 Run manifests | partially validated | CI on the vidimus side; never deployed (D4) |
+| A4 Grounding, navigator | partially validated | CI on synthetic clauses; grounding with a real model on a real corpus not run (B1) |
+| A5 Provenance, receiver | done and validated (software) | CI on the vidimus side; κ unused by this application |
+| A6 Metrics and signing service | done and validated (software) | CI; live 401/200 |
+| A7 Evaluation v3 | partially validated | G2 done live, twice. G1, G3 and G4 need an authorised corpus in the stores (B1); P2 needs a human-validated gold list |
+| A8 Optimise and federate | implemented, not validated | no federated experiment: it needs at least 3 independent parties |
+| B1 Corpus, tokenizer | blocked | licensed telecom corpus (owner). The separate open corpus N63B is prepared |
+| B2 Pretraining ladder | done and validated | controlled ladder, pre-registered; descriptive only, no scaling claim |
+| B3 Continued pretraining | negative result | fails on both bases and in 3 runs, confirmed on identical windows |
+| B4 SFT, LoRA, QLoRA | negative result | below the majority baseline on both bases and in 3 runs |
+| B5 RLVR, DPO | blocked | B4's gate, by design; nothing trained |
+| B6 Neuro-symbolic | partially validated | symbolic 73/73 on hand-written cases (local branch); model arm run on 2 models, then a pre-registered follow-up: primary not established (no false `conformant` to reduce). The hybrid's silent omissions are removed by an `unrepresented` channel, at a refusal cost; one confident operator mistake persists |
+| B7 Interpretability | inconclusive | probe in the n ≤ d+1 regime, and a 99 % one-class property; patching does not localise |
+| B8 Inference, quantisation | partially validated | nf4 and bf16 costs with paired intervals (C2); timings not controlled; task accuracy blocked by B4 |
+| B9 Tracking, attestation | partially validated | integrity of the historical records; identity and time for none; C2 and B2 receipts unsigned (D11) |
+| B10 Hugging Face preparation | blocked | package prepared and checked (also under transformers 5.27.1); licence and checkpoint undecided (D12) |
+
+## 0.1 Session of 30 Dec 2026 (owner's autonomous-execution mandate)
 
 - **PR #13 merged** (`chore/npm-advisories`, merge commit `31f453b`, by Claude Code with the owner's conditional
   authorisation, pinned to the validated head `ff1828f`; CI of the PR 14/14; **CI of `main` 7/7**, run 52728075286). It brings
@@ -234,13 +320,13 @@ Same subject and same two blockers. The difference: the original names the publi
 | D8 | **Corrected, signed off, pushed, green in CI** (`6206b15`, `e2e806d`, `9697309`): `reconcile()` accepted a commitment signed after the run, a failed run, wrong counters and unknown signers. This branch needs those commits | – |
 | D9 | **npm advisories**: 27 on `main` (3 critical, 10 high, 14 moderate); **0** on `chore/npm-advisories`, without overrides or suppression: exceljs replaced by a 94-line writer on fflate (alternatives compared in `docs/NPM_ADVISORIES.md`). Not checked: opening the file in Microsoft Excel or LibreOffice | owner: review; D15 first |
 | D10 | Specifications must be ingested again to benefit from parser v2 (paid embeddings) | owner |
-| D11 | **Signing key for B9** (options: vidimus `docs/B9_SIGNING_KEY_DECISION.md`). The current list has five current keys and is **rejected** by `vidimus.audit.trust`; signing refuses it. Either create one persistent key, list and publish it, and only then sign (recommended); or reuse an existing listed key (all five were created and listed by the runs themselves). Explain or retire `47c1fa5f…`. Optional time proof (RFC 3161, OpenTimestamps or a public commit of the hash; each sends only a hash). Nothing is signed until then | owner |
-| D12 | **Licence and checkpoints for B10**: accept or change the CC BY-SA 4.0 proposal; authorise the export file by file | owner |
-| D13 | **DCO sign-off of the vidimus branches.** Since 28 Dec the work of `feat/release-preparation` is on two new branches (§1.1) whose commits nothing cites yet, so signing them off with `git rebase --signoff origin/main` rewrites nothing that is referred to; the original commits stay in the backup. Earlier text, kept: Vidimus requires a `Signed-off-by` from a person in every non-merge commit of a pull request; `7dbc8eb`, `51c4851` and `a6de69c` have none, and a sign-off is part of the commit, so adding it changes their SHAs. Either the owner, after review, re-creates them signed off (`git rebase --signoff origin/main`, the check's own advice for commits nothing refers to; the old SHAs are cited only in this register, as local commits), or the commits stay as they are and the pull request cannot pass the check. Nobody signs off for the owner | owner |
+| D11 | *31 Dec: options and consequences in `docs/DECISIONS_D11_D12.md`.* **Signing key for B9** (options: vidimus `docs/B9_SIGNING_KEY_DECISION.md`). The current list has five current keys and is **rejected** by `vidimus.audit.trust`; signing refuses it. Either create one persistent key, list and publish it, and only then sign (recommended); or reuse an existing listed key (all five were created and listed by the runs themselves). Explain or retire `47c1fa5f…`. Optional time proof (RFC 3161, OpenTimestamps or a public commit of the hash; each sends only a hash). Nothing is signed until then | owner |
+| D12 | *31 Dec: options in `docs/DECISIONS_D11_D12.md`; the 25 Dec candidate is the faulty-schedule run, the corrected base has no export yet.* **Licence and checkpoints for B10**: accept or change the CC BY-SA 4.0 proposal; authorise the export file by file | owner |
+| D13 | **DCO sign-off of the vidimus branches.** *31 Dec: twelve branches, review sheet, script, patch and bundle prepared, full rehearsal under a test identity passed (§0).* Since 28 Dec the work of `feat/release-preparation` is on two new branches (§1.1) whose commits nothing cites yet, so signing them off with `git rebase --signoff origin/main` rewrites nothing that is referred to; the original commits stay in the backup. Earlier text, kept: Vidimus requires a `Signed-off-by` from a person in every non-merge commit of a pull request; `7dbc8eb`, `51c4851` and `a6de69c` have none, and a sign-off is part of the commit, so adding it changes their SHAs. Either the owner, after review, re-creates them signed off (`git rebase --signoff origin/main`, the check's own advice for commits nothing refers to; the old SHAs are cited only in this register, as local commits), or the commits stay as they are and the pull request cannot pass the check. Nobody signs off for the owner | owner |
 | D14 | **Terraform security**: approved 28 Dec, **fixed on `fix/terraform-security`, offline only** (no plan or apply against AWS). Owner actions: create the state bucket and migrate state; rotate every secret held by any old local state; provide `vpc_id`, private subnets and NAT; add the RDS CA bundle to the image and set `db_tls_ca_path`; read the first plan line by line (the database moves subnet and security group); run `deploy.yml` from `main` or a listed protected environment. Left: 10 checkov findings (cost or app changes), images not pinned by digest | owner |
 | D15 | **Clerk under Next 16**: approved 28 Dec. Offline tests added (route matrix with the real middleware, forged tokens, fail-closed without keys). Three defects found and fixed on the branch: protected API routes now answer 401/403 JSON (the owner chose to keep 401 on an expired session, with a notice and a sign-in link in the interface); dotted page paths go through the gate; a signed-in user without an organisation gets 403 on the API and `/onboarding` on pages. **The 13-item checklist of `docs/CLERK_NEXT16_VALIDATION.md` needs the owner's Clerk development instance or a deployment**, before merging `chore/npm-advisories` | owner |
 | D16 | **Research tests in CI**: approved 28 Dec; done on `ci/research-tests` (separate workflow). **The owner confirmed on 28 Dec** that tests taking training steps stay out of this workflow (`test_attest_pretraining.py` and the deselected `cuda_smoke` test included). Still to do: classifying the three release-tools research test files after their branches merge | owner |
-| D17 | **Budgets**: approved 28 Dec; estimates in `docs/PROTOCOLS_REMAINING.md` §B (no paid call; public price list read 28 Dec). Recorded spend: 3.065 USD (six runs, list-price estimates), 1.416 USD where per-call records exist. New paid work: 1.65–2.58 USD for the core set, 2.8–6.5 USD for all paid items; **if past runs count against the 8 USD cap, the high end (9.6 USD) exceeds it**. GPU: about 7–40 GPU-hours, up to ~50 with P9; rental price assumed, not checked. Still to decide: whether the cap counts past runs | owner |
+| D17 | **Budgets**: approved 28 Dec; estimates in `docs/PROTOCOLS_REMAINING.md` §B (no paid call; public price list read 28 Dec). Recorded spend: 3.065 USD (six runs, list-price estimates), 1.416 USD where per-call records exist. New paid work: 1.65–2.58 USD for the core set, 2.8–6.5 USD for all paid items; **if past runs count against the 8 USD cap, the high end (9.6 USD) exceeds it**. GPU: about 7–40 GPU-hours, up to ~50 with P9; rental price assumed, not checked. **Decided 31 Dec: past runs count, 4.935 USD left at that point.** Spent since: 1.746 USD; 3.189 USD left on that reading (§0) | – |
 | D18 | **TLS, persistence, interrupted runs**: approved 28 Dec; fixed on the dedicated Vidimus security branch and `feat/module-hardening` (Spec Conformance). Left: an interrupted run is not resumed and its completion manifest never sent; spans of a killed run are lost (needs a queue, D4); the independent verifier does not implement the missing-completion report; operational steps for the owner before the security branch is used (kept with that branch); Fly 6PN encryption not verified | owner |
 | B4–B7, B10 | paid evaluation, licensed corpus, GPU run, production key: `PROJECT1-RELEASE-PLAN.md` §3 | owner |
 
