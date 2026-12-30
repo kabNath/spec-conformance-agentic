@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import SessionNotice from "@/components/SessionNotice";
+import { currentPath, sessionProblem, type SessionProblem } from "@/lib/session-problem";
 
 export default function NewRunClient() {
   const router = useRouter();
@@ -12,19 +14,30 @@ export default function NewRunClient() {
   const [impl, setImpl] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [problem, setProblem] = useState<SessionProblem | null>(null);   // 401/403: sign in again or choose an organisation
 
   async function run() {
     if (!standard || !impl) { setErr("Upload one standard file and one implementation file."); return; }
-    setBusy(true); setErr(null);
+    setBusy(true); setErr(null); setProblem(null);
     const fd = new FormData();
     fd.set("name", name); fd.set("spec", spec); fd.set("version", version);
     fd.set("release", release); fd.set("targetRelease", release);
     fd.set("standard", standard); fd.set("impl", impl);
-    const res = await fetch("/api/runs", { method: "POST", body: fd });
-    const json = await res.json();
+    let res: Response;
+    try {
+      res = await fetch("/api/runs", { method: "POST", body: fd });
+    } catch {
+      setBusy(false); setErr("The server could not be reached. Check your connection and try again."); return;
+    }
+    // the body may be empty or not JSON (a proxy error page, for instance): never let parsing throw
+    const json = (await res.json().catch(() => null)) as { error?: unknown; runId?: unknown } | null;
     setBusy(false);
-    if (!res.ok) { setErr(json.error ?? "Run failed"); return; }
-    router.push(`/runs/${json.runId}`);
+    const p = sessionProblem(res.status, currentPath(), json);
+    if (p) { setProblem(p); return; }
+    if (!res.ok || typeof json?.runId !== "string") {
+      setErr(typeof json?.error === "string" ? json.error : `Run failed (${res.status})`); return;
+    }
+    router.push(`/runs/${encodeURIComponent(json.runId)}`);
   }
 
   return (
@@ -59,7 +72,8 @@ export default function NewRunClient() {
             </label>
           </div>
 
-          {err && <div className="text-redink text-sm">{err}</div>}
+          {problem && <SessionNotice problem={problem} />}
+          {err && <div role="alert" className="text-redink text-sm">{err}</div>}
 
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <span className="meta-mono">on-prem · cites only uploaded sources</span>

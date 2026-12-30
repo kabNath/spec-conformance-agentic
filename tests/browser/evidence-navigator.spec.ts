@@ -178,3 +178,89 @@ test.describe("errors", () => {
     await expect(alert).toContainText("Not found.");
   });
 });
+
+// An expired session (401) or no active organisation (403): the API keeps its JSON answer; the page shows a readable
+// message with a link to sign in again (back to the same page) or to choose an organisation.
+test.describe("session expired or no organisation", () => {
+  test.use({ expectedConsole: [/^Failed to load resource: the server responded with a status of 40[13] \((Unauthorized|Forbidden)\)$/] });
+
+  test("evidence navigator, 401: the session notice with a working sign-in link back to the page", async ({ page }) => {
+    await page.goto("/?row=row-401&x=a%20b");
+    const alert = navigator(page).getByRole("alert");
+    await expect(alert).toContainText("Your session has expired. Sign in again to continue.");
+    await expect(alert.getByRole("button", { name: "Try again" })).toHaveCount(0);
+    const link = alert.getByRole("link", { name: "Sign in again" });
+    await expect(link).toHaveAttribute("href", `/sign-in?redirect_url=${encodeURIComponent("/?row=row-401&x=a%20b")}`);
+    await expect(navigator(page).getByRole("status")).toHaveCount(0);   // no "Loading…" left behind
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Sign-in stand-in" })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/sign-in");
+    expect(new URL(page.url()).searchParams.get("redirect_url")).toBe("/?row=row-401&x=a%20b");
+  });
+
+  test("evidence navigator, 403: the notice sends to /onboarding", async ({ page }) => {
+    await page.goto("/?row=row-403");
+    const alert = navigator(page).getByRole("alert");
+    await expect(alert).toContainText("No organisation is selected.");
+    await alert.getByRole("link", { name: "Choose an organisation" }).click();
+    await expect(page.getByRole("heading", { name: "Onboarding stand-in" })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/onboarding");
+    expect(new URL(page.url()).searchParams.get("redirect_url")).toBe("/?row=row-403");
+  });
+
+  test("evidence navigator, a 403 for another reason: its own message and Try again, not the organisation notice", async ({ page }) => {
+    await page.goto("/?row=row-403-standard");
+    const alert = navigator(page).getByRole("alert");
+    await expect(alert).toContainText("This organisation has not ingested the standard, so its clauses cannot be shown.");
+    await expect(alert.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(alert.getByRole("link")).toHaveCount(0);
+  });
+
+  test("export button, 401 and 403: the notice instead of a download", async ({ page }) => {
+    let downloads = 0;
+    page.on("download", () => downloads++);
+    await page.goto("/?view=export&run=run-401");
+    await page.getByRole("button", { name: "Export .xlsx" }).click();
+    await expect(page.getByRole("alert")).toContainText("Your session has expired. Sign in again to continue.");
+    await expect(page.getByRole("link", { name: "Sign in again" })).toHaveAttribute("href", `/sign-in?redirect_url=${encodeURIComponent("/?view=export&run=run-401")}`);
+    await expect(page.getByRole("button", { name: "Export .xlsx" })).toBeEnabled();
+
+    await page.goto("/?view=export&run=run-403");
+    await page.getByRole("button", { name: "Export .xlsx" }).click();
+    await expect(page.getByRole("link", { name: "Choose an organisation" })).toHaveAttribute("href", `/onboarding?redirect_url=${encodeURIComponent("/?view=export&run=run-403")}`);
+    expect(downloads).toBe(0);
+  });
+});
+
+test.describe("export button", () => {
+  test("downloads the file under the name of its Content-Disposition, from the keyboard, with a busy state", async ({ page }) => {
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => { release = r; });
+    await page.route("**/api/runs/run-ok/export", async (route) => { await held; await route.continue(); });
+    await page.goto("/?view=export&run=run-ok");
+    await page.getByRole("button", { name: "Export .xlsx" }).focus();
+    const download = page.waitForEvent("download");
+    await page.keyboard.press("Enter");
+    const busy = page.getByRole("button", { name: "Exporting…" });
+    await expect(busy).toBeDisabled();
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    release();
+    const d = await download;
+    expect(d.suggestedFilename()).toBe("Synthetic_run_conformance.xlsx");
+    const chunks: Buffer[] = [];
+    for await (const c of (await d.createReadStream())) chunks.push(c as Buffer);
+    expect(Buffer.concat(chunks).toString()).toBe("PK synthetic export bytes");
+    await expect(page.getByRole("button", { name: "Export .xlsx" })).toBeEnabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+
+  test.describe(() => {
+    test.use({ expectedConsole: [/^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\)$/] });
+    test("another error: a short message, no download", async ({ page }) => {
+      await page.goto("/?view=export&run=run-500");
+      await page.getByRole("button", { name: "Export .xlsx" }).click();
+      await expect(page.getByRole("alert")).toHaveText("The export could not be downloaded (500).");
+    });
+  });
+});

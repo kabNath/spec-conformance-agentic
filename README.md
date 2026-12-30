@@ -21,7 +21,7 @@ cites the exact governing clause.
 
 | Tool | Role in THIS product | Real? |
 |---|---|---|
-| **Next.js 15** | App framework (UI + API routes) | implemented |
+| **Next.js 16** | App framework (UI + API routes) | implemented |
 | **Clerk** | Auth + multi-tenancy (Organization = tenant) | implemented |
 | **PostgreSQL + Prisma** | Relational store (runs, requirements, assets) | implemented |
 | **Qdrant** | Vector store for the vector fallback | implemented |
@@ -40,7 +40,7 @@ cites the exact governing clause.
 
 ## Architecture
 
-Next.js 15 (UI + API) with Clerk auth (orgId = tenant) drives a LangGraph state
+Next.js 16 (UI + API) with Clerk auth (orgId = tenant) drives a LangGraph state
 machine: `extract -> ( retrieve -> compile )* -> END` (the deterministic shell).
 - retrieve: vectorless graph-walk on Neo4j + Qdrant fallback (bounded)
 - assess: verdict + confidence, grounded only in the cited clause

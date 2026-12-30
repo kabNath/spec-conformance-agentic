@@ -6,5 +6,5 @@ const headers = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
-const nextConfig = { output: "standalone", poweredByHeader: false, headers: async () => [{ source: "/:path*", headers }] };
+const nextConfig = { output: "standalone", poweredByHeader: false, serverExternalPackages: ["langsmith"], headers: async () => [{ source: "/:path*", headers }] };
 export default nextConfig;

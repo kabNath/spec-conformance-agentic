@@ -1,4 +1,4 @@
-# App image (Next.js 15, standalone output). Targets:
+# App image (Next.js 16, standalone output). Targets:
 #   runner  (default)  runtime, non-root, no dev dependencies, no CLI
 #   migrate            one-shot: applies the Prisma migrations (needs the Prisma CLI, hence the full dependency tree)
 FROM node:22-slim AS deps

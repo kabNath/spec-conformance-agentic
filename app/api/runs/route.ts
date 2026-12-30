@@ -4,6 +4,7 @@
 // marked `interrupted` by lib/run-recovery.ts, with the verdicts it stored before it stopped.
 import { NextResponse } from "next/server";
 import { requireOrg } from "@/lib/tenant";
+import { tenantOrResponse } from "@/lib/tenant-error";
 import { prisma } from "@/lib/clients/prisma";
 import { uploadDoc } from "@/lib/clients/cloudinary";
 import { runConformance } from "@/lib/graph/pipeline";
@@ -22,7 +23,9 @@ const field = (form: FormData, name: string, fallback: string) => (String(form.g
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status });
 
 export async function POST(req: Request) {
-  const { orgId, userId } = await requireOrg();
+  const tenant = await tenantOrResponse(requireOrg); // 401/403 JSON, not a 500
+  if (tenant instanceof Response) return tenant;
+  const { orgId, userId } = tenant;
   if (Number(req.headers.get("content-length") ?? 0) > 2 * maxUploadBytes() + 1024 * 1024) return refuse(413, "The upload is too large"); // before reading it
   const form = await req.formData();
   const std = form.get("standard"), impl = form.get("impl");

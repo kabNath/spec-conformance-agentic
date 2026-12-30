@@ -101,11 +101,10 @@ describe("the sweep on real Postgres", () => {
     const { GET: exportGet } = await import("../../app/api/runs/[id]/export/route");
     const x = await exportGet(new Request("http://t/x"), { params: Promise.resolve({ id: run.id }) });
     expect(x.status).toBe(200);
-    const ExcelJS = (await import("exceljs")).default;
-    const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(await x.arrayBuffer());
-    const info = wb.getWorksheet("Run")!;
-    const cells = info.getSheetValues().flat().map(String).join(" | ");
+    const readXlsxFile = (await import("read-excel-file/node")).default;
+    const sheets = await readXlsxFile(Buffer.from(await x.arrayBuffer()));
+    const info = sheets.find((s: { sheet: string }) => s.sheet === "Run")!;
+    const cells = info.data.flat().map(String).join(" | ");
     expect(cells).toContain("interrupted");
     expect(cells).toContain("Partial results");
   });

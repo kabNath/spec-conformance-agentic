@@ -39,6 +39,9 @@ function llm(model: string = assessorModel(), pin = false): ChatOpenAI {
       model,
       temperature: 0,
       configuration: { baseURL: "https://openrouter.ai/api/v1" },
+      // @langchain/openai 1.x switches some model names (gpt-5.6, *codex*) to the Responses API on its own;
+      // OpenRouter is used through Chat Completions, so keep that route whatever the model.
+      useResponsesApi: false,
       ...(provider ? { modelKwargs: { provider } } : {}),
     });
     _llms.set(key, c);
