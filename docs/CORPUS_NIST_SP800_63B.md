@@ -49,7 +49,7 @@ Nothing is sent anywhere.
 | requirements extracted | **502** (SHALL 305, SHALL NOT 23, SHOULD 85, SHOULD NOT 7, MAY 82); 44 of them from list items |
 | per section | authenticators 257, events 98, AAL 71, session 49, syncable 24, introduction 3; informative appendices 0 |
 | capitalised keyword occurrences in the 6 normative pages | 508, of which **501 (98.6 %)** appear in an extracted record; 7 do not (5 in authenticators, 2 in events), not yet examined |
-| sentences with only a lower-case keyword (not extracted) | 39, of which 33 in the informative appendices |
+| sentences with only a lower-case keyword (not extracted) | 39, of which 27 in the informative appendices |
 
 **Limits.**
 
