@@ -1,0 +1,52 @@
+{
+  "currency": "USD",
+  "cap_usd": 8.0,
+  "cap_set": "owner, 30 Dec 2026; on 31 Dec 2026 the owner decided that past spend counts against the cap",
+  "entries": [
+    {
+      "id": "historical-six-runs",
+      "date": "2026-10/2026-12",
+      "usd": 3.065,
+      "calls": 1238,
+      "basis": "cost.costUsd of the six eval/results-*.public.json files: list-price estimates, not invoices (docs/PROTOCOLS_REMAINING.md B.1)"
+    },
+    {
+      "id": "diag-max-tokens-probe",
+      "date": "2026-12-31",
+      "usd": 0.000102,
+      "calls": 1,
+      "basis": "one diagnostic call (max_tokens 16) that reproduced the HTTP 402 cause; usage returned by OpenRouter"
+    },
+    {
+      "id": "g2-live-redteam",
+      "date": "2026-12-31",
+      "usd": 0.25929,
+      "calls": 132,
+      "basis": "sum of the 132 OpenRouter generation records (eval/redteam-live-results.json); the key's usage moved by 0.258025 USD over the run; list-price estimate 0.397"
+    }
+  ],
+  "rates_usd_per_call": {
+    "low": 0.002175,
+    "high": 0.003017,
+    "source": "docs/PROTOCOLS_REMAINING.md B.2 (v2 per-call records; v2 list-price estimate)"
+  },
+  "campaigns": {
+    "p4-v3": {
+      "calls": 428,
+      "note": "benchmark v3 groups G1-G5 (P4)"
+    },
+    "p3-rerun": {
+      "calls": 260,
+      "note": "v2 re-run on the re-ingested graph, one pass (P3)"
+    },
+    "p4-multijudge": {
+      "calls": 80,
+      "note": "multi-judge, upper bound of 40-80 calls (P4)"
+    },
+    "p2-stage1": {
+      "calls": 30,
+      "note": "extraction on 15 invented documents, upper bound (P2)"
+    }
+  },
+  "account_note": "On 31 Dec 2026, before the first billed call of that day, OpenRouter reported 4.689 USD of total usage on the account behind the key, against 3.065 USD recorded for the project's six historical runs. The difference is not explained by the files of this repository (other use of the account, or past runs priced above the list-price estimates). Until the owner says which figure counts, new spend is kept low enough that both readings stay under the 8 USD cap."
+}
