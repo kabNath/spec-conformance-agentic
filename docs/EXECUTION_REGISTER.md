@@ -22,9 +22,8 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 **Open:**
 
 - PR #21 (Dependabot): waits for the owner's go-ahead.
-- PR #28 (P10 follow-up): until its CI passes.
 
-PR #27 (P10 model arm) is merged too, CI green.
+PR #27 (P10 model arm) and PR #28 (P10 follow-up) are merged too, both with green CI.
 
 **Vidimus: nothing pushed, `main` and the pin stay `51e80ec`.** Twelve local branches await the owner's DCO sign-off. The owner's
 review sheet, the sign-off script and the classification patch are in the owner's local backup folder, with a bundle of 34
