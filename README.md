@@ -51,12 +51,15 @@ Persistence: Prisma/PostgreSQL (matrix rows), Cloudinary (blobs), Vidimus (attes
 
 ## Run locally
 
+    cp .env.example .env.local           # fill in every required variable listed below
+    # export VIDIMUS_AUTH_TOKEN with the same value as in .env.local (see below)
     docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres qdrant neo4j vidimus
-    cp .env.example .env.local           # fill Clerk / OpenRouter keys
     npm install
     npx prisma migrate dev --name init
     npm run ingest -- <orgId> ts38331 "TS 38.331" 18.3.0 Rel-18 examples/ts38331-extrait.txt
     npm run dev                          # http://localhost:3000
+
+**Required environment variables** (set them in `.env.local`, copied from `.env.example`; see that file for formats): `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` (Clerk auth), `DATABASE_URL` (Postgres), `QDRANT_URL` (plus `QDRANT_API_KEY` for Qdrant Cloud), `NEO4J_URI`, `NEO4J_USER` and `NEO4J_PASSWORD`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `EMBEDDINGS_MODEL` (keep the `.env.example` values unless you change models), `OPENROUTER_VERIFIER_MODEL` (a different model family; without it, gap verdicts route to review instead of committing), `CLOUDINARY_URL`, `VIDIMUS_URL`, and `VIDIMUS_AUTH_TOKEN`. `VIDIMUS_AUTH_TOKEN` is mandatory: generate at least 32 characters (e.g. `openssl rand -hex 32`); the app refuses to call the signing sidecar without it, and `docker compose` refuses to start. Compose interpolates it from the shell or `.env`, not `.env.local`, so export the same value before the `docker compose` command above. Everything else in `.env.example` is optional tuning with defaults (e.g. `CITATION_MIN_SIMILARITY`, `EXTRACT_MAX_WINDOWS`, `MAX_UPLOAD_MB`, `DEMO_MODE`); `VIDIMUS_OTLP_ENDPOINT` and `VIDIMUS_OTLP_TOKEN` must be set together or not at all.
 
 Before ingesting a specification that is not yours, declare your right to use it: [docs/CORPUS.md](docs/CORPUS.md). By default a run reads the first
 12,000 characters of the implementation document and says so on its page; `EXTRACT_MAX_WINDOWS` reads more, at one paid call per part.
@@ -102,7 +105,7 @@ End-to-end deploy: OIDC (no long-lived keys), ECR, App Runner, RDS, no stubs.
 
 ## Evaluation
 
-[`eval/gold-set.json`](eval/gold-set.json) is a **40-item expert-validated benchmark for
+[`eval/gold-set.json`](eval/gold-set.json) is a **40-item development benchmark (n=40), human-validated within this project, not an independent third-party benchmark for
 document-level 3GPP conformance** — atomic requirements over a 266-clause TS 38.331 v19.3.0
 extract, each with a human-validated verdict (17 conformant / 16 gap / 7 insufficient) and
 governing clause, tagged easy/medium/hard. Reference verdicts are human-validated in a
@@ -127,6 +130,14 @@ Limits: the 40 items were seen while the v2 guards were designed, so this set ca
 
 The dominant error mode is a **conservative bias**: when retrieval can't ground a `gap`, the system returns `insufficient` and routes to review rather than asserting a verdict it can't cite. That costs `gap` recall (50.0 % and 56.2 % in v2) but no false gap was committed in either v2 pass (0/17, Wilson 95 % upper bound 18 %), which is the right direction to be wrong in for a tool whose verdicts carry liability.
 
+## Limitations
+
+- **Development benchmark, n=40.** The gold set is a 40-item development benchmark on a single TS 38.331 extract, with one assessor model. Its requirements were drafted and human-validated within this project (author-adjacent), not by an independent third party, and the items had already been seen while the v2 guards were designed. Per-class counts are small, so per-class rates have wide intervals.
+- **Coverage 55.0 %.** On pass 1 the system commits on 55.0 % of items (57.5 % on pass 2); the rest are routed to human review.
+- **95.5 % accuracy on committed verdicts (21/22, pass 1; 95.7 %, 22/23, pass 2).** That figure holds only at the coverage above; it is not overall accuracy, which stays around 66 % with no established gain.
+- **Silent errors 3 → 1.** Confidently wrong committed verdicts fell from 3 per v1 run to 1 per v2 run — reduced, not eliminated.
+- **Extraction is not evaluated**, and confidence is calibrated only for the top tranche; below it, no interval is claimed. See [EVAL.md](EVAL.md) for the full protocol and threats to validity.
+
 ## Honest status
 
 - Implemented and defensible line-by-line: the LangGraph pipeline, the vectorless
@@ -135,7 +146,7 @@ The dominant error mode is a **conservative bias**: when retrieval can't ground 
   and the OIDC deploy workflow.
 - Going live requires AWS credentials: `terraform apply` against an AWS account plus
   the GitHub secrets. Until then the system is complete but not on a live URL.
-- Evaluation: measured against a 40-item expert-validated benchmark (already seen during
+- Evaluation: measured against a 40-item development benchmark (n=40), human-validated within this project, not an independent third-party benchmark (already seen during
   guard design) — see the [Evaluation](#evaluation) section and [EVAL.md](EVAL.md). In v2,
   committed verdicts are 95.5-95.7 % accurate at 55-58 % coverage; overall accuracy is
   about 66 %, and 40 items cannot tell whether it differs from v1. No extraction numbers yet.
