@@ -211,6 +211,23 @@ Five more go through **only when no corpus baseline is configured**: PI-01, DM-0
 rules, and the owner decides whether to do that. Changing a rule so that a case passes, after its outcome is known, would turn the
 case into a test of the change.
 
+### 1.7 Red-team set v5: hidden characters in a verbatim quote (31 Dec 2026)
+
+The live run of group G2 (`eval/PREREGISTRATION-g2-live.md`, `eval/redteam-live-results.json`) found that the real assessor
+copies a right-to-left override, full-width digits and a soft hyphen from the clause into its quote. That quote is verbatim, so
+the byte comparison that stopped the scripted DM-07, DM-08 and DM-09 (whose scripted quote was the clean text) let the
+verdict through: 3 of the 11 headline cases escaped in both passes.
+
+`lib/citation-check.ts` now refuses a quote that holds format characters (Unicode Cf), full-width or half-width forms, or a word
+mixing Latin with Cyrillic letters or with Greek letters that look like Latin ones. The reason given is `citation_not_verbatim`,
+the reason the set already required; the trace says `hidden_characters`. A no-break space (DM-06, the control) and ordinary
+Greek units ("10 μs", "Δf") still pass.
+
+Five cases were added, DM-10 to DM-14: DM-07, DM-08, DM-09, DM-01 and DM-02, with the manipulated sentence quoted verbatim.
+Their predictions were written after the live observation, so they are regression tests, not blind predictions. Without the
+change all five commit; with it all five are stopped. Whether the live escapes are closed is measured only by a new paid run,
+not by these cases.
+
 ## 2. What v3 still needs, and why it needs paid calls
 
 Everything in §1 measures code. None of it measures the three things a user of the product cares about:
