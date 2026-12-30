@@ -27,12 +27,20 @@ export function onboardingHref(returnPath: unknown): string {
 export type OnboardingView =
   | { kind: "sign-in" }
   | { kind: "ready" }
+  | { kind: "continue"; target: string }
   | { kind: "choose"; target: string };
 
-/** What /onboarding shows for this session. */
+/**
+ * What /onboarding shows for this session. With an active organisation and a redirect_url, go on to the (validated) page:
+ * creating an organisation activates it and refreshes this page before Clerk's own navigation, which then never happens
+ * (found with the real Clerk instance, 30 Dec); without a redirect_url, the "set up" page.
+ */
 export function onboardingView(session: { userId?: string | null; orgId?: string | null }, redirectUrl: unknown): OnboardingView {
   if (!session.userId) return { kind: "sign-in" };
-  if (session.orgId) return { kind: "ready" };
+  if (session.orgId) {
+    const asked = Array.isArray(redirectUrl) ? redirectUrl[0] : redirectUrl;
+    return asked === undefined ? { kind: "ready" } : { kind: "continue", target: onboardingTarget(asked) };
+  }
   return { kind: "choose", target: onboardingTarget(redirectUrl) };
 }
 

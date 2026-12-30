@@ -8,10 +8,14 @@
 #   bash scripts/clerk-check.sh start         # next start on http://localhost:3000 (OPENROUTER_API_KEY forced empty)
 #   bash scripts/clerk-check.sh seed ORG1 ORG2   # synthetic runs for two organisation ids (org_...)
 #   bash scripts/clerk-check.sh status        # container, database, keys present or not, seeded rows
+#   bash scripts/clerk-check.sh e2e           # the real-Clerk browser checks (§5.5) against the running app (BASE_URL, default :3000)
+#   bash scripts/clerk-check.sh docker        # item 14: builds the image and runs it on http://localhost:3100 (Ctrl+C to stop)
 #   bash scripts/clerk-check.sh down          # removes the container and its data; .env.local is kept (delete it yourself)
 #
 # The Clerk keys are typed by you into .env.local, which git ignores (.gitignore: .env.*) and the Docker build context
-# excludes (.dockerignore). This script never prints, copies or sends them.
+# excludes (.dockerignore). This script never prints or copies them. They leave this machine only to Clerk itself: the app
+# talks to the instance, and `e2e` calls the instance's Backend API (read users and organisations, create sign-in tokens
+# for the two test users of §5.2; no password).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -66,6 +70,25 @@ keys() {
 build() { keys; load_env; npx prisma generate >/dev/null && npm run build; }
 start() { keys; load_env; echo "http://localhost:3000  (Ctrl+C to stop)"; npm start; }
 
+e2e() {
+  keys; load_env
+  npx playwright test -c playwright.clerk-live.config.mjs "$@"
+  echo "evidence: test-results/clerk-live/evidence.json (no key, no e-mail address)"
+}
+
+docker_item14() {
+  keys; load_env
+  local port="${CLERK_CHECK_WEB_PORT:-3100}"
+  docker build --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY -t sca-web:clerk-check .
+  echo "http://localhost:$port  (Ctrl+C to stop; then: docker rmi sca-web:clerk-check)"
+  # The port is published on 127.0.0.1 only. The database container is reached through the host gateway: --network host
+  # does not reach the host under every engine (Docker Desktop and WSL need an extra setting), a published port does.
+  DATABASE_URL="${DATABASE_URL/127.0.0.1/host.docker.internal}"; DATABASE_URL="${DATABASE_URL/localhost/host.docker.internal}"
+  export DATABASE_URL
+  docker run --rm --name sca-clerk-web --add-host=host.docker.internal:host-gateway -p "127.0.0.1:$port:$port" \
+    -e HOSTNAME=0.0.0.0 -e PORT="$port" -e CLERK_SECRET_KEY -e DATABASE_URL -e OPENROUTER_API_KEY= sca-web:clerk-check
+}
+
 seed() {
   [ $# -eq 2 ] || die "usage: seed ORG1_ID ORG2_ID (org_... ids from the Clerk dashboard or /settings)"
   for o in "$1" "$2"; do [[ "$o" =~ ^org_[A-Za-z0-9]{10,}$ ]] || die "not a Clerk organisation id: $o"; done
@@ -90,5 +113,6 @@ down() {
 
 case "${1:-}" in
   up) up ;; keys) keys ;; build) build ;; start) start ;; seed) shift; seed "$@" ;; status) status ;; down) down ;;
+  e2e) shift; e2e "$@" ;; docker) docker_item14 ;;
   *) sed -n 2,12p "$0"; exit 2 ;;
 esac

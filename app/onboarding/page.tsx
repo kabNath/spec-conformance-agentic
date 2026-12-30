@@ -13,6 +13,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const session = demo ? { userId: "demo", orgId: "demo" } : await auth();
   const view = onboardingView(session, (await searchParams).redirect_url);
   if (view.kind === "sign-in") redirect("/sign-in");
+  if (view.kind === "continue") redirect(view.target); // a safe same-origin path or /dashboard (lib/onboarding.ts)
   if (view.kind === "ready") {
     // already has an active org → skip to the app
     return (

@@ -2,6 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { demoEnabled } from "./lib/demo";
 import { NO_ACTIVE_ORG_ERROR } from "./lib/session-problem";
+import { onboardingHref } from "./lib/onboarding";
 
 const isProtectedPage = createRouteMatcher(["/dashboard(.*)", "/runs(.*)", "/onboarding(.*)", "/settings(.*)"]);
 // Session-authenticated API routes: answered with a JSON status, never with a redirect to an HTML page.
@@ -20,8 +21,11 @@ const gate = clerkMiddleware(async (auth, req) => {
     const { orgId } = await auth.protect({
       unauthenticatedUrl: new URL("/sign-in", req.url).toString(),
     });
-    // Signed in without an active organisation: create or pick one first (not on /onboarding itself: no loop).
-    if (!orgId && !isOnboarding(req)) return NextResponse.redirect(new URL("/onboarding", req.url));
+    // Signed in without an active organisation: create or pick one first (not on /onboarding itself: no loop), then come back
+    // to the page asked for. onboardingHref keeps only a safe same-origin path (lib/session-problem.ts safeReturnPath).
+    if (!orgId && !isOnboarding(req)) {
+      return NextResponse.redirect(new URL(onboardingHref(req.nextUrl.pathname + req.nextUrl.search), req.url));
+    }
   }
 });
 

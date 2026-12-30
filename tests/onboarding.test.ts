@@ -57,7 +57,10 @@ describe("onboardingTarget: where to go once an organisation is active", () => {
 describe("onboardingView", () => {
   it("signed out → sign-in; active organisation → ready; otherwise choose, with a validated target", () => {
     expect(onboardingView({ userId: null, orgId: null }, "/runs/x")).toEqual({ kind: "sign-in" });
-    expect(onboardingView({ userId: "u", orgId: "org_1" }, "/runs/x")).toEqual({ kind: "ready" });
+    expect(onboardingView({ userId: "u", orgId: "org_1" }, undefined)).toEqual({ kind: "ready" });
+    expect(onboardingView({ userId: "u", orgId: "org_1" }, "/runs/x")).toEqual({ kind: "continue", target: "/runs/x" });
+    for (const bad of ["https://evil.example/x", "//evil.example/x", "/\\evil.example", "/sign-in", "/onboarding?redirect_url=/x", ""])
+      expect(onboardingView({ userId: "u", orgId: "org_1" }, bad)).toEqual({ kind: "continue", target: "/dashboard" });
     expect(onboardingView({ userId: "u", orgId: null }, "/runs/x")).toEqual({ kind: "choose", target: "/runs/x" });
     expect(onboardingView({ userId: "u", orgId: null }, "https://evil")).toEqual({ kind: "choose", target: "/dashboard" });
   });
@@ -100,4 +103,15 @@ describe("the /onboarding page", () => {
     expect(html).toContain("You&#x27;re set up");
     expect(w.listProps).toEqual([]);
   });
+  // Real Clerk instance, 30 Dec: after "Create organization" the page refreshed into the "set up" view and stayed there.
+  it("an active organisation with a redirect_url: straight on to that page", async () => {
+    w.session = { userId: "user_a", orgId: "org_1" };
+    await expect(render("/runs/new")).rejects.toMatchObject({ to: "/runs/new" });
+    await expect(render(["/runs/abc?x=1"])).rejects.toMatchObject({ to: "/runs/abc?x=1" });
+  });
+  it.each(["https://evil.example/x", "//evil.example", "/\\evil.example", "/sign-in?x", "javascript:alert(1)"])(
+    "an active organisation with a hostile redirect_url (%s): the dashboard, never off-site", async (bad) => {
+      w.session = { userId: "user_a", orgId: "org_1" };
+      await expect(render(bad)).rejects.toMatchObject({ to: "/dashboard" });
+    });
 });

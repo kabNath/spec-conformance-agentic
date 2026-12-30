@@ -49,8 +49,17 @@ describe("protected pages call auth.protect() with the sign-in URL", () => {
 });
 
 describe("F3, pages: signed in without an active organisation", () => {
-  it.each(PAGES)("%s: 307 to /onboarding", async (path) =>
-    expect(await run(path, noOrg)).toMatchObject({ status: 307, location: "https://app.example.test/onboarding" }));
+  it("/dashboard: 307 to /onboarding (the dashboard is where onboarding ends anyway)", async () =>
+    expect(await run("/dashboard", noOrg)).toMatchObject({ status: 307, location: "https://app.example.test/onboarding" }));
+  // Found with the real Clerk instance (30 Dec): the redirect dropped the page, so after choosing an organisation the user
+  // landed on /dashboard instead of the run they had open.
+  it.each(PAGES.filter((p) => p !== "/dashboard"))("%s: 307 to /onboarding with the page as redirect_url", async (path) =>
+    expect(await run(path, noOrg)).toMatchObject({ status: 307,
+      location: `https://app.example.test/onboarding?redirect_url=${encodeURIComponent(path)}` }));
+  it("the query string is kept", async () =>
+    expect((await run("/runs/abc?tab=2", noOrg)).location).toBe(`https://app.example.test/onboarding?redirect_url=${encodeURIComponent("/runs/abc?tab=2")}`));
+  // A protected page path always starts with /dashboard, /runs or /settings, so the return path is same-origin by
+  // construction; onboardingHref still re-checks it (tests/onboarding.test.ts covers hostile values).
   it.each(["/onboarding", "/onboarding/step"])("%s itself: passes through (no redirect loop)", async (path) =>
     expect(await run(path, noOrg)).toMatchObject({ protect: [SIGN_IN], status: null, location: null }));
 });

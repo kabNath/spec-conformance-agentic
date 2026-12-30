@@ -21,7 +21,8 @@ export default async function AppShell({ children }: { children: React.ReactNode
   }
   const { userId, orgId, orgSlug } = await auth();
   if (!userId) redirect("/sign-in");
-  // Clerk requires an active Organization (= tenant) for the app; send them to onboarding to create one.
+  // Clerk requires an active Organization (= tenant) for the app; send them to onboarding to create one. The middleware has
+  // already redirected such page requests with their return path (middleware.ts); this is the fallback.
   if (!orgId) redirect("/onboarding");
 
   const user = await currentUser();
