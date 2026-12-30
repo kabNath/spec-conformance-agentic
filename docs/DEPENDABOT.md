@@ -26,7 +26,8 @@ through the same CI and review as any other change; nothing merges itself. Every
 Merging `.github/dependabot.yml` switches on the version updates only. The alerts and security updates are the owner's switch.
 
 For vidimus, the same file is prepared as a patch (`dependabot-vidimus.patch` in the owner's local backup folder). Like any vidimus
-commit, it needs the owner's DCO sign-off.
+commit, it needs the owner's DCO sign-off. Dependabot's own pull requests there are not blocked by the DCO check: vidimus
+`scripts/check_dco.py` exempts authors whose e-mail matches `[bot]@` and names that include `dependabot`.
 
 ## Advisories at the time of writing (31 Dec 2026)
 
