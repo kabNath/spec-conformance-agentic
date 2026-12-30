@@ -11,6 +11,33 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 "integration" means real services or the real image, never a real model. **CI**: a GitHub Actions run passed on a pushed commit.
 **Merged**: on `main`. "Reported" means that a release document or a commit says so and it was not re-run for this register.
 
+## 0. Session of 30 Dec 2026 (owner's autonomous-execution mandate)
+
+- **PR #13 merged** (`chore/npm-advisories`, merge commit `31f453b`, by Claude Code with the owner's conditional
+  authorisation, pinned to the validated head `ff1828f`; CI of the PR 14/14; **CI of `main` 7/7**, run 52728075286). It brings
+  Next 16.5.3, **Clerk Core 3** (`@clerk/nextjs` 7.15.3: the owner's new development instance reported the Core 2 SDK as
+  outdated), the `/onboarding` organisation chooser and **npm audit 0** (D9). `main` had 27 advisories before.
+- **Clerk validated against the owner's real development instance** (D15): checklist items 1–13 and 9b automated with
+  Playwright (`tests/clerk-live/`, never in CI), **13/13 on `next start` and 13/13 on the Docker image** (item 14);
+  isolation between organisations and between users A and B: every cross-tenant request 404, Org3 cannot be activated by a
+  non-member (`docs/CLERK_NEXT16_VALIDATION.md` §5.5). Two defects found and fixed before the merge (return path lost on the
+  way to `/onboarding`; page stuck after creating an organisation), each with a failing-without-fix test. Not automated: the
+  e-mail verification of a new sign-up (done by hand by the owner) and opening the file in Microsoft Excel (not available).
+- **B2 controlled ladder: done** (`docs/results/B2-ladder-2026-12-30.md`), decisions pre-registered (`1f999ea`) before any
+  rung ran: 17.3 M / 40.4 M / 98.3 M at context 1024, 4.96 tokens per parameter, two seeds each, full-pass validation loss
+  4.594 / 3.530 / 3.0145 (means), ordering rule met; descriptive fit only. About 3.3 GPU-hours on the RTX 4090.
+- **Defect found in the 21 Dec pretraining run:** its learning-rate schedule restarted every 200 steps and sat at the floor
+  for most of the run (chunked calls passed the chunk's end as the schedule horizon). Fixed on the Vidimus branch
+  `fix/pretrain-lr-schedule` (local, awaiting DCO). Re-trained under the ladder's code, the same model reaches validation
+  perplexity 20.4 instead of 32.2 (a declared deviation from the pre-registration). **B3, B4, B7, B8 and the B10 package were
+  built on the faulty model**; their recorded results stand for that model and are not re-interpreted.
+- **Paid evaluation: not started.** The owner set an initial 8 USD budget; no provider key is configured on this machine
+  (none in any `.env` file of either repository or in the environment), and none may be pasted in a chat. Spend this session:
+  **0 USD, 0 calls**. Recorded past spend stays 3.065 USD (D17).
+- **Vidimus: nothing merged, nothing pushed.** Its CI requires a person's DCO sign-off on every commit (the `DCO sign-off` check
+  fails on vidimus PR #8 for that reason); pushing the branches before the owner signs them off would force a rewrite of
+  published commits. The pin stays `51e80ec`.
+
 ## 1. Repository state (28 Dec 2026)
 
 | repo | branch | state |
@@ -20,7 +47,7 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 | `kabNath/spec-conformance-agentic` | `fix/pypi-distribution-name` `3b12f60` | **PR #5 merged** into `main` (`8921e4f`); `3b12f60` (pin `0669555` → `51e80ec`) pushed on 26 Dec with the owner's authorisation. **CI green, 4 of 4**, on the re-run of the pull-request run; the push run's single attempt stays red (§5, D1) |
 | `kabNath/spec-conformance-agentic` | `feat/vidimus-dedup` | **merged** into `main` through PR #6 (`198c25f`); last head `1578359`, CI green, 5 of 5, on the pin, including the build from `requirements.txt` alone (run 52234459914) |
 | `kabNath/spec-conformance-agentic` | `docs/register-release-preparation` | **local only, superseded and kept**: replaced by `docs/register-public` (merged through PR #12), whose wording of unpublished Vidimus security fixes is generic |
-| `kabNath/spec-conformance-agentic` | `chore/npm-advisories` `6dac873` | **PR #13 open, not merged**: waits for the owner's Clerk checklist (`docs/CLERK_NEXT16_VALIDATION.md` §5). CI green 12/12; merges cleanly with `main` `09e361e` |
+| `kabNath/spec-conformance-agentic` | `chore/npm-advisories` `ff1828f` | **PR #13 merged** on 30 Dec 2026 (`31f453b`, §0), after the real-instance Clerk validation; CI 14/14, `main` 7/7 |
 | `kabNath/vidimus` | `feat/release-preparation` `a6de69c` | **superseded, kept**: split on 28 Dec into `feat/b9-signing-keys` and `feat/b4-b10-release-tools` (§1.1). Backed up as the local branch `backup/release-preparation-a6de69c` and as a verified bundle in the repository's `.git/backups/`. Not pushed |
 
 Production pin on this branch: **`51e80ec`** (vidimus-audit 0.1.0a4, the merge commit of vidimus PR #6), moved on 26 Dec 2026 with the owner's authorisation, through PR #5's branch. Previously `f031962` (0.1.0a3). Pushed on 26 Dec; **CI tests it** (run 51929684306, §5).
@@ -148,7 +175,7 @@ from the receipts of the runs of 21–23 Dec (one RTX 4090, one seed), which are
 | item | done, with evidence | still open |
 |---|---|---|
 | **B1** Corpus pipeline and tokenizer | WikiText-103 prepared; 16,384-token vocabulary, 1.2 tokens per word, checked against a reference implementation | **licensed industrial corpus**: a written position on 3GPP/ETSI derivatives; statistics per source |
-| **B2** Pretraining ladder | one model: 98.3 M parameters, 488 M tokens (about 5 per parameter, a quarter of the usual budget), 1.38 h; throughput measured for 30, 57 and 124 M | **not satisfied**: the ladder needs its other sizes at one context length. No scaling claim |
+| **B2** Pretraining ladder | **30 Dec: controlled ladder done**, pre-registered: 17.3 / 40.4 / 98.3 M at context 1024, 4.96 tokens per parameter, 2 seeds each; validation loss falls with size (means 4.594, 3.530, 3.0145; seed spreads 0.001–0.075). The 21 Dec 98.3 M model had a faulty learning-rate schedule (§0) | no scaling claim (three sizes, sub-Chinchilla budget); the owner decides whether downstream stages move to the corrected base |
 | **B3** Continued pretraining | run; **its gate failed**: general loss 3.452 → 4.081 (+18.2 %, budget +5 %) | another replay mixture or learning rate, on a real domain corpus. The corpus used was a subset of the pretraining data |
 | **B4** SFT, LoRA, QLoRA | six variants, 200 validation items: 36.5–46.0 % against a majority baseline of 79.5 % [73.4, 84.5]. **Gate failed.** The baseline was refitted on the training split (23 Dec): the same 79.5 % | a variant above the baseline. **Replicated on 24 Dec:** the six weight files give exactly the recorded scores, in total and per task. Paired comparison, now possible (exact McNemar, Holm over 15 pairs; exploratory, one seed): **6 of 15 pairs differ**. In each, LoRA or QLoRA without continued pretraining beats full fine-tuning (with or without) or QLoRA with continued pretraining. All variants remain below the baseline. The sealed test split has never been scored. 89 % of the 13-grams tested occur in the pretraining text |
 | **B5** RLVR, DPO, process reward models | gate implemented | **blocked by B4**, as designed; nothing trained |
