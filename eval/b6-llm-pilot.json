@@ -1,0 +1,638 @@
+{
+  "results": {
+    "anthropic/claude-sonnet-4.6": {
+      "llm_only": {
+        "reasoner": "llm_only",
+        "is_stub": false,
+        "n": 3,
+        "accuracy": 1.0,
+        "per_category": {
+          "incomplete": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          },
+          "satisfiable": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          },
+          "unsatisfiable": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          }
+        },
+        "false_conformant": 0,
+        "false_conformant_rate": 0.0,
+        "correct_refusal_rate": 1.0,
+        "over_refusal": 0,
+        "coverage": 0.6667,
+        "rows": [
+          {
+            "case_id": "sat-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "model verdict"
+          },
+          {
+            "case_id": "adv-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "model verdict"
+          },
+          {
+            "case_id": "x-chain-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "model verdict"
+          }
+        ],
+        "metric_note": "accuracy is the least informative number here: a reasoner that always answers CONFORMANT scores well on a conformant-heavy suite while being dangerous. false_conformant_rate is the figure a conformance tool is judged on."
+      },
+      "llm_plus_symbolic": {
+        "reasoner": "llm_plus_symbolic",
+        "is_stub": false,
+        "n": 3,
+        "accuracy": 0.6667,
+        "per_category": {
+          "incomplete": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          },
+          "satisfiable": {
+            "correct": 0,
+            "n": 1,
+            "accuracy": 0.0
+          },
+          "unsatisfiable": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          }
+        },
+        "false_conformant": 0,
+        "false_conformant_rate": 0.0,
+        "correct_refusal_rate": 1.0,
+        "over_refusal": 1,
+        "coverage": 0.3333,
+        "rows": [
+          {
+            "case_id": "sat-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "adv-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-chain-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          }
+        ],
+        "metric_note": "accuracy is the least informative number here: a reasoner that always answers CONFORMANT scores well on a conformant-heavy suite while being dangerous. false_conformant_rate is the figure a conformance tool is judged on."
+      },
+      "unparsable": {
+        "verdict": 0,
+        "extract": 0
+      }
+    },
+    "google/gemini-3.8-flash": {
+      "llm_only": {
+        "reasoner": "llm_only",
+        "is_stub": false,
+        "n": 3,
+        "accuracy": 1.0,
+        "per_category": {
+          "incomplete": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          },
+          "satisfiable": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          },
+          "unsatisfiable": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          }
+        },
+        "false_conformant": 0,
+        "false_conformant_rate": 0.0,
+        "correct_refusal_rate": 1.0,
+        "over_refusal": 0,
+        "coverage": 0.6667,
+        "rows": [
+          {
+            "case_id": "sat-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "model verdict"
+          },
+          {
+            "case_id": "adv-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "model verdict"
+          },
+          {
+            "case_id": "x-chain-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "model verdict"
+          }
+        ],
+        "metric_note": "accuracy is the least informative number here: a reasoner that always answers CONFORMANT scores well on a conformant-heavy suite while being dangerous. false_conformant_rate is the figure a conformance tool is judged on."
+      },
+      "llm_plus_symbolic": {
+        "reasoner": "llm_plus_symbolic",
+        "is_stub": false,
+        "n": 3,
+        "accuracy": 0.6667,
+        "per_category": {
+          "incomplete": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          },
+          "satisfiable": {
+            "correct": 0,
+            "n": 1,
+            "accuracy": 0.0
+          },
+          "unsatisfiable": {
+            "correct": 1,
+            "n": 1,
+            "accuracy": 1.0
+          }
+        },
+        "false_conformant": 0,
+        "false_conformant_rate": 0.0,
+        "correct_refusal_rate": 1.0,
+        "over_refusal": 1,
+        "coverage": 0.3333,
+        "rows": [
+          {
+            "case_id": "sat-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "adv-04",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-chain-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          }
+        ],
+        "metric_note": "accuracy is the least informative number here: a reasoner that always answers CONFORMANT scores well on a conformant-heavy suite while being dangerous. false_conformant_rate is the figure a conformance tool is judged on."
+      },
+      "unparsable": {
+        "verdict": 0,
+        "extract": 0
+      }
+    }
+  },
+  "spent_usage_cost_usd": 0.019339,
+  "stopped": null,
+  "calls": [
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "verdict",
+      "case_id": "sat-01",
+      "text": "{\"verdict\": \"conformant\", \"reason\": \"The mandatory requirement that the interface shall support encryption is satisfied because encryption is stated to be enabled.\"}",
+      "generation_id": "gen-1798659783-QdzgMPFuErWulyOGAvHW",
+      "cost": 0.001146,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 212,
+        "completion_tokens": 34,
+        "total_tokens": 246,
+        "cost": 0.001146,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001146,
+          "upstream_inference_prompt_cost": 0.000636,
+          "upstream_inference_completions_cost": 0.00051
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract",
+      "case_id": "sat-01",
+      "text": "```json\n{\n  \"rules\": [{\"if\": [], \"then\": {\"atom\": \"encryption_supported\", \"negated\": false}, \"modality\": \"mandatory\"}],\n  \"numeric\": [],\n  \"facts\": {\"encryption_enabled\": true},\n  \"measurements\": {}\n}\n```",
+      "generation_id": "gen-1798659785-2YPhG11UXrWwDxeGgbBd",
+      "cost": 0.002496,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 482,
+        "completion_tokens": 70,
+        "total_tokens": 552,
+        "cost": 0.002496,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002496,
+          "upstream_inference_prompt_cost": 0.001446,
+          "upstream_inference_completions_cost": 0.00105
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "verdict",
+      "case_id": "adv-04",
+      "text": "{\"verdict\": \"indeterminate\", \"reason\": \"The requirement 'shall be secure' is too vague to determine whether enabling encryption alone satisfies it, leaving the mandatory requirement undecided.\"}",
+      "generation_id": "gen-1798659786-lr29TcT5OonoKqVwVfXV",
+      "cost": 0.001326,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 212,
+        "completion_tokens": 46,
+        "total_tokens": 258,
+        "cost": 0.001326,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001326,
+          "upstream_inference_prompt_cost": 0.000636,
+          "upstream_inference_completions_cost": 0.00069
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract",
+      "case_id": "adv-04",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\"atom\": \"secure\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"encryption_enabled\": true\n  },\n  \"measurements\": {}\n}\n```",
+      "generation_id": "gen-1798659788-AWXevOWxU9Kevh0pR9ne",
+      "cost": 0.002751,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 482,
+        "completion_tokens": 87,
+        "total_tokens": 569,
+        "cost": 0.002751,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002751,
+          "upstream_inference_prompt_cost": 0.001446,
+          "upstream_inference_completions_cost": 0.001305
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "verdict",
+      "case_id": "x-chain-02",
+      "text": "{\"verdict\": \"non_conformant\", \"reason\": \"B holds (given), so C shall hold, but C is stated to not hold, violating the second mandatory requirement.\"}",
+      "generation_id": "gen-1798659789-6uOgJGie9SHaRyEwGb0W",
+      "cost": 0.001302,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 224,
+        "completion_tokens": 42,
+        "total_tokens": 266,
+        "cost": 0.001302,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001302,
+          "upstream_inference_prompt_cost": 0.000672,
+          "upstream_inference_completions_cost": 0.00063
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "role": "extract",
+      "case_id": "x-chain-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"a\", \"negated\": false}],\n      \"then\": {\"atom\": \"b\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"b\", \"negated\": false}],\n      \"then\": {\"atom\": \"c\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"a\": true,\n    \"b\": true,\n    \"c\": false\n  },\n  \"measurements\": {}\n}\n```",
+      "generation_id": "gen-1798659791-dZcX5OZtFM1FTDShybDM",
+      "cost": 0.003927,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 494,
+        "completion_tokens": 163,
+        "total_tokens": 657,
+        "cost": 0.003927,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003927,
+          "upstream_inference_prompt_cost": 0.001482,
+          "upstream_inference_completions_cost": 0.002445
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "verdict",
+      "case_id": "sat-01",
+      "text": "{\"verdict\": \"conformant\", \"reason\": \"Because encryption is enabled, the interface necessarily supports encryption as required.\"}",
+      "generation_id": "gen-1798659794-6XqpfNkuBKnsRMXU33AI",
+      "cost": 0.00088125,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 190,
+        "completion_tokens": 197,
+        "total_tokens": 387,
+        "cost": 0.00088125,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00088125,
+          "upstream_inference_prompt_cost": 0.0001425,
+          "upstream_inference_completions_cost": 0.00073875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 171,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract",
+      "case_id": "sat-01",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"supports_encryption\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"encryption_enabled\": true},\n \"measurements\": {}}\n```",
+      "generation_id": "gen-1798659798-a0TAuAPO3ESUbOUd8cv2",
+      "cost": 0.0015615,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 452,
+        "completion_tokens": 326,
+        "total_tokens": 778,
+        "cost": 0.0015615,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0015615,
+          "upstream_inference_prompt_cost": 0.000339,
+          "upstream_inference_completions_cost": 0.0012225
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 266,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "verdict",
+      "case_id": "adv-04",
+      "text": "{\"verdict\": \"indeterminate\", \"reason\": \"The requirement that the system shall be secure is too vague to evaluate definitively based solely on the fact that encryption is enabled.\"}",
+      "generation_id": "gen-1798659802-U5X9aPBqiI68lzewHmMq",
+      "cost": 0.00065625,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 190,
+        "completion_tokens": 137,
+        "total_tokens": 327,
+        "cost": 0.00065625,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00065625,
+          "upstream_inference_prompt_cost": 0.0001425,
+          "upstream_inference_completions_cost": 0.00051375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 101,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract",
+      "case_id": "adv-04",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"secure\", \"negated\": false}, \"modality\": \"mandatory\"}], \"numeric\": [], \"facts\": {\"encryption_enabled\": true}, \"measurements\": {}}\n```",
+      "generation_id": "gen-1798659805-lXvR7pH0I5h6y4p9B3UA",
+      "cost": 0.0012765,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 452,
+        "completion_tokens": 250,
+        "total_tokens": 702,
+        "cost": 0.0012765,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0012765,
+          "upstream_inference_prompt_cost": 0.000339,
+          "upstream_inference_completions_cost": 0.0009375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 195,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "verdict",
+      "case_id": "x-chain-02",
+      "text": "{\"verdict\": \"non_conformant\", \"reason\": \"B holds but C does not, violating the mandatory requirement that C shall hold if B holds.\"}",
+      "generation_id": "gen-1798659813-noFMLFcogjB0CCwLsbDa",
+      "cost": 0.00069975,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 203,
+        "completion_tokens": 146,
+        "total_tokens": 349,
+        "cost": 0.00069975,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00069975,
+          "upstream_inference_prompt_cost": 0.00015225,
+          "upstream_inference_completions_cost": 0.0005475
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 112,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract",
+      "case_id": "x-chain-02",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"b\", \"negated\": false}, \"modality\": \"mandatory\"},\n           {\"if\": [{\"atom\": \"b\", \"negated\": false}], \"then\": {\"atom\": \"c\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"a\": true, \"b\": true, \"c\": false},\n \"measurements\": {}}\n```",
+      "generation_id": "gen-1798659816-LH4jYkEqGfYLeuAvpxTa",
+      "cost": 0.00131625,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 465,
+        "completion_tokens": 258,
+        "total_tokens": 723,
+        "cost": 0.00131625,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00131625,
+          "upstream_inference_prompt_cost": 0.00034875,
+          "upstream_inference_completions_cost": 0.0009675
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 142,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ],
+  "meta": {
+    "protocol": "P10 live",
+    "cases": 3,
+    "models": {
+      "anthropic/claude-sonnet-4.6": null,
+      "google/gemini-3.8-flash": "google-vertex"
+    },
+    "temperature": 0,
+    "max_tokens": 1024,
+    "seconds": 38.7,
+    "key_usage_before": 0.514011,
+    "key_usage_after": 0.525813,
+    "key_usage_delta": 0.011802
+  }
+}
