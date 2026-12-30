@@ -4,7 +4,8 @@ Pre-registration: `docs/prereg/C2-corrected-base-2026-12-31.md`, committed (`dfc
 the ones fixed there; none was changed afterwards.
 
 **Status: local experiment, not merged.** The code is on the Vidimus branch `exp/c2-corrected-base`, which awaits the owner's DCO
-sign-off. The receipts are kept in the experiment workspace, unsigned (decision D11); their SHA-256 digests are in an unsigned
+sign-off. The Vidimus commit ids quoted here are those before sign-off: signing rewrites them, and the originals stay on
+the owner's local backup branches. The receipts are kept in the experiment workspace, unsigned (decision D11); their SHA-256 digests are in an unsigned
 manifest.
 
 ## Run
