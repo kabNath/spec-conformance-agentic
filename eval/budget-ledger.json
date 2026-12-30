@@ -1,0 +1,25 @@
+{
+  "currency": "USD",
+  "cap_usd": 8.0,
+  "cap_set": "owner, 30 Dec 2026; on 31 Dec 2026 the owner decided that past spend counts against the cap",
+  "entries": [
+    {
+      "id": "historical-six-runs",
+      "date": "2026-10/2026-12",
+      "usd": 3.065,
+      "calls": 1238,
+      "basis": "cost.costUsd of the six eval/results-*.public.json files: list-price estimates, not invoices (docs/PROTOCOLS_REMAINING.md B.1)"
+    }
+  ],
+  "rates_usd_per_call": {
+    "low": 0.002175,
+    "high": 0.003017,
+    "source": "docs/PROTOCOLS_REMAINING.md B.2 (v2 per-call records; v2 list-price estimate)"
+  },
+  "campaigns": {
+    "p4-v3": { "calls": 428, "note": "benchmark v3 groups G1-G5 (P4)" },
+    "p3-rerun": { "calls": 260, "note": "v2 re-run on the re-ingested graph, one pass (P3)" },
+    "p4-multijudge": { "calls": 80, "note": "multi-judge, upper bound of 40-80 calls (P4)" },
+    "p2-stage1": { "calls": 30, "note": "extraction on 15 invented documents, upper bound (P2)" }
+  }
+}
