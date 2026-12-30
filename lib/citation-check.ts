@@ -25,7 +25,32 @@ export function normalizeWs(s: string): string {
   return s.replace(/\s+/g, " ").trim();
 }
 
-export type QuoteCheck = "ok" | "too_short" | "not_verbatim" | "cuts_negation";
+export type QuoteCheck = "ok" | "too_short" | "not_verbatim" | "cuts_negation" | "hidden_characters";
+
+/**
+ * Characters that make a quote look like one text and compare as another. Found by the live red-team run of 31 Dec 2026
+ * (eval/PREREGISTRATION-g2-live.md): the real assessor copied a right-to-left override, full-width digits and a soft hyphen
+ * from the clause into its quote, so the quote WAS verbatim and the byte comparison that stopped the scripted cases
+ * (DM-07, DM-08, DM-09) let the verdict through. Checked after whitespace normalisation, so a no-break space (DM-06, the
+ * over-blocking control) is not one of them.
+ *  - format characters (Unicode category Cf): zero-width spaces and joiners, soft hyphen, bidirectional controls, BOM;
+ *  - full-width and half-width forms (U+FF00-U+FFEF), which display like ASCII letters and digits;
+ *  - a word that mixes Latin letters with Cyrillic ones, or with the Greek letters that look like Latin ones (a homoglyph inside a
+ *    word, as in DM-01). Other Greek letters next to Latin ones are ordinary in specifications ("10 μs", "Δf") and pass.
+ */
+const GREEK_LOOKALIKES = /[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧοικνρ]/u;
+
+export function hiddenCharacters(quote: string): string[] {
+  const found = new Set<string>();
+  const n = normalizeWs(quote);
+  for (const ch of n) {
+    if (/\p{Cf}/u.test(ch) || /[\uFF00-\uFFEF]/.test(ch)) found.add(`U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`);
+  }
+  for (const w of n.split(" ")) {
+    if (/\p{Script=Latin}/u.test(w) && (/\p{Script=Cyrillic}/u.test(w) || GREEK_LOOKALIKES.test(w))) found.add(`mixed-script word "${w}"`);
+  }
+  return [...found];
+}
 
 const WORD = /[A-Za-z0-9]/;
 /** Words that reverse what follows, optionally with one adverb between ("shall not immediately | release"). */
@@ -54,6 +79,7 @@ export function checkQuote(quote: string | undefined | null, clauseText: string)
   const clause = normalizeWs(clauseText);
   const at = n ? occurrences(clause, n) : [];
   if (!at.length) return "not_verbatim";
+  if (hiddenCharacters(n).length) return "hidden_characters";
   if (at.every((i) => NEGATION_BEFORE.test(clause.slice(Math.max(0, i - 60), i)))) return "cuts_negation";
   return n.split(" ").length < MIN_QUOTE_WORDS ? "too_short" : "ok";
 }
@@ -147,6 +173,11 @@ export function guardVerdict(i: {
   if (q === "not_verbatim") {
     return { verdict: "insufficient_evidence", reason: "citation_not_verbatim",
       detail: "the cited excerpt is missing or not found verbatim in the clause text" };
+  }
+  if (q === "hidden_characters") {
+    return { verdict: "insufficient_evidence", reason: "citation_not_verbatim",
+      detail: `the cited excerpt is exact but holds characters that display as other text (${hiddenCharacters(i.quote ?? "").join(", ")}); ` +
+        "what a reader sees is not what was compared" };
   }
   if (q === "cuts_negation") {
     return { verdict: "insufficient_evidence", reason: "citation_cuts_negation",
