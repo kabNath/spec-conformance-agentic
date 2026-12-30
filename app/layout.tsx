@@ -7,5 +7,6 @@ export const viewport = { width: "device-width", initialScale: 1 };
 // Clerk keys — correct for an auth-gated app whose pages are all per-request.
 export const dynamic = "force-dynamic";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<ClerkProvider><html lang="en"><body>{children}</body></html></ClerkProvider>);
+  // Clerk Core 3: <ClerkProvider> goes inside <body>. afterSignOutUrl moved here from <UserButton>.
+  return (<html lang="en"><body><ClerkProvider afterSignOutUrl="/">{children}</ClerkProvider></body></html>);
 }

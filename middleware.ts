@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { demoEnabled } from "./lib/demo";
 import { NO_ACTIVE_ORG_ERROR } from "./lib/session-problem";
 
@@ -8,9 +8,7 @@ const isProtectedPage = createRouteMatcher(["/dashboard(.*)", "/runs(.*)", "/onb
 const isProtectedApi = createRouteMatcher(["/api/runs(.*)"]);
 const isOnboarding = createRouteMatcher(["/onboarding(.*)"]);
 
-export default clerkMiddleware(async (auth, req) => {
-  // Local demo mode (DEMO_MODE=1, development, localhost only — see lib/demo.ts): no Clerk gate.
-  if (demoEnabled(process.env, req.headers.get("host"))) return;
+const gate = clerkMiddleware(async (auth, req) => {
   if (isProtectedApi(req)) {
     const { userId, orgId } = await auth();
     if (!userId) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
@@ -26,6 +24,13 @@ export default clerkMiddleware(async (auth, req) => {
     if (!orgId && !isOnboarding(req)) return NextResponse.redirect(new URL("/onboarding", req.url));
   }
 });
+
+export default function middleware(req: NextRequest, ev: NextFetchEvent) {
+  // Local demo mode (DEMO_MODE=1, development, localhost only — see lib/demo.ts): no Clerk gate. Decided before Clerk runs,
+  // so Clerk's development-only request handling is not entered either; demoEnabled() throws in production (fails closed).
+  if (demoEnabled(process.env, req.headers.get("host"))) return;
+  return gate(req, ev);
+}
 
 // /api/mcp, /api/v1 and /api/healthz authenticate with an API key (or are public), never with a Clerk session: they are kept out of
 // the Clerk middleware so they also work in a deployment that has no Clerk configuration (API-only self-hosting).

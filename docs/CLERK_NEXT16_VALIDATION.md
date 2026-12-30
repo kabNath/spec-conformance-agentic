@@ -5,18 +5,38 @@ Authentication is Clerk (`@clerk/nextjs`), with the Clerk organisation as the te
 verified on a developer machine, without any Clerk account or key, from what can only be verified with the owner's
 Clerk development instance and/or a deployment. No Clerk account, instance or key was created for this work.
 
-Date of the checks: 2026-12-28. Node 22.24, npm 10.9.
+Date of the checks: 2026-12-28; Clerk Core 3 migration and re-checks 2026-12-30. Node 22.24, npm 10.9.
 
 ## 1. Versions and compatibility
 
+**Clerk Core 3 since 30 Dec 2026.** The owner's first real check (a new development instance) showed on the sign-in page
+that the SDK was outdated and asked for the Core 2 → Core 3 migration. Cause: `@clerk/nextjs` 6.x is Clerk Core 2, and
+`package.json` held it at `^6.0.0`; Core 3 is `@clerk/nextjs` 7. Migrated following Clerk's guide
+(`https://clerk.com/docs/guides/development/upgrading/upgrade-guides/core-3`).
+
 | item | value | how it was checked |
 |---|---|---|
-| `@clerk/nextjs` installed | 6.39.5 (range `^6.0.0` in `package.json`) | `node_modules/@clerk/nextjs/package.json` |
-| its `peerDependencies.next` | `^13.5.7 \|\| ^14.2.25 \|\| ^15.2.3 \|\| ^16` | same file: Next 16.5.3 is inside the declared range |
+| `@clerk/nextjs` installed | **7.15.3** (range `^7.15.3`; it brings `@clerk/react` 6.22.4, `@clerk/shared` 4.55.0, `@clerk/backend` 3.41.0) | `node_modules/*/package.json`, `npm ls` |
+| before | 6.39.5 (Core 2), with `@clerk/clerk-react` 5.61.8, `@clerk/shared` 3.47.7, `@clerk/backend` 2.33.5, `@clerk/types` 4.101.25 | same, on `dab9f23` |
+| its `peerDependencies.next` | `^15.2.8 … \|\| ^16.0.10 \|\| ^16.1.0-0` | Next 16.5.3 is inside the declared range |
 | its `peerDependencies.react` | `^18.0.0 \|\| ~19.0.3 \|\| …` | React 18.3.1 is inside the range |
-| `npm ls` | no `invalid` or missing peer in the tree | run |
-| latest 6.x on the registry | 6.39.12 | `npm view @clerk/nextjs@6 version` |
-| latest major | 7.15.3 (`next ^15.2.8 … \|\| ^16.0.10 …`, Node ≥ 20.9) | `npm view`; **not** adopted here: a major Clerk upgrade is a separate change |
+| Node | Core 3 needs ≥ 20.9.0 | Node 22.24 locally; the image and CI use Node 22 |
+| `npm ls` | no `invalid` or missing peer; no `@clerk/clerk-react` or `@clerk/types` left in the tree | run |
+
+Changes required by Core 3 in this application (everything else it uses is unchanged in Core 3: `clerkMiddleware`,
+`createRouteMatcher`, `auth()`, `auth.protect()`, `<SignIn fallbackRedirectUrl>`, `<OrganizationList>` and
+`<OrganizationSwitcher hidePersonal>`):
+
+| where | Core 2 | Core 3 |
+|---|---|---|
+| `app/layout.tsx` | `<ClerkProvider>` wrapped `<html>` | `<ClerkProvider>` inside `<body>` |
+| `components/Sidebar.tsx` | `<UserButton afterSignOutUrl="/">` | `<UserButton />`; `afterSignOutUrl="/"` on `<ClerkProvider>` |
+| `app/sign-up/.../page.tsx` | `<SignUp afterSignUpUrl="/onboarding">` (removed prop) | `<SignUp fallbackRedirectUrl="/onboarding">` |
+| `middleware.ts` | demo-mode check inside the Clerk handler | demo-mode check before Clerk runs (same condition: `DEMO_MODE=1`, development, localhost; throws in production) |
+| `tests/middleware.test.ts` | "Missing publishableKey" | the missing-key message is now "Clerk keys are missing…" (the gate still throws); the harness installs `globalThis.AsyncLocalStorage` before imports, as Next's runtime does |
+
+Not used here, so not concerned: `<SignedIn>`/`<SignedOut>`/`<Protect>` (now `<Show>`), `appearance.layout`,
+`setActive({ beforeEmit })`, `@clerk/types` imports, `clerkMiddleware({ secretKey })` (would need `CLERK_ENCRYPTION_KEY`).
 
 Next 16 prints two deprecation warnings during `npm run build`, both reproduced here:
 
@@ -194,11 +214,13 @@ local machine. No Clerk account, instance or key was created for this work, and 
 | Evidence navigator: the notice instead of "Try again" on 401 and on the no-organisation 403; the "Sign in again" link followed from the keyboard lands on `/sign-in` with the right `redirect_url` (a stand-in page in the harness, not Clerk) | `tests/browser/evidence-navigator.spec.ts` | pass |
 | New run (`POST /api/runs`): the notice on 401/403; a non-JSON body or a network failure no longer throws | `app/(app)/runs/new/NewRunClient.tsx` (shares the tested helper); **no browser test** (the page needs the Next router) | read and type-checked only |
 | The seed of 5.3 inserts cleanly into a database migrated with `prisma migrate deploy`, twice (idempotent); the run page component renders its rows; the export workbook is written; the evidence of each row answers 200 for its organisation and 404 for the other | throw-away Postgres 16 container, `docs/clerk-check-seed.sql`, invented organisation ids | pass |
-| The sign-in page honours `redirect_url` | `<SignIn fallbackRedirectUrl="/dashboard" />` replaces the deprecated `afterSignInUrl` (Clerk: a `redirect_url` query parameter wins over a fallback, not over a force redirect) | read only: **item 6 below verifies it** |
+| The sign-in page honours `redirect_url` | `<SignIn fallbackRedirectUrl="/dashboard" />` (the Core 3 name; `afterSignInUrl` is removed in Core 3) (Clerk: a `redirect_url` query parameter wins over a fallback, not over a force redirect) | read only: **item 6 below verifies it** |
 | `/onboarding` lets a user without an active organisation **select one they are a member of or create one**: `<OrganizationList hidePersonal>`, both destinations set to the page the user came from when it is a safe same-origin path (else `/dashboard`; never `/onboarding`, `/sign-in`, `/sign-up`) | `lib/onboarding.ts`, `app/onboarding/page.tsx`; `tests/onboarding.test.ts` (page rendered with Clerk mocked: the list gets no organisation ids, only `hidePersonal` and the two validated URLs; 12 refused `redirect_url` forms; signed out → `/sign-in`; active organisation → no list) | pass; mutation-checked (old create-only page, personal account shown, `redirect_url` not validated) |
 | The no-organisation notice links to `/onboarding?redirect_url=<current path>` (safe paths only) | `lib/session-problem.ts`; `tests/session-problem.test.ts`, `tests/export-download.test.ts`, `tests/browser/evidence-navigator.spec.ts` | pass |
 | The tenant of every request is the `orgId` of the verified session, never a header, cookie, query or body value | `lib/tenant.ts`; `tests/tenant.test.ts` (forged `x-org-id` / `__clerk_active_org` / cookie hints ignored; source check) | pass; mutation-checked (tenant read from a header) |
 | Which organisations the list offers, and that Clerk refuses to activate one the user does not belong to | Clerk itself (session token claims, Frontend API) | **needs the owner's instance: items 2, 3, 9 and 9b** |
+| Core 3 (`@clerk/nextjs` 7.15.3) on Next 16.5.3: route matrix with the real `clerkMiddleware`, missing or malformed keys fail closed, demo mode, build, Docker image | `tests/middleware.test.ts` and the other suites (vitest 513); `npm run build`; `docker build` with an invented production-format key, then the running image signed out: pages (including `/onboarding`, `/runs/a.b`) 307 → `/sign-in`, `GET /api/runs`, `GET /api/runs/<id>/export`, `POST /api/runs` 401 JSON, `/sign-in` 200 | pass (30 Dec) |
+| The sign-in page no longer reports an outdated SDK; sign-in, sessions and organisations with Core 3 | the owner's instance | **needs the owner's instance: items 1 to 14 and 9b, rebuilt on the Core 3 commit** |
 
 ### 5.2 One-time setup in the Clerk dashboard (owner)
 

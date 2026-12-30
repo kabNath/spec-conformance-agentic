@@ -5,6 +5,15 @@
 // The signed-in side needs a session token signed by a Clerk instance; it is covered with a mocked `auth` in
 // tests/middleware-auth.test.ts and by the manual checklist in docs/CLERK_NEXT16_VALIDATION.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Next's server runtime installs globalThis.AsyncLocalStorage before it loads any of its modules; Clerk Core 3
+// (@clerk/nextjs 7) reaches Next's request storage in development. Outside Next (this harness) it is installed the same
+// way, before the imports below (vi.hoisted runs first), otherwise Next falls back to a store that always throws.
+vi.hoisted(() => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { AsyncLocalStorage } = require("node:async_hooks") as typeof import("node:async_hooks");
+  (globalThis as { AsyncLocalStorage?: unknown }).AsyncLocalStorage ??= AsyncLocalStorage;
+});
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { config } from "../middleware";
 
@@ -112,7 +121,8 @@ describe("real clerkMiddleware, development-format key", () => {
 
 describe("missing or malformed keys fail closed (the gate throws, Next answers 500)", () => {
   it.each([
-    ["no key at all", {}, /Missing publishableKey/],
+    // Clerk Core 3 words it "Clerk keys are missing"; Core 2 said "Missing publishableKey". Either way the gate throws.
+    ["no key at all", {}, /Missing publishableKey|Clerk keys are missing/],
     ["publishable key only", { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: LIVE_PK }, /Missing secretKey/],
     ["placeholder values", { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_placeholder", CLERK_SECRET_KEY: "sk_test_placeholder" }, /Publishable key not valid/],
   ])("%s", async (_name, env, error) => {

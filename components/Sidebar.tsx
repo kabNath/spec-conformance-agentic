@@ -50,7 +50,7 @@ export default function Sidebar({ userName, orgName, demo = false }: { userName:
       </nav>
 
       <div className="border-t border-white/10 p-3 flex items-center gap-2.5">
-        {demo ? <span className="w-7 h-7 rounded-full bg-amber-400/80 grid place-items-center text-[11px] text-black">D</span> : <UserButton afterSignOutUrl="/" />}
+        {demo ? <span className="w-7 h-7 rounded-full bg-amber-400/80 grid place-items-center text-[11px] text-black">D</span> : <UserButton />}
         <div className="flex-1 min-w-0">
           <div className="font-serif text-[12px] text-[#f4f3f0] truncate">{userName}</div>
           <div className="font-mono text-[9px] tracking-wider2 uppercase text-[#6b7480]">{orgName}</div>
