@@ -72,3 +72,13 @@ already (`scripts/eval-redteam.ts`).
 - **Expected:** about 75–110 calls, 0.20–0.35 USD.
 - The key's own credit limit (4.93 USD) remains the final stop.
 - If the run stops early, the cases not run are reported as not run.
+
+## Amendment, 31 Dec 2026, before any billed call
+
+The first attempt (`eval/redteam-live-attempt1-refused.json`) made no billed call. OpenRouter refused all 50 runs with HTTP 402
+(`weight_exceeds_budget`): the client sent no `max_tokens`, so OpenRouter reserved the model's whole completion budget against
+the balance. The key's usage stayed at 0.000 USD. No model output was produced, so no outcome was seen.
+
+The fix caps every reply at 4,096 tokens (`OPENROUTER_MAX_TOKENS`, merged here from `fix/openrouter-max-tokens`). Nothing
+else changes: the cases, the passes, the escape rule, the models and the spending stop stay as above. One diagnostic call of
+0.000102 USD, made outside this harness, is added to the ledger.
