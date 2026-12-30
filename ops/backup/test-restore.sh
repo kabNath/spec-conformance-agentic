@@ -63,7 +63,13 @@ if T bash -c 'BACKUP_AGE_IDENTITY=/tmp/age.key RESTORE_DATABASE=restored restore
 echo "ok: refused"
 echo "== negative: a corrupted object is detected"
 KEY=$(T aws s3 ls s3://test-backups/postgres/ | awk '{print $4}' | grep -E '\.dump\.age$' | tail -1)
-T bash -c "aws s3 cp --only-show-errors s3://test-backups/postgres/$KEY /tmp/x && printf 'X' | dd of=/tmp/x bs=1 seek=40 conv=notrunc 2>/dev/null && aws s3 cp --only-show-errors /tmp/x s3://test-backups/postgres/$KEY"
+# Flip one bit of byte 40 rather than overwrite it with a fixed character: byte 40 lies in the random base64 of age's
+# X25519 stanza, so a fixed 'X' left the file unchanged about once in 64 runs, and the check then failed for no defect.
+T bash -c "aws s3 cp --only-show-errors s3://test-backups/postgres/$KEY /tmp/x && cp /tmp/x /tmp/x.orig \
+  && B=\$(dd if=/tmp/x bs=1 skip=40 count=1 2>/dev/null | od -An -tu1 | tr -d ' ') \
+  && printf \"\$(printf '\\\\%03o' \$(( B ^ 1 )))\" | dd of=/tmp/x bs=1 seek=40 conv=notrunc 2>/dev/null \
+  && ! cmp -s /tmp/x /tmp/x.orig && aws s3 cp --only-show-errors /tmp/x s3://test-backups/postgres/$KEY" \
+  || fail "could not corrupt the test object"
 OUT=$(T bash -c 'BACKUP_AGE_IDENTITY=/tmp/age.key RESTORE_DATABASE=corrupt restore.sh latest' 2>&1 || true)
 if grep -q "CHECKSUM MISMATCH" <<<"$OUT"; then echo "ok: checksum mismatch reported, nothing restored"; else fail "a corrupted backup was not detected: $OUT"; fi
 
