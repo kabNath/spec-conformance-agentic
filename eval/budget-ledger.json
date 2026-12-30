@@ -31,6 +31,22 @@
       "calls": 128,
       "basis": "sum of the 128 OpenRouter generation records (eval/redteam-live-v5-results.json); the key's usage moved by 0.254619 USD over the run; list-price estimate 0.3965",
       "models": "anthropic/claude-sonnet-4.6 (assessor), google/gemini-3.8-flash via google-vertex (verifier, gap check)"
+    },
+    {
+      "id": "b6-llm-arm",
+      "date": "2026-12-31",
+      "usd": 0.542323,
+      "calls": 304,
+      "basis": "per-call cost returned by OpenRouter (usage.cost): pilot 12 calls 0.019339 + main 292 calls 0.522984 (eval/b6-llm-pilot.json, eval/b6-llm-results.json); the key's usage moved by 0.011802 + 0.517571 = 0.529373 over the two runs; the larger figure is recorded",
+      "models": "anthropic/claude-sonnet-4.6; google/gemini-3.8-flash via google-vertex"
+    },
+    {
+      "id": "b6-llm-followup",
+      "date": "2026-12-31",
+      "usd": 0.689392,
+      "calls": 292,
+      "basis": "per-call cost returned by OpenRouter (usage.cost): (a) 146 calls 0.223681, (b) 110 calls 0.35006 then the remaining 36 Gemini calls 0.115651 (eval/b6-llm-followup-a.json, -b.json, -b2.json); the key's usage moved by 0.219516 + 0.343655 + 0.106199 = 0.66937; the larger figure is recorded",
+      "models": "anthropic/claude-sonnet-4.6; google/gemini-3.8-flash via google-vertex"
     }
   ],
   "rates_usd_per_call": {

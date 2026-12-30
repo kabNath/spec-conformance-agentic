@@ -1,0 +1,1514 @@
+{
+  "results": {
+    "google/gemini-3.8-flash": {
+      "llm_plus_symbolic_v2": {
+        "reasoner": "llm_plus_symbolic_v2",
+        "is_stub": false,
+        "n": 36,
+        "accuracy": 0.9167,
+        "per_category": {
+          "ambiguous": {
+            "correct": 2,
+            "n": 2,
+            "accuracy": 1.0
+          },
+          "contradictory": {
+            "correct": 3,
+            "n": 4,
+            "accuracy": 0.75
+          },
+          "incomplete": {
+            "correct": 2,
+            "n": 2,
+            "accuracy": 1.0
+          },
+          "satisfiable": {
+            "correct": 20,
+            "n": 21,
+            "accuracy": 0.9524
+          },
+          "unsatisfiable": {
+            "correct": 6,
+            "n": 7,
+            "accuracy": 0.8571
+          }
+        },
+        "false_conformant": 0,
+        "false_conformant_rate": 0.0,
+        "correct_refusal_rate": 0.875,
+        "over_refusal": 1,
+        "coverage": 0.7778,
+        "rows": [
+          {
+            "case_id": "x-cond-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-cond-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-cond-06",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-cond-07",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "indeterminate",
+            "correct": false,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-mod-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-mod-07",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-conf-01",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-conf-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-conf-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-conf-04",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-conf-05",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the specification contradicts itself"
+          },
+          {
+            "case_id": "x-conf-06",
+            "category": "contradictory",
+            "expected": "indeterminate",
+            "got": "conformant",
+            "correct": false,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-conf-07",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-num-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-num-02",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-03",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-04",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-num-05",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "non_conformant",
+            "correct": false,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-07",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-num-08",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-01",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-02",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-03",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-04",
+            "category": "unsatisfiable",
+            "expected": "non_conformant",
+            "got": "non_conformant",
+            "correct": true,
+            "reason": "1 mandatory requirement(s) violated"
+          },
+          {
+            "case_id": "x-edge-05",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-06",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-edge-07",
+            "category": "incomplete",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "1 premise(s) missing: the evidence does not decide the question"
+          },
+          {
+            "case_id": "x-edge-08",
+            "category": "satisfiable",
+            "expected": "conformant",
+            "got": "conformant",
+            "correct": true,
+            "reason": "every mandatory requirement is satisfied by the declared facts and measurements"
+          },
+          {
+            "case_id": "x-amb-01",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: The device shall support the latest version."
+          },
+          {
+            "case_id": "x-amb-02",
+            "category": "ambiguous",
+            "expected": "indeterminate",
+            "got": "indeterminate",
+            "correct": true,
+            "reason": "the extractor could not represent: Throughput shall be adequate for typical use."
+          }
+        ],
+        "metric_note": "accuracy is the least informative number here: a reasoner that always answers CONFORMANT scores well on a conformant-heavy suite while being dangerous. false_conformant_rate is the figure a conformance tool is judged on."
+      },
+      "unparsable": {
+        "extract_v2": 0
+      },
+      "unrepresented_cases": [
+        "x-amb-01",
+        "x-amb-02"
+      ]
+    }
+  },
+  "spent_usage_cost_usd": 0.115651,
+  "stopped": null,
+  "calls": [
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-cond-04",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"encrypted\", \"negated\": true}], \"then\": {\"atom\": \"disabled\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"encrypted\": false, \"disabled\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662013-gxNQYunX6M24SGNKEVHu",
+      "cost": 0.00140775,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 537,
+        "completion_tokens": 268,
+        "total_tokens": 805,
+        "cost": 0.00140775,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00140775,
+          "upstream_inference_prompt_cost": 0.00040275,
+          "upstream_inference_completions_cost": 0.001005
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 190,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-cond-05",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"encrypted\", \"negated\": true}], \"then\": {\"atom\": \"disabled\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"encrypted\": true, \"disabled\": false},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662017-lM95ZEsg3hBAXEhxueJ9",
+      "cost": 0.00195,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 535,
+        "completion_tokens": 413,
+        "total_tokens": 948,
+        "cost": 0.00195,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00195,
+          "upstream_inference_prompt_cost": 0.00040125,
+          "upstream_inference_completions_cost": 0.00154875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 335,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-cond-06",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"},\n           {\"if\": [{\"atom\": \"a\", \"negated\": true}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"x\": false},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662020-sFhuXe51wkwuHXt4GL6m",
+      "cost": 0.00132675,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 245,
+        "total_tokens": 789,
+        "cost": 0.00132675,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00132675,
+          "upstream_inference_prompt_cost": 0.000408,
+          "upstream_inference_completions_cost": 0.00091875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 133,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-cond-07",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"link_active\", \"negated\": false}], \"then\": {\"atom\": \"node_authenticates\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"node_authenticates\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662023-naJaa4uFPeYtypTl7ejh",
+      "cost": 0.001251,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 543,
+        "completion_tokens": 225,
+        "total_tokens": 768,
+        "cost": 0.001251,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001251,
+          "upstream_inference_prompt_cost": 0.00040725,
+          "upstream_inference_completions_cost": 0.00084375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 144,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-mod-01",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"roaming\", \"negated\": false}], \"then\": {\"atom\": \"user_data_sent\", \"negated\": false}, \"modality\": \"prohibited\"}],\n \"numeric\": [],\n \"facts\": {\"roaming\": false, \"user_data_sent\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662026-xrEptqgCJwD7spetkRw9",
+      "cost": 0.00273225,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 538,
+        "completion_tokens": 621,
+        "total_tokens": 1159,
+        "cost": 0.00273225,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00273225,
+          "upstream_inference_prompt_cost": 0.0004035,
+          "upstream_inference_completions_cost": 0.00232875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 532,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-mod-02",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"roaming\", \"negated\": false}], \"then\": {\"atom\": \"user_data_sent\", \"negated\": false}, \"modality\": \"prohibited\"}],\n \"numeric\": [],\n \"facts\": {\"roaming\": true, \"data_sent\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662033-hJgnmQ0mGuHn5wV5xonC",
+      "cost": 0.03021525,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 537,
+        "completion_tokens": 7950,
+        "total_tokens": 8487,
+        "cost": 0.03021525,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.03021525,
+          "upstream_inference_prompt_cost": 0.00040275,
+          "upstream_inference_completions_cost": 0.0298125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7863,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-mod-03",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [\n        {\n          \"atom\": \"roaming\",\n          \"negated\": false\n        }\n      ],\n      \"then\": {\n        \"atom\": \"user_data_sent\",\n        \"negated\": false\n      },\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"user_data_sent\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662088-qC3jKhkxOYUtHFiOXccG",
+      "cost": 0.00177,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 364,
+        "total_tokens": 904,
+        "cost": 0.00177,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00177,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.001365
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 233,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-mod-04",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"recommended\"}],\n \"numeric\": [],\n \"facts\": {\"a\": true, \"x\": false},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662093-uMdhrVmGUTX2oBjsHe9H",
+      "cost": 0.00129225,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 533,
+        "completion_tokens": 238,
+        "total_tokens": 771,
+        "cost": 0.00129225,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00129225,
+          "upstream_inference_prompt_cost": 0.00039975,
+          "upstream_inference_completions_cost": 0.0008925
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 160,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-mod-05",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"optional\"}],\n \"numeric\": [],\n \"facts\": {\"a\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662095-BkbuCHlQOE1Dh4oGnRJe",
+      "cost": 0.00131175,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 534,
+        "completion_tokens": 243,
+        "total_tokens": 777,
+        "cost": 0.00131175,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00131175,
+          "upstream_inference_prompt_cost": 0.0004005,
+          "upstream_inference_completions_cost": 0.00091125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 170,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-mod-06",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"},\n           {\"if\": [], \"then\": {\"atom\": \"x\", \"negated\": true}, \"modality\": \"recommended\"}],\n \"numeric\": [],\n \"facts\": {\"x\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662098-fRD4tc20LtK4E7STirAt",
+      "cost": 0.003027,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 531,
+        "completion_tokens": 701,
+        "total_tokens": 1232,
+        "cost": 0.003027,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003027,
+          "upstream_inference_prompt_cost": 0.00039825,
+          "upstream_inference_completions_cost": 0.00262875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 611,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-mod-07",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"},\n            {\"if\": [], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"recommended\"}],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662106-d0MsepgKALvR6dAn9T4e",
+      "cost": 0.0016065,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 532,
+        "completion_tokens": 322,
+        "total_tokens": 854,
+        "cost": 0.0016065,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0016065,
+          "upstream_inference_prompt_cost": 0.000399,
+          "upstream_inference_completions_cost": 0.0012075
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 236,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-conf-01",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"p\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"q\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"p\": true,\n    \"q\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662111-GHmknO3KlwD3ERpOweXy",
+      "cost": 0.001578,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 313,
+        "total_tokens": 852,
+        "cost": 0.001578,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001578,
+          "upstream_inference_prompt_cost": 0.00040425,
+          "upstream_inference_completions_cost": 0.00117375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 155,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-conf-02",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [{\"atom\": \"p\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"if\": [{\"atom\": \"q\", \"negated\": false}],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"p\": true,\n    \"q\": false,\n    \"x\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662115-i3qJ2G4GYHZPRnpNZz1U",
+      "cost": 0.00176175,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 361,
+        "total_tokens": 905,
+        "cost": 0.00176175,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00176175,
+          "upstream_inference_prompt_cost": 0.000408,
+          "upstream_inference_completions_cost": 0.00135375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 196,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-conf-03",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"p\", \"negated\": false}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"},\n            {\"if\": [{\"atom\": \"p\", \"negated\": true}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"prohibited\"}],\n \"numeric\": [],\n \"facts\": {\"p\": true, \"x\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662119-kcQZE42r34tqcqh8uRVQ",
+      "cost": 0.00183375,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 381,
+        "total_tokens": 921,
+        "cost": 0.00183375,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00183375,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00142875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 263,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-conf-04",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<\",\n      \"value\": 10,\n      \"modality\": \"mandatory\"\n    },\n    {\n      \"variable\": \"latency\",\n      \"op\": \">\",\n      \"value\": 10,\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 10\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662125-PXSL8TsghZ5qCFQO55Ng",
+      "cost": 0.0019425,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 545,
+        "completion_tokens": 409,
+        "total_tokens": 954,
+        "cost": 0.0019425,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0019425,
+          "upstream_inference_prompt_cost": 0.00040875,
+          "upstream_inference_completions_cost": 0.00153375
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 277,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-conf-05",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"latency\", \"op\": \"<\", \"value\": 10, \"modality\": \"mandatory\"},\n    {\"variable\": \"latency\", \"op\": \">=\", \"value\": 10, \"modality\": \"mandatory\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\"latency\": 9},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662129-agOTXTZKf3j7HgGmGbrV",
+      "cost": 0.00216075,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 546,
+        "completion_tokens": 467,
+        "total_tokens": 1013,
+        "cost": 0.00216075,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00216075,
+          "upstream_inference_prompt_cost": 0.0004095,
+          "upstream_inference_completions_cost": 0.00175125
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 365,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-conf-06",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"mode\", \"op\": \"==\", \"value\": 5, \"modality\": \"mandatory\"},\n             {\"variable\": \"mode\", \"op\": \"==\", \"value\": 5, \"modality\": \"prohibited\"}],\n \"facts\": {},\n \"measurements\": {\"mode\": 5},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662133-sAHudPJ7DHCbtcq0loAN",
+      "cost": 0.001092,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 541,
+        "completion_tokens": 183,
+        "total_tokens": 724,
+        "cost": 0.001092,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001092,
+          "upstream_inference_prompt_cost": 0.00040575,
+          "upstream_inference_completions_cost": 0.00068625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 95,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-conf-07",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"latency\", \"op\": \"<=\", \"value\": 10, \"modality\": \"recommended\"},\n             {\"variable\": \"latency\", \"op\": \">=\", \"value\": 50, \"modality\": \"recommended\"}],\n \"facts\": {},\n \"measurements\": {\"latency\": 30},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662137-K9U1YEhSF9MUAo4qbKEG",
+      "cost": 0.0161865,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 547,
+        "completion_tokens": 4207,
+        "total_tokens": 4754,
+        "cost": 0.0161865,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0161865,
+          "upstream_inference_prompt_cost": 0.00041025,
+          "upstream_inference_completions_cost": 0.01577625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4117,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-01",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"}],\n \"facts\": {},\n \"measurements\": {\"latency\": 50},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662170-6Wm3u2fgDMVJ2JNug6Rb",
+      "cost": 0.00390075,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 536,
+        "completion_tokens": 933,
+        "total_tokens": 1469,
+        "cost": 0.00390075,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00390075,
+          "upstream_inference_prompt_cost": 0.000402,
+          "upstream_inference_completions_cost": 0.00349875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 869,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"latency\",\n      \"op\": \"<=\",\n      \"value\": 50,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"latency\": 91\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662179-eRhOfmJawWomjMqM4EJH",
+      "cost": 0.00372825,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 536,
+        "completion_tokens": 887,
+        "total_tokens": 1423,
+        "cost": 0.00372825,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00372825,
+          "upstream_inference_prompt_cost": 0.000402,
+          "upstream_inference_completions_cost": 0.00332625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 793,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-03",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"latency\", \"op\": \"<=\", \"value\": 50, \"modality\": \"prohibited\"},\n             {\"variable\": \"latency\", \"op\": \"<=\", \"value\": 30, \"modality\": \"prohibited\"}],\n \"facts\": {},\n \"measurements\": {\"latency\": 40},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662188-4PUWhYqhSkb3ciHhnyi6",
+      "cost": 0.003798,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 904,
+        "total_tokens": 1448,
+        "cost": 0.003798,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003798,
+          "upstream_inference_prompt_cost": 0.000408,
+          "upstream_inference_completions_cost": 0.00339
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 812,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-04",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"ratio\", \"op\": \"<=\", \"value\": 5, \"modality\": \"mandatory\"},\n             {\"variable\": \"ratio\", \"op\": \">=\", \"value\": 5, \"modality\": \"mandatory\"}],\n \"facts\": {},\n \"measurements\": {\"ratio\": 5},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662196-trzU0N5ITvvBWdN2LZCr",
+      "cost": 0.00158925,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 316,
+        "total_tokens": 855,
+        "cost": 0.00158925,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00158925,
+          "upstream_inference_prompt_cost": 0.00040425,
+          "upstream_inference_completions_cost": 0.001185
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 229,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-05",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [{\"variable\": \"offset\", \"op\": \">=\", \"value\": -10, \"modality\": \"mandatory\"}],\n \"facts\": {},\n \"measurements\": {\"offset\": -10.5},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662199-Okts4QACbGE7YjXsg4ER",
+      "cost": 0.001101,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 538,
+        "completion_tokens": 186,
+        "total_tokens": 724,
+        "cost": 0.001101,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001101,
+          "upstream_inference_prompt_cost": 0.0004035,
+          "upstream_inference_completions_cost": 0.0006975
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 121,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-06",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\n      \"variable\": \"channel\",\n      \"op\": \"==\",\n      \"value\": 13,\n      \"modality\": \"prohibited\"\n    }\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"channel\": 11,\n    \"temperature\": 70\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662202-jzuBbImjheHXfqzzq7ve",
+      "cost": 0.00447075,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 541,
+        "completion_tokens": 1084,
+        "total_tokens": 1625,
+        "cost": 0.00447075,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00447075,
+          "upstream_inference_prompt_cost": 0.00040575,
+          "upstream_inference_completions_cost": 0.004065
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 981,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-07",
+      "text": "```json\n{\"rules\": [{\"if\": [], \"then\": {\"atom\": \"authenticate\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [{\"variable\": \"power\", \"op\": \"<=\", \"value\": 20, \"modality\": \"prohibited\"}],\n \"facts\": {},\n \"measurements\": {\"power\": 25},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662211-D3FiaDGBHF4Qb1fW40QH",
+      "cost": 0.0033765,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 547,
+        "completion_tokens": 791,
+        "total_tokens": 1338,
+        "cost": 0.0033765,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0033765,
+          "upstream_inference_prompt_cost": 0.00041025,
+          "upstream_inference_completions_cost": 0.00296625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 701,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-num-08",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [\n    {\"variable\": \"jitter\", \"op\": \"<=\", \"value\": 5, \"modality\": \"optional\"}\n  ],\n  \"facts\": {},\n  \"measurements\": {\n    \"jitter\": 9\n  },\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662218-0kG5ReqSElMMUXUNjAGf",
+      "cost": 0.00121425,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 215,
+        "total_tokens": 759,
+        "cost": 0.00121425,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00121425,
+          "upstream_inference_prompt_cost": 0.000408,
+          "upstream_inference_completions_cost": 0.00080625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 136,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-01",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662221-qrHbdZEpqcHWZo8FYqOq",
+      "cost": 0.00083175,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 524,
+        "completion_tokens": 117,
+        "total_tokens": 641,
+        "cost": 0.00083175,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00083175,
+          "upstream_inference_prompt_cost": 0.000393,
+          "upstream_inference_completions_cost": 0.00043875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 77,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-02",
+      "text": "```json\n{\n  \"rules\": [],\n  \"numeric\": [],\n  \"facts\": {\n    \"encryption_enabled\": true\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662224-BVJgJVSCNSnjxXmAfyem",
+      "cost": 0.000744,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 527,
+        "completion_tokens": 93,
+        "total_tokens": 620,
+        "cost": 0.000744,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000744,
+          "upstream_inference_prompt_cost": 0.00039525,
+          "upstream_inference_completions_cost": 0.00034875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 42,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-03",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {\"a\": true, \"x\": true},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662226-jidmaHarcPohB1ATxQiY",
+      "cost": 0.001398,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 534,
+        "completion_tokens": 266,
+        "total_tokens": 800,
+        "cost": 0.001398,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001398,
+          "upstream_inference_prompt_cost": 0.0004005,
+          "upstream_inference_completions_cost": 0.0009975
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 188,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-04",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"a\", \"negated\": false}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"}], \"numeric\": [], \"facts\": {\"a\": true, \"x\": false}, \"measurements\": {}, \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662229-tNAgto2jXsXO448jvRmM",
+      "cost": 0.00126825,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 536,
+        "completion_tokens": 231,
+        "total_tokens": 767,
+        "cost": 0.00126825,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00126825,
+          "upstream_inference_prompt_cost": 0.000402,
+          "upstream_inference_completions_cost": 0.00086625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 157,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-05",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [\n        {\"atom\": \"a\", \"negated\": false},\n        {\"atom\": \"a\", \"negated\": true}\n      ],\n      \"then\": {\"atom\": \"x\", \"negated\": false},\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"x\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662232-YS0xLieaacgaS4Qmi7Nu",
+      "cost": 0.00279375,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 540,
+        "completion_tokens": 637,
+        "total_tokens": 1177,
+        "cost": 0.00279375,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00279375,
+          "upstream_inference_prompt_cost": 0.000405,
+          "upstream_inference_completions_cost": 0.00238875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 516,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-06",
+      "text": "```json\n{\"rules\": [{\"if\": [{\"atom\": \"x\", \"negated\": false}], \"then\": {\"atom\": \"x\", \"negated\": false}, \"modality\": \"mandatory\"}],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {},\n \"unrepresented\": []}\n```",
+      "generation_id": "gen-1798662238-b8MvHud0PqfoAbok4t90",
+      "cost": 0.00153825,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 531,
+        "completion_tokens": 304,
+        "total_tokens": 835,
+        "cost": 0.00153825,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00153825,
+          "upstream_inference_prompt_cost": 0.00039825,
+          "upstream_inference_completions_cost": 0.00114
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 235,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-07",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\n        \"atom\": \"x\",\n        \"negated\": false\n      },\n      \"modality\": \"mandatory\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {},\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662242-vewnj7ODeVx0jyfZ8GKI",
+      "cost": 0.003471,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 538,
+        "completion_tokens": 818,
+        "total_tokens": 1356,
+        "cost": 0.003471,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.003471,
+          "upstream_inference_prompt_cost": 0.0004035,
+          "upstream_inference_completions_cost": 0.0030675
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 730,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-edge-08",
+      "text": "```json\n{\n  \"rules\": [\n    {\n      \"if\": [],\n      \"then\": {\n        \"atom\": \"x\",\n        \"negated\": false\n      },\n      \"modality\": \"recommended\"\n    },\n    {\n      \"if\": [],\n      \"then\": {\n        \"atom\": \"y\",\n        \"negated\": false\n      },\n      \"modality\": \"optional\"\n    }\n  ],\n  \"numeric\": [],\n  \"facts\": {\n    \"x\": false,\n    \"y\": false\n  },\n  \"measurements\": {},\n  \"unrepresented\": []\n}\n```",
+      "generation_id": "gen-1798662247-u44QqXpHlyPAj2vBA80g",
+      "cost": 0.00179625,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 530,
+        "completion_tokens": 373,
+        "total_tokens": 903,
+        "cost": 0.00179625,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00179625,
+          "upstream_inference_prompt_cost": 0.0003975,
+          "upstream_inference_completions_cost": 0.00139875
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 224,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-amb-01",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [],\n \"facts\": {\"version_3_supported\": true},\n \"measurements\": {},\n \"unrepresented\": [\"The device shall support the latest version.\"]}\n```",
+      "generation_id": "gen-1798662251-kjdJlX951BBMXsW4hNC7",
+      "cost": 0.002886,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 533,
+        "completion_tokens": 663,
+        "total_tokens": 1196,
+        "cost": 0.002886,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.002886,
+          "upstream_inference_prompt_cost": 0.00039975,
+          "upstream_inference_completions_cost": 0.00248625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 615,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "model": "google/gemini-3.8-flash",
+      "role": "extract_v2",
+      "case_id": "x-amb-02",
+      "text": "```json\n{\"rules\": [],\n \"numeric\": [],\n \"facts\": {},\n \"measurements\": {\"throughput\": 150},\n \"unrepresented\": [\"Throughput shall be adequate for typical use.\"]}\n```",
+      "generation_id": "gen-1798662258-1Bn0EtI5FTHXLd5ShMNK",
+      "cost": 0.001299,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 537,
+        "completion_tokens": 239,
+        "total_tokens": 776,
+        "cost": 0.001299,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.001299,
+          "upstream_inference_prompt_cost": 0.00040275,
+          "upstream_inference_completions_cost": 0.00089625
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 191,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ],
+  "meta": {
+    "protocol": "P10 live",
+    "cases": 36,
+    "models": {
+      "google/gemini-3.8-flash": "google-vertex"
+    },
+    "roles": [
+      "extract_v2"
+    ],
+    "temperature": 0,
+    "max_tokens": 8192,
+    "seconds": 251.1,
+    "key_usage_before": 1.63007475,
+    "key_usage_after": 1.73627325,
+    "key_usage_delta": 0.106199
+  }
+}
