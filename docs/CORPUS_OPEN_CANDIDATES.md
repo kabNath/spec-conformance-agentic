@@ -25,3 +25,7 @@ a person who takes responsibility (`docs/CORPUS.md`); this note only records wha
 
 Whether to admit SP 800-53 (or SP 800-63B once checked) as an **open evaluation corpus**, stated everywhere as a different
 domain from 3GPP / O-RAN, and who signs the manifest entry.
+
+## NIST SP 800-63B-4: checked and prepared (31 Dec 2026)
+
+Rights checked and requirements extracted as a separate corpus, N63B: `docs/CORPUS_NIST_SP800_63B.md`. 502 capitalised-keyword requirements; not human-validated; not a 3GPP/O-RAN result.
