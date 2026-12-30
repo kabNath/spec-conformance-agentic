@@ -29,6 +29,20 @@ export function verifierProviderPin(): { only: string[]; allow_fallbacks: false;
   return slugs.length ? { only: slugs, allow_fallbacks: false, data_collection: "deny" } : undefined;
 }
 
+/**
+ * Largest reply a call may produce (OPENROUTER_MAX_TOKENS, default 4096). Without it OpenRouter reserves the model's maximum
+ * completion (128,000 tokens for Sonnet 4.6) against the account's balance before each call, and refuses the call (HTTP 402,
+ * "weight_exceeds_budget") whenever that worst case exceeds the credit left: with a few dollars of credit every call failed.
+ * The replies of this pipeline are short JSON objects (a few hundred tokens), so the cap changes no reply that fits it.
+ */
+export function maxTokens(): number {
+  const raw = process.env.OPENROUTER_MAX_TOKENS;
+  if (raw === undefined || raw.trim() === "") return 4096;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 256 || n > 128_000) throw new Error(`OPENROUTER_MAX_TOKENS must be an integer from 256 to 128000, got "${raw}"`);
+  return n;
+}
+
 function llm(model: string = assessorModel(), pin = false): ChatOpenAI {
   const provider = pin ? verifierProviderPin() : undefined;
   const key = `${model}|${provider ? JSON.stringify(provider) : ""}`;
@@ -38,6 +52,7 @@ function llm(model: string = assessorModel(), pin = false): ChatOpenAI {
       apiKey: process.env.OPENROUTER_API_KEY,
       model,
       temperature: 0,
+      maxTokens: maxTokens(),
       configuration: { baseURL: "https://openrouter.ai/api/v1" },
       // @langchain/openai 1.x switches some model names (gpt-5.6, *codex*) to the Responses API on its own;
       // OpenRouter is used through Chat Completions, so keep that route whatever the model.
