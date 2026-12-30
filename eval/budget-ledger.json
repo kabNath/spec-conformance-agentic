@@ -23,6 +23,14 @@
       "usd": 0.25929,
       "calls": 132,
       "basis": "sum of the 132 OpenRouter generation records (eval/redteam-live-results.json); the key's usage moved by 0.258025 USD over the run; list-price estimate 0.397"
+    },
+    {
+      "id": "g2-live-v5",
+      "date": "2026-12-31",
+      "usd": 0.254619,
+      "calls": 128,
+      "basis": "sum of the 128 OpenRouter generation records (eval/redteam-live-v5-results.json); the key's usage moved by 0.254619 USD over the run; list-price estimate 0.3965",
+      "models": "anthropic/claude-sonnet-4.6 (assessor), google/gemini-3.8-flash via google-vertex (verifier, gap check)"
     }
   ],
   "rates_usd_per_call": {
