@@ -1,7 +1,7 @@
 # App image (Next.js 16, standalone output). Targets:
 #   runner  (default)  runtime, non-root, no dev dependencies, no CLI
 #   migrate            one-shot: applies the Prisma migrations (needs the Prisma CLI, hence the full dependency tree)
-FROM node:22-slim AS deps
+FROM node:26-slim AS deps
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
@@ -19,7 +19,7 @@ ENV NODE_ENV=production
 USER node
 CMD ["npx", "prisma", "migrate", "deploy"]
 
-FROM node:22-slim AS runner
+FROM node:26-slim AS runner
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 NEXT_TELEMETRY_DISABLED=1
