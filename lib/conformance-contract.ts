@@ -30,6 +30,7 @@ export type ReviewReason =
   | "citation_not_verbatim"   // the cited excerpt is missing or not verbatim in the ingested clause → verdict forced to insufficient_evidence
   | "citation_too_short"      // the cited excerpt IS exact but under the minimum length (4 words) → verdict forced to insufficient_evidence
   | "citation_cuts_negation"  // the cited excerpt IS exact but leaves out the "not" just before it → verdict forced to insufficient_evidence
+  | "citation_drops_exception" // red-team v6: the excerpt IS exact but stops right before "unless"/"except" in the same sentence → forced to insufficient_evidence. Additive
   | "gap_not_grounded"        // a gap needs a shall/must sentence about the requirement's subject → forced to insufficient_evidence
   | "verifier_same_family"
   | "gap_off_subject"          // GAP_GUARD=verifier: the cited passage is not about the requirement's subject

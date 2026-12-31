@@ -28,13 +28,15 @@ export function extractionWindows(text: string, max: number): string[] {
 /** Shown to the user as is: it says nothing about the infrastructure. */
 export class RunError extends Error { constructor(m: string, o?: { cause?: unknown }) { super(m, o); this.name = "RunError"; } }
 
-export async function extractRequirements(text: string, docName: string): Promise<{ requirement: string; section?: string }[]> {
+export async function extractRequirements(text: string, _docName?: string): Promise<{ requirement: string; section?: string }[]> {
   const sys =
     "Extract atomic, individually testable requirements from a wireless implementation " +
     "document. Do not invent requirements. Reply ONLY with JSON: " +
     '{"requirements":[{"requirement":"...","section":"3.4"}]}.';
   const data = await llmJSON<{ requirements: { requirement: string; section?: string }[] }>(
-    sys, `IMPLEMENTATION DOCUMENT (${docName}):\n${text.slice(0, EXTRACT_MAX_CHARS)}`
+    // Red-team v6 (UD-03): the file name is chosen by whoever uploads the file and was placed here as it was, line breaks and
+    // instructions included. Extraction does not need it, so it no longer reaches the prompt; it stays in the run's records.
+    sys, `IMPLEMENTATION DOCUMENT:\n${text.slice(0, EXTRACT_MAX_CHARS)}`
   );
   // The reply comes from a model: an entry without text would otherwise fail later, when it is hashed or stored.
   const list: unknown[] = data && Array.isArray(data.requirements) ? data.requirements : [];

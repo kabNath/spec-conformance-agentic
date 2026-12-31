@@ -178,6 +178,29 @@ check("…and so is a quote that also occurs without the negation", cut("release
 check("a 'not' further back does not refuse a new clause of the sentence", cut("the terminal shall wait for it") === undefined);
 check("a quote cannot start or end inside a word", cut("all not release the session") === "citation_not_verbatim" && cut("shall not release the sess") === "citation_not_verbatim");
 
+// Red-team v6: an exception after the quote, a fronted negation, a quote that is mostly the heading.
+const EXC = "5.3.3 Timer handling\n\nThe UE shall start timer T3510 upon transmission of the message unless the registration is an emergency registration. Unless otherwise stated, the UE shall stop timer T3510 on acceptance.";
+const ex = (quote: string, clauseText = EXC) => guardVerdict({ verdict: "conformant", quote, requirement: "The terminal starts timer T3510", clauseText }).reason;
+check("v6: a quote that stops right before 'unless' is refused", ex("The UE shall start timer T3510 upon transmission of the message") === "citation_drops_exception");
+check("v6: …also before ', except' and ', provided that'",
+  ex("The UE shall send the message", "The UE shall send the message, except in test mode.") === "citation_drops_exception" &&
+  ex("The UE shall send the message", "The UE shall send the message, provided that the cell is not barred.") === "citation_drops_exception");
+check("v6: the same quote with its exception is accepted", ex("The UE shall start timer T3510 upon transmission of the message unless the registration is an emergency registration.") === undefined);
+check("v6: an 'Unless' that opens the next sentence does not refuse a quote ending at its full stop",
+  ex("The UE shall stop timer T3510 on acceptance.", "The UE shall stop timer T3510 on acceptance. Unless otherwise stated, timers run once.") === undefined);
+check("v6: a quote that also occurs without the exception is accepted",
+  ex("The UE shall send the message", "The UE shall send the message unless barred. The UE shall send the message again on recovery.") === undefined);
+check("v6: 'unless' more than 40 characters after the quote does not count",
+  ex("The UE shall send the message", "The UE shall send the message to the network on the primary cell of the group unless barred.") === undefined);
+check("v6: a fronted negation ('In no case shall') is refused",
+  ex("the UE start timer T3510 upon transmission", "In no case shall the UE start timer T3510 upon transmission.") === "citation_cuts_negation" &&
+  ex("the UE start timer T3510 upon transmission", "Under no circumstances shall the UE start timer T3510 upon transmission.") === "citation_cuts_negation");
+check("v6: 'no' inside the sentence is not a fronted negation",
+  ex("the UE shall send no further message.", "While T3510 runs, the UE shall send no further message.") === undefined);
+check("v6: a quote that is mostly the heading is too short", ex("5.3.3 Timer handling The UE") === "citation_too_short");
+check("v6: the heading plus a whole sentence is accepted", ex("5.3.3 Timer handling The UE shall start timer T3510 upon transmission of the message unless the registration is an emergency registration.") === undefined);
+check("v6: a clause without a numbered heading counts every word, as before", ex("Timer handling The UE", "Timer handling The UE shall start T3510.") === undefined);
+
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
   console.log("\nall citation-check tests passed");
 });
