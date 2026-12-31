@@ -105,7 +105,7 @@ The test count is 727 records. Amendment 2 said 726, which was a count of lines:
   - Yet it lowered validation accuracy in every replicate, significantly in r1 and r2. The losses were on modality classification (0.968 → 0.613 in r2) and structured extraction.
   - The likely mechanism: most rejected answers were other valid labels of the same task. Pushing their likelihood down also lowers the likelihood of those labels where they are correct. This is a known DPO failure mode, and it was not prevented by beta = 0.1 at 200 steps.
 
-A secondary exploratory measure on all 743 validation items is reported in `docs/results/B5-secondary-2026-12-31.md` once it is computed.
+The secondary exploratory measure on all 743 validation items is in `docs/results/B5-secondary-2026-12-31.md`: RLVR separates in all three replicates there (43 items gained, 1 lost; exploratory, and not independent of the 200 primary items), and the DPO harm is confirmed.
 
 ## Cost
 
