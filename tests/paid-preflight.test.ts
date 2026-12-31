@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { budget, budgetProblems, checkConfig, estimate, family, parseKeyInfo, pricesFor, type Ledger } from "../scripts/paid-preflight";
+import { budget, budgetProblems, checkConfig, conservativeRemaining, estimate, family, parseAccountInfo, parseKeyInfo, pricesFor, type Ledger } from "../scripts/paid-preflight";
 
 // The live ledger grows with every paid run, so the arithmetic is tested on a fixture: the ledger as the owner set it on
 // 31 Dec, with only the historical entry. The live file is checked for consistency, not for fixed totals.
@@ -88,5 +88,36 @@ describe("parsing OpenRouter answers", () => {
   it("converts per-token prices to per-million and marks unknown models", () => {
     const list = { data: [{ id: "a/b", pricing: { prompt: "0.000003", completion: "0.000015" } }] };
     expect(pricesFor(["a/b", "c/d"], list)).toEqual({ "a/b": { input_per_million: 3, output_per_million: 15 }, "c/d": null });
+  });
+});
+
+describe("conservative reading from the account", () => {
+  const led = { cap_usd: 8, entries: [{ id: "a", usd: 4.811 }], rates_usd_per_call: { low: 0.002, high: 0.003 },
+    campaigns: { small: { calls: 100 }, big: { calls: 1000 } } };
+  const account = { total_credits: 10, total_usage: 6.435 };
+
+  it("computes what is left when all account usage counts", () => {
+    expect(conservativeRemaining(8, account)).toBe(1.565);
+  });
+
+  it("lets a campaign go only if it fits the lower of the two readings", () => {
+    const b = budget(led);
+    expect(b.remaining).toBe(3.189);
+    expect(budgetProblems(b, estimate(led, ["small"]), undefined, account)).toEqual([]);
+    const p = budgetProblems(b, estimate(led, ["big"]), undefined, account);
+    expect(p.join(" ")).toContain("conservative reading");
+    expect(budgetProblems(b, estimate(led, ["big"]))).toEqual([]); // the ledger alone would have said go
+  });
+
+  it("refuses when the account has no credit left for the estimate", () => {
+    const p = budgetProblems(budget(led), estimate(led, ["small"]), undefined, { total_credits: 6.5, total_usage: 6.435 });
+    expect(p.join(" ")).toContain("credit left on the account");
+  });
+
+  it("parses the credits answer and rejects malformed ones", () => {
+    expect(parseAccountInfo({ data: { total_credits: 10, total_usage: 6.4 } })).toEqual({ total_credits: 10, total_usage: 6.4 });
+    expect(parseAccountInfo({ data: { total_credits: "10", total_usage: 6.4 } })).toBeUndefined();
+    expect(parseAccountInfo({})).toBeUndefined();
+    expect(parseAccountInfo({ data: { total_credits: 10, total_usage: -1 } })).toBeUndefined();
   });
 });

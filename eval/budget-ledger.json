@@ -72,5 +72,13 @@
       "note": "extraction on 15 invented documents, upper bound (P2)"
     }
   },
-  "account_note": "On 31 Dec 2026, before the first billed call of that day, OpenRouter reported 4.689 USD of total usage on the account behind the key, against 3.065 USD recorded for the project's six historical runs. The difference is not explained by the files of this repository (other use of the account, or past runs priced above the list-price estimates). Until the owner says which figure counts, new spend is kept low enough that both readings stay under the 8 USD cap."
+  "account_note": "On 31 Dec 2026, before the first billed call of that day, OpenRouter reported 4.689 USD of total usage on the account behind the key, against 3.065 USD recorded for the project's six historical runs. The difference is not explained by the files of this repository (other use of the account, or past runs priced above the list-price estimates). Until the owner says which figure counts, new spend is kept low enough that both readings stay under the 8 USD cap.",
+  "account_check_2026_12_31": {
+    "key_usage_usd": 1.7457,
+    "account_total_usage_usd": 6.435,
+    "account_total_credits_usd": 10.0,
+    "conservative_remaining_usd": 1.565,
+    "ledger_remaining_usd": 3.189,
+    "reading": "This key's usage equals the ledger entries since 31 Dec. 1.624 USD of account usage by other keys is not attributed to the project's recorded runs. New spend must fit the conservative reading until the owner decides. See docs/BUDGET_RECONCILIATION.md."
+  }
 }

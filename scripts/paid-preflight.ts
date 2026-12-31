@@ -3,6 +3,7 @@
 //   npx tsx --env-file=.env.local scripts/paid-preflight.ts --campaigns p4-v3,p3-rerun            # no network call
 //   npx tsx --env-file=.env.local scripts/paid-preflight.ts --campaigns p4-v3 --prices            # + public price list
 //   npx tsx --env-file=.env.local scripts/paid-preflight.ts --campaigns p4-v3 --prices --check-key  # + the key's own limit
+//   ... --check-key --check-account   # + the account's total usage (GET /api/v1/credits): the conservative reading
 //
 // Nothing here makes a model call or spends credit. --prices reads OpenRouter's public model list (no key sent).
 // --check-key sends the key to OpenRouter only, to GET /api/v1/key, which returns the key's usage and credit limit.
@@ -22,6 +23,9 @@ export interface Ledger {
 }
 
 export interface KeyInfo { limit: number | null; usage: number; limit_remaining: number | null }
+
+/** The account behind the key, from GET /api/v1/credits: everything bought and everything used, by any key. */
+export interface AccountInfo { total_credits: number; total_usage: number }
 
 const round = (x: number) => Math.round(x * 1e4) / 1e4;
 
@@ -54,9 +58,23 @@ export function checkConfig(env: Record<string, string | undefined>): string[] {
   return p;
 }
 
-/** Reasons not to go, from the budget and, when known, the key's own credit limit. */
-export function budgetProblems(b: ReturnType<typeof budget>, est: ReturnType<typeof estimate>, key?: KeyInfo): string[] {
+/** What is left under the cap if every dollar the account has used counts, whatever the ledger records. */
+export function conservativeRemaining(cap: number, account: AccountInfo): number {
+  return round(cap - account.total_usage);
+}
+
+/** Reasons not to go, from the budget and, when known, the key's own credit limit and the account's usage.
+ *  With the account known, the estimate must fit BOTH readings: the ledger's and the account's (the lower one wins). */
+export function budgetProblems(b: ReturnType<typeof budget>, est: ReturnType<typeof estimate>, key?: KeyInfo,
+                               account?: AccountInfo): string[] {
   const p: string[] = [];
+  if (account) {
+    const cons = conservativeRemaining(b.cap, account);
+    if (cons <= 0) p.push(`no budget left on the conservative reading (account usage ${round(account.total_usage)} of ${b.cap} USD)`);
+    else if (est.high > cons) p.push(`high estimate ${est.high} USD exceeds the ${cons} USD left on the conservative reading (account usage counts)`);
+    const credit = round(account.total_credits - account.total_usage);
+    if (est.high > credit) p.push(`high estimate ${est.high} USD exceeds the ${credit} USD of credit left on the account`);
+  }
   if (b.remaining <= 0) p.push(`no budget left under the cap (${b.spent} of ${b.cap} USD spent)`);
   else if (est.high > b.remaining) p.push(`high estimate ${est.high} USD exceeds the ${b.remaining} USD left under the cap`);
   if (key) {
@@ -68,6 +86,12 @@ export function budgetProblems(b: ReturnType<typeof budget>, est: ReturnType<typ
     }
   }
   return p;
+}
+
+export function parseAccountInfo(body: unknown): AccountInfo | undefined {
+  const d = (body as { data?: Record<string, unknown> })?.data ?? {};
+  const ok = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  return ok(d.total_credits) && ok(d.total_usage) ? { total_credits: d.total_credits, total_usage: d.total_usage } : undefined;
 }
 
 export function parseKeyInfo(body: unknown): KeyInfo {
@@ -118,7 +142,20 @@ async function main() {
       }
     }
   } else console.log("key limit: not checked (pass --check-key)");
-  problems.push(...budgetProblems(b, est, key));
+  let account: AccountInfo | undefined;
+  if (has("check-account")) {
+    if (!process.env.OPENROUTER_API_KEY?.trim()) problems.push("--check-account needs the key");
+    else {
+      const res = await fetch("https://openrouter.ai/api/v1/credits", { headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY.trim()}` } });
+      account = res.ok ? parseAccountInfo(await res.json()) : undefined;
+      if (!account) problems.push(`account check failed (HTTP ${res.status}): cannot apply the conservative reading`);
+      else console.log(`account: bought ${round(account.total_credits)}, used ${round(account.total_usage)} by all keys; ` +
+        `left under the cap on the conservative reading ${conservativeRemaining(b.cap, account)} USD`);
+      if (account && key?.limit !== null && key && (key.limit_remaining ?? 0) > conservativeRemaining(b.cap, account))
+        console.log("note: the key's own limit is above the conservative reading; only the per-campaign stop of the harness enforces it");
+    }
+  }
+  problems.push(...budgetProblems(b, est, key, account));
 
   if (problems.length) {
     console.log("NO-GO:"); for (const p of problems) console.log(`  - ${p}`);
