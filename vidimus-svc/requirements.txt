@@ -1,4 +1,4 @@
-fastapi>=0.110
+fastapi>=0.169.1
 uvicorn[standard]>=0.29
 # Published trust-layer library: distribution "vidimus-audit", import package
 # "vidimus" (the bare name on PyPI belongs to an unrelated project). Provides the
