@@ -47,3 +47,10 @@ signature as made at the time of the run.
 **Recommendation, for the owner to confirm in writing:** (a) + Apache-2.0 + (i), file by file. Publication itself (the upload
 to Hugging Face) stays a separate authorisation. If (i) is chosen, Claude Code can prepare the export, card and package locally
 without publishing anything.
+
+## Update, 31 Dec 2026 (afternoon)
+
+Two facts above have changed. The options and the recommendation have not.
+
+- **Option (i) is prepared.** The corrected base model has been exported (148/148 tensors identical; test perplexity 20.63) and has a model card. Its package is built locally and is not published. The card carries the verdict UNSIGNED, because nothing is signed until D11 is decided.
+- **Adapted models.** B4 campaign 3 passed its gate on validation and on the sealed test, after three harness defects were fixed (`docs/results/B4-campaign-3-and-B5-2026-12-31.md`). The adapted B4 models are therefore no longer "failed". Whether any of them is distributed is a new D12 question for the owner; nothing is prepared for them.

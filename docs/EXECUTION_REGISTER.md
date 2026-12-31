@@ -11,6 +11,45 @@ How to read the status columns. **Local**: the code exists. **Unit** / **Integra
 "integration" means real services or the real image, never a real model. **CI**: a GitHub Actions run passed on a pushed commit.
 **Merged**: on `main`. "Reported" means that a release document or a commit says so and it was not re-run for this register.
 
+## 00. End of the finalisation mission (31 Dec 2026, afternoon)
+
+**`docs/REGISTER_18_WORKSTREAMS_2026-12-31.md` is the register of record for the 18 workstreams from now on.** It gives every field the mission asks for. The table below summarises it. §0 and the sections after it are kept as history.
+
+**Merged this session on `main`** (merge commits, each pinned to its validated head, CI 14/14 on every head):
+- #21 Dependabot;
+- #44 js-yaml advisory;
+- #45 conservative budget check;
+- #46 telecom licences;
+- #47 NIST pipeline;
+- #48 pre-registrations and results;
+- #49 Qdrant `query` API;
+- #50 red-team v6.
+
+**Vidimus:** 16 local branches await the owner's DCO sign-off, and nothing is pushed; `main` and the pin stay `51e80ec`. A rehearsal under a test identity signed and merged all 16: 69/69 commits signed, 744 + 134 + 360 tests, Solidity 16/16.
+
+**OpenRouter:** 0 USD this session. Total 4.811 USD; most conservative remainder 1.565 USD. **GPU:** at most 1.5 h on the RTX 4090.
+
+| item | status (mission categories) | basis, in one line |
+|---|---|---|
+| A1 Consolidation | partially validated | Spec Conformance merged and green; Vidimus waits for the owner's DCO sign-off |
+| A2 Red team | partially validated | v6 closes EM-11, EM-13, EM-16, UD-01, UD-02, UD-03; 0 guard failures; over-blocking 0/100 real quotes. PI-09, EM-14, EM-18, SC-13 open |
+| A3 Run manifests | partially validated | software only; not deployed (D4) |
+| A4 Grounding | partially validated | NIST corpus prepared; no human relevance set, no retrieval metrics |
+| A5 Provenance | done and validated | software |
+| A6 Metrics service | done and validated | software |
+| A7 Evaluation v3 | partially validated | G2 live (v5); G1, G3 and G4 wait for B1 |
+| A8 Federation | implemented, not validated | participant kit tested with simulated parties; no federation |
+| B1 Corpus | blocked by a real dependency | telecom licence; human annotation |
+| B2 Ladder | done and validated | descriptive; corrected model exported and checked |
+| B3 Continued pretraining | done and validated, within scope | gate met in 3/3 seeds on WikiText technical text; historical negatives stand |
+| B4 SFT, LoRA, QLoRA | done and validated, within scope | after three harness fixes: validation and sealed test pass in 3/3 replicates; LoRA and QLoRA negative; earlier results invalid |
+| B5 DPO, RLVR | inconclusive (RLVR), negative (DPO) | primary criterion not met; sealed test unopened |
+| B6 Neuro-symbolic | partially validated | unchanged |
+| B7 Interpretability | partially validated | probe does not beat an untrained model; patching localises |
+| B8 Inference | partially validated | five precisions, KV cache; task accuracy under quantisation not measured |
+| B9 Attestation | partially validated | integrity only; D11 |
+| B10 Hugging Face | blocked by a real dependency | package built locally, not published; D11, D12 |
+
 ## 0. Session of 31 Dec 2026 (owner's decisions of 31 Dec; paid evaluation authorised within 4.935 USD)
 
 **Merged on `main` of this repository, CI green on every merge commit** (merge commits, each pinned to the validated head):

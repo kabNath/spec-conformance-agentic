@@ -1,5 +1,7 @@
 # Scientific status of Project 1 (A1–A8, B1–B10)
 
+> **Update of 31 Dec 2026.** The current status of every workstream is in `docs/REGISTER_18_WORKSTREAMS_2026-12-31.md`. B3 and B4 now pass their pre-registered criteria, within their stated scope; B5 is inconclusive (RLVR) and negative (DPO); B7 v2 and B8 v2 have run. The text below is the analysis of 28 Dec, kept as it was.
+
 Written 28 Dec 2026. **Nothing was trained, run on a GPU, or sent to a paid model for this document.** No experiment file, checkpoint,
 record or attestation was modified. The checks below read stored outputs only: the experiment receipts, the committed result files of
 this repository, and the signed records, with small CPU-only Python and the read-only verifier of vidimus
