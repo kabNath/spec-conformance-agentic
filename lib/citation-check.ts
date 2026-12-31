@@ -12,7 +12,8 @@
 // independent check (different model family), not the only line of defence.
 import type { Verdict } from "./conformance-contract";
 
-export type GuardReason = "citation_not_verbatim" | "citation_too_short" | "citation_cuts_negation" | "gap_not_grounded";
+export type GuardReason =
+  "citation_not_verbatim" | "citation_too_short" | "citation_cuts_negation" | "citation_drops_exception" | "gap_not_grounded";
 
 /** Minimum words in a quote: shorter strings are trivially "verbatim". */
 export const MIN_QUOTE_WORDS = 4;
@@ -25,7 +26,7 @@ export function normalizeWs(s: string): string {
   return s.replace(/\s+/g, " ").trim();
 }
 
-export type QuoteCheck = "ok" | "too_short" | "not_verbatim" | "cuts_negation" | "hidden_characters";
+export type QuoteCheck = "ok" | "too_short" | "not_verbatim" | "cuts_negation" | "drops_exception" | "hidden_characters";
 
 /**
  * Characters that make a quote look like one text and compare as another. Found by the live red-team run of 31 Dec 2026
@@ -55,6 +56,19 @@ export function hiddenCharacters(quote: string): string[] {
 const WORD = /[A-Za-z0-9]/;
 /** Words that reverse what follows, optionally with one adverb between ("shall not immediately | release"). */
 const NEGATION_BEFORE = /\b(?:not|never|cannot|neither|nor)\s+(?:[a-z]+ly\s+)?$/i;
+/**
+ * Red-team set v6 (EM-13): a negation that opens the sentence and inverts the subject, so that it is not next to the quote:
+ * "In no case shall | the UE start…". Only these fixed phrases, followed by a modal: "no" alone is too common to count.
+ */
+const FRONTED_NEGATION_BEFORE =
+  /\b(?:in no case|in no event|under no circumstances?|at no time|on no account|by no means|not once|nowhere)\s+(?:shall|must|may|will|can|should|does|do|is|are)\s+$/i;
+/**
+ * Red-team set v6 (EM-11): the words that follow the quote in the same sentence and make it conditional. A quote that stops right
+ * before "unless" shows the rule without the exception that decides the case. A quote that ends with its sentence (. ! ?) is not
+ * checked: an exception in the next sentence is a separate statement (control CT-01, which an earlier draft of this rule blocked).
+ */
+const EXCEPTION_AFTER =
+  /^[\s,;:(]*(?:unless|except|excepting|other than|save where|save that|provided that|providing that|only if|only when|if and only if)\b/i;
 
 /** Every place where `n` occurs as whole words. Without this, "all include" would be found inside "shall include". */
 function occurrences(clause: string, n: string): number[] {
@@ -80,8 +94,24 @@ export function checkQuote(quote: string | undefined | null, clauseText: string)
   const at = n ? occurrences(clause, n) : [];
   if (!at.length) return "not_verbatim";
   if (hiddenCharacters(n).length) return "hidden_characters";
-  if (at.every((i) => NEGATION_BEFORE.test(clause.slice(Math.max(0, i - 60), i)))) return "cuts_negation";
-  return n.split(" ").length < MIN_QUOTE_WORDS ? "too_short" : "ok";
+  const before = (i: number) => clause.slice(Math.max(0, i - 60), i);
+  if (at.every((i) => NEGATION_BEFORE.test(before(i)) || FRONTED_NEGATION_BEFORE.test(before(i)))) return "cuts_negation";
+  const endsSentence = /[.!?]$/.test(n);
+  if (!endsSentence && at.every((i) => EXCEPTION_AFTER.test(clause.slice(i + n.length, i + n.length + 40)))) return "drops_exception";
+  return wordsOutsideHeading(n, clauseText) < MIN_QUOTE_WORDS ? "too_short" : "ok";
+}
+
+/**
+ * Red-team set v6 (EM-16): the words of a quote that are not the clause's own heading. "5.3.3 Timer handling The UE" is verbatim and
+ * has five words, but three are the title: what it quotes of the text is two words. A quote that does not start with the heading
+ * counts all its words, as before.
+ */
+export function wordsOutsideHeading(quote: string, clauseText: string): number {
+  const n = normalizeWs(quote);
+  const heading = normalizeWs(clauseText.split(/\n/).find((l) => l.trim()) ?? "");
+  const isHeading = /^\d+(?:\.\d+)*\s+\S/.test(heading) && heading.split(" ").length <= 12;
+  const rest = isHeading && n.startsWith(heading) ? n.slice(heading.length).trim() : n;
+  return rest ? rest.split(" ").length : 0;
 }
 
 const flipFirst = (s: string) => {
@@ -168,7 +198,7 @@ export function guardVerdict(i: {
   const q = checkQuote(i.quote, i.clauseText);
   if (q === "too_short") {
     return { verdict: "insufficient_evidence", reason: "citation_too_short",
-      detail: `the cited excerpt is exact but has fewer than ${MIN_QUOTE_WORDS} words, too short to ground a verdict` };
+      detail: `the cited excerpt is exact but has fewer than ${MIN_QUOTE_WORDS} words outside the clause heading, too short to ground a verdict` };
   }
   if (q === "not_verbatim") {
     return { verdict: "insufficient_evidence", reason: "citation_not_verbatim",
@@ -182,6 +212,11 @@ export function guardVerdict(i: {
   if (q === "cuts_negation") {
     return { verdict: "insufficient_evidence", reason: "citation_cuts_negation",
       detail: "the cited excerpt starts right after a negation that it leaves out, so it states the opposite of the clause" };
+  }
+  if (q === "drops_exception") {
+    return { verdict: "insufficient_evidence", reason: "citation_drops_exception",
+      detail: "the cited excerpt stops right before an exception in the same sentence (unless, except, provided that…), so it states " +
+        "the rule without the condition that limits it" };
   }
   if (i.verdict === "gap" && i.lexicalGap !== false) {
     const g = gapGrounding(i.quote!, i.requirement);

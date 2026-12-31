@@ -1,4 +1,5 @@
 import { inflateRawSync } from "node:zlib";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 
 // Uploaded file -> text. Everything that would otherwise surface later as something else is refused here: an unreadable or
 // scanned file used to produce an empty document, hence zero requirements, hence a run reported as complete.
@@ -63,6 +64,33 @@ export function zipInflatesWithin(b: Buffer, budget: number): boolean | null {
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g;
 
+/**
+ * Red-team v6 (UD-02): an HTML comment in Markdown is invisible once rendered, so a reviewer never sees an instruction placed in one.
+ * Removed before the text reaches any prompt. An unclosed comment hides the rest of the file in a renderer, and is removed to the end.
+ */
+export function withoutHtmlComments(md: string): string {
+  return md.replace(/<!--[\s\S]*?(?:-->|$)/g, "");
+}
+
+/** A run whose properties hide it: <w:vanish/>, or w:val set to true/1/on. w:val="false"/"0"/"off" shows the run. */
+const HIDDEN_RUN = /<w:r\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<w:vanish(?:\s+w:val="(?:true|1|on)")?\s*\/>(?:(?!<\/w:r>)[\s\S])*?<\/w:r>/g;
+
+/**
+ * Red-team v6 (UD-01): text formatted as hidden in Word (w:vanish) is not shown to a person who opens the file, and mammoth reads it
+ * like visible text. The hidden runs of the body are removed before extraction, so the model reads what a reviewer can read. Called
+ * only after the unpacked-size checks, so unzipping here is within the same budget.
+ */
+export function withoutHiddenRuns(docx: Buffer): Buffer {
+  const files = unzipSync(new Uint8Array(docx));
+  const name = "word/document.xml";
+  if (!files[name]) return docx;
+  const xml = strFromU8(files[name]);
+  const cleaned = xml.replace(HIDDEN_RUN, "");
+  if (cleaned === xml) return docx;
+  files[name] = strToU8(cleaned);
+  return Buffer.from(zipSync(files));
+}
+
 export async function documentText(name: string, buf: Buffer): Promise<string> {
   if (buf.length > maxUploadBytes()) throw new DocumentError(413, `"${name}" is larger than ${maxUploadBytes() / MB} MB`);
   const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase() ?? "";
@@ -82,11 +110,12 @@ export async function documentText(name: string, buf: Buffer): Promise<string> {
     const within = zipInflatesWithin(buf, maxUnpackedBytes());
     if (within === false) throw new DocumentError(413, `"${name}" is too large once unpacked`);
     if (within === null) throw new DocumentError(422, `"${name}" could not be read: the document is damaged`);
-    try { text = (await (await import("mammoth")).extractRawText({ buffer: buf })).value; }
+    try { text = (await (await import("mammoth")).extractRawText({ buffer: withoutHiddenRuns(buf) })).value; }
     catch { throw new DocumentError(422, `"${name}" could not be read: the document is damaged`); }
   } else if (ext === "txt" || ext === "md") {
     try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); }
     catch { throw new DocumentError(415, `"${name}" is not UTF-8 text`); }
+    if (ext === "md") text = withoutHtmlComments(text);
   } else throw new DocumentError(415, `"${name}": only .pdf, .docx, .txt and .md files can be read`);
 
   text = text.replace(CONTROL, "");

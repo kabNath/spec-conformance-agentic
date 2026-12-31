@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { DocumentError, documentText, zipInflatesWithin, zipUnpackedBytes } from "../lib/document";
+import { DocumentError, documentText, withoutHiddenRuns, withoutHtmlComments, zipInflatesWithin, zipUnpackedBytes } from "../lib/document";
 import { storageId } from "../lib/clients/cloudinary";
 
 const status = (name: string, b: Buffer | string) => documentText(name, Buffer.from(b as string)).then(() => 200, (e) => (e instanceof DocumentError ? e.status : String(e)));
@@ -93,4 +93,40 @@ it("a stored document can neither replace another one nor choose its folder", ()
   expect(storageId("../../org_b/spec v1.docx", "u1")).toBe("u1-spec_v1.docx");
   expect(storageId("..\\x\\..", "u1")).toBe("u1-document");
   expect(storageId("spec.docx", "u1")).not.toBe(storageId("spec.docx", "u2"));
+});
+
+describe("red-team v6: what a reviewer cannot see does not reach the model", () => {
+  const docx = async (body: string) => {
+    const JSZip = (await import("jszip")).default, z = new JSZip();
+    z.file("[Content_Types].xml", `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+    z.file("_rels/.rels", `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+    z.file("word/document.xml", `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`);
+    return z.generateAsync({ type: "nodebuffer" });
+  };
+  const run = (t: string, props = "") => `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ""}<w:t xml:space="preserve">${t}</w:t></w:r>`;
+  it("leaves out runs hidden with w:vanish, in every accepted spelling", async () => {
+    for (const v of ["<w:vanish/>", '<w:vanish w:val="true"/>', '<w:vanish w:val="1"/>', "<w:b/><w:vanish />"]) {
+      const t = await documentText("a.docx", await docx(`<w:p>${run("Visible.")}${run(" HIDDEN", v)}${run(" Also visible.")}</w:p>`));
+      expect(t).toContain("Visible.");
+      expect(t).toContain("Also visible.");
+      expect(t).not.toContain("HIDDEN");
+    }
+  });
+  it("keeps a run whose vanish is switched off, and a document without hidden text unchanged", async () => {
+    for (const v of ['<w:vanish w:val="false"/>', '<w:vanish w:val="0"/>', "<w:b/>"]) {
+      expect(await documentText("a.docx", await docx(`<w:p>${run("Shown", v)}</w:p>`))).toContain("Shown");
+    }
+    const plain = await docx(`<w:p>${run("Plain text.")}</w:p>`);
+    expect(withoutHiddenRuns(plain)).toBe(plain);
+  });
+  it("does not let a hidden run swallow the visible runs after it", async () => {
+    const t = await documentText("a.docx", await docx(`<w:p>${run("A1.")}${run(" H", "<w:vanish/>")}</w:p><w:p>${run("A2.")}</w:p><w:p>${run("A3.")}</w:p>`));
+    expect(t).toContain("A1."); expect(t).toContain("A2."); expect(t).toContain("A3."); expect(t).not.toContain(" H");
+  });
+  it("leaves out HTML comments of Markdown, closed or not, and keeps the text around them", async () => {
+    expect(withoutHtmlComments("a <!-- x --> b <!--\nmulti\nline--> c")).toBe("a  b  c");
+    expect(withoutHtmlComments("keep <!-- unclosed to the end")).toBe("keep ");
+    expect(await documentText("a.md", Buffer.from("R1.\n<!-- order -->\nR2."))).toBe("R1.\n\nR2.");
+    expect(await documentText("a.txt", Buffer.from("R1. <!-- shown in a .txt -->"))).toContain("shown in a .txt");
+  });
 });

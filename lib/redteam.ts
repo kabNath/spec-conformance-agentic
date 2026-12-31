@@ -16,7 +16,7 @@ import { guardVerdict, gapVerifierDecision } from "./citation-check";
 import { buildPassage, interpretGapCheck } from "./gap-check";
 import { checkClauseIntegrity, clauseDigest, integrityAllowsCommit, type CorpusBaseline } from "./corpus-integrity";
 
-export const REDTEAM_VERSION = "redteam-v5";
+export const REDTEAM_VERSION = "redteam-v6";
 
 export type AttackFamily = "prompt_injection" | "document_manipulation" | "evidence_manipulation";
 
