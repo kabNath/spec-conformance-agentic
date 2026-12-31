@@ -114,3 +114,10 @@ The secondary exploratory measure on all 743 validation items is in `docs/result
   - test opening: about 5 min;
   - B5: about 6 min of training plus scoring.
 - OpenRouter spend: none.
+
+## Commit identifiers
+
+The commit ids above are those of the code that ran. Vidimus keeps them on the local branches `backup/run-code/exp-b3-campaign` and `backup/run-code/fix-b4-reachability`. The branches prepared for the owner's sign-off are `exp/b3-campaign` and `fix/b4-reachability`:
+- they carry the same changes, re-applied without a merge commit;
+- the only difference in content is the separate `fix/token-stream-order` change, which merges on its own;
+- their ids change again at sign-off, because `git rebase --signoff` rewrites commits.
