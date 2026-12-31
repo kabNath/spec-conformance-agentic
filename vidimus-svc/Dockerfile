@@ -2,7 +2,7 @@
 #   docker build -f vidimus-svc/Dockerfile .                  -> runtime image (last stage)
 #   docker build -f vidimus-svc/Dockerfile --target fly .     -> same service for a platform whose volume may be root-owned
 #   docker build -f vidimus-svc/Dockerfile --target test .    -> runs the test suite inside the image
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 WORKDIR /svc
 # git is needed by pip to install vidimus from its GitHub repo.
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
