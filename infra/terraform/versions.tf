@@ -8,7 +8,7 @@ terraform {
       source = "hashicorp/aws"
       # 5.88+ has the write-only `password_wo` and `secret_string_wo` arguments. 6.x is a separate upgrade that needs
       # its own plan review. The exact version and its hashes are in .terraform.lock.hcl.
-      version = ">= 5.100.0, < 6.0.0"
+      version = ">= 5.100.0, < 6.75.1"
     }
   }
 
