@@ -18,7 +18,7 @@ Written at the end of the owner's mission of 31 Dec 2026. Each workstream below 
 No result below is human or industrial unless it says so; none is.
 
 **Where things stand:**
-- **Vidimus:** nothing was pushed. Commit ids are those of the local branches before the owner's DCO sign-off, which rewrites them. `main` and the Spec Conformance pin stay `51e80ec`.
+- **Vidimus (updated 1 Jan 2027):** the owner signed off the 16 branches personally; integration is in progress, see [the update below](#update-1-jan-2027-vidimus-integration). The Spec Conformance pin stays `51e80ec` until integration is complete. Commit ids cited in the workstreams below are those before sign-off; the table in the update maps them to the signed commits.
 - **Spec Conformance:** merged on `main` with green CI.
 - **The experiment working directory** (`$AIB_WORK`) is outside both repositories.
 
@@ -26,6 +26,51 @@ No result below is human or industrial unless it says so; none is.
 - **OpenRouter spend:** **0 USD**, no paid call. The recorded total stays 4.811 USD of the 8 USD cap. The most conservative reading of what is left is **1.565 USD**, from the account's own totals (`docs/BUDGET_RECONCILIATION.md`).
 - **GPU:** one RTX 4090, busy from 08:07 to 09:32 (UTC+8) on 31 Dec, so **at most 1.5 GPU-hours** of wall time for B3, B4, B5, B7, B8 and B10 together. B3's training was 0.49 h of it.
 - **No paid service** was subscribed and **no infrastructure** was changed.
+
+---
+
+## Update 1 Jan 2027: Vidimus integration
+
+The owner reviewed and signed off the 16 Vidimus branches personally (`verify`: all checks passed, content unchanged). Nobody else signed off. Each branch was then pushed and merged one at a time, with a merge commit. The `main` ruleset requires a branch to be up to date, so each branch was first brought up to date with `main` by a merge commit (which rewrites no signed commit), and every required check then ran on that new head before the merge.
+
+| Vidimus branch | PR | state | merge commit | checks on the merged head |
+|---|---|---|---|---|
+| `ci/maintenance` | #9 | merged | `909ac27` | 12/12 |
+| `test/neurosym-dpll` | #10 | merged | `6e950fc` | 12/12 |
+| `feat/b4-b10-release-tools` | #12 | merged | `d5cdc0d` | 12/12 |
+| `exp/b2-controlled-ladder` | #13 | merged | `8a58196` | 12/12 |
+| `fix/pretrain-lr-schedule` | #14 | merged | `c7b8afb` | 12/12 |
+| `fix/token-stream-order` | #15 | merged | `233a3d0` | 12/12 |
+| `exp/b6-llm-arm` | #17 | merged | `a5c73ea` | 12/12 |
+| `test/contract-and-coverage` | #11 | open, draft: merged after the dedicated PRs, at the owner's decision | — | 12/12 on its first head |
+| `feat/b9-signing-keys` | #16 | open, draft: cryptographic scope, 24 h and an independent named review | — | — |
+| `feat/b10-unsigned-candidate` | #18 | open, draft: cryptographic scope (changes what a verification accepts), 24 h and an independent named review; also mixes unrelated changes, the maintainer decides whether to split it | — | — |
+| `feat/a8-federation-kit` | #19 | open, draft: cryptographic scope (key generation, signatures), 24 h and an independent named review | — | — |
+| `fix/service-auth-and-trust` | — | not pushed yet: dedicated PR, timing decided by the owner | — | — |
+| `exp/c2-corrected-base`, `exp/b3-campaign`, `fix/b4-reachability` | — | not pushed: stacked on `feat/b9-signing-keys` | — | — |
+| `ci/research-tests` | — | not pushed: stacked on `test/contract-and-coverage`; merged last, with one commit that classifies the research test files, which only a person can sign off | — | — |
+
+**CI on Vidimus `main`:** green on `6e950fc`, `d5cdc0d`, `8a58196`, `233a3d0` and `a5c73ea`. The runs on `909ac27` and `c7b8afb` were cancelled by the workflow's concurrency rule when the next merge arrived. Each of those commits is contained in the next green run, and each had passed on its own PR head.
+
+**Cross-repository checks (local, not CI), against Vidimus `main` at `a5c73ea`:**
+- the 15 sidecar test scripts pass, and the 15 also pass against a local merge of all 16 branches;
+- the sidecar image builds by both paths: the test stage and the CI image with `VIDIMUS_REF=a5c73ea…`, and the pinned image from `requirements.txt`, which passes the pinned-image check;
+- vitest passes, 565/565.
+
+The pin was not moved: integration is not complete.
+
+**Commit ids before and after sign-off** (those cited below):
+
+| before | signed | before | signed | before | signed |
+|---|---|---|---|---|---|
+| `fd7c502` | `1723ce1` | `0ce41ef` | `ae32e85` | `5f0bb80` | `b034553` |
+| `a3faba6` | `382a69c` | `2ef5437` | `5c8495e` | `a1a892b` | `4f9b447` |
+| `df872e0` | `4dfb0f7` | `237e9cc` | `ab22d97` | `5b11ba5` | `05964dd` |
+| `50de91b` | `7e91a14` | `d6e2224` | `eeee47b` | `2a2aea3` | `ec9490f` |
+| `1f02e5f` | `97abdfe` | `d97a79c` | `15d0802` | `bfac25f` | `a29064e` |
+| `9d521c2` | `5ade6f7` | `fe6517b` | `4219ab2` | | |
+
+Changes in status: **A1** stays partially validated; seven of sixteen branches are now merged with green CI. **B2** is unchanged, and its code is now on Vidimus `main` (PR #13). No experimental result changes.
 
 ---
 
